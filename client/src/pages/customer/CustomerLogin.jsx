@@ -12,7 +12,6 @@ import {
 
 function CustomerLogin() {
   const [formData, setFormData] = useState({
-    name: "",
     mobile: "",
     password: "",
   });
@@ -85,7 +84,6 @@ function CustomerLogin() {
       setUnverifiedMobile("");
 
       const response = await customerLogin({
-        name: formData.name?.trim() || undefined,
         mobile: formData.mobile.trim(),
         identifier: formData.mobile.trim(),
         password: formData.password,
@@ -174,15 +172,6 @@ function CustomerLogin() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <InputField
-          label="Your Name (Optional)"
-          name="name"
-          type="text"
-          placeholder="e.g. Diwash"
-          value={formData.name}
-          onChange={handleChange}
-        />
-
         <InputField
           label="Mobile Number or Verified Email"
           name="mobile"

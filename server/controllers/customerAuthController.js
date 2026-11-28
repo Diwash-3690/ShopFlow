@@ -123,8 +123,15 @@ const register = async (req, res) => {
             });
         }
 
+        if (!name || !name.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Full name is required to register",
+            });
+        }
+
         const cleanMobile = mobile.trim();
-        const cleanName = name && name.trim() ? name.trim() : null;
+        const cleanName = name.trim();
         const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
 
         if (password.length < 6) {

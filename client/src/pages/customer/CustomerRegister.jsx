@@ -37,6 +37,10 @@ function CustomerRegister() {
   // Step 1: Send OTP
   const handleSendOtp = async (e) => {
     e.preventDefault();
+    if (!formData.name?.trim()) {
+      setErrorMsg("Please enter your full name.");
+      return;
+    }
     if (!/^\d{10}$/.test(formData.mobile.trim())) {
       setErrorMsg("Please enter a valid 10-digit mobile number.");
       return;
@@ -109,7 +113,7 @@ function CustomerRegister() {
       setLoading(true);
       setErrorMsg("");
       const res = await customerRegister({
-        name: formData.name.trim() || undefined,
+        name: formData.name.trim(),
         mobile: formData.mobile.trim(),
         password: formData.password,
         email: formData.email.trim() || undefined,

@@ -70,7 +70,7 @@ function CustomerDashboard() {
 
   // Profile Edit & Settings Modal state
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [profileForm, setProfileForm] = useState({ email: "" });
+  const [profileForm, setProfileForm] = useState({ name: "", email: "" });
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState({ type: "", text: "" });
   const [emailOtpSent, setEmailOtpSent] = useState(false);
@@ -204,7 +204,10 @@ function CustomerDashboard() {
     try {
       setSavingProfile(true);
       setProfileMsg({ type: "", text: "" });
-      const res = await customerUpdateProfile({ email: profileForm.email });
+      const res = await customerUpdateProfile({
+        name: profileForm.name,
+        email: profileForm.email,
+      });
       if (res?.customer) {
         setCustomer(res.customer);
         localStorage.setItem("user", JSON.stringify(res.customer));
@@ -426,7 +429,10 @@ function CustomerDashboard() {
             variant="outline"
             size="sm"
             onClick={() => {
-              setProfileForm({ email: customer?.email || "" });
+              setProfileForm({
+                name: customer?.name || "",
+                email: customer?.email || "",
+              });
               setProfileMsg({ type: "", text: "" });
               setShowProfileModal(true);
             }}
@@ -902,6 +908,19 @@ function CustomerDashboard() {
           )}
 
           <form onSubmit={handleSaveProfile} className="space-y-4 pt-1">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700">
+                Full Name
+              </label>
+              <Input
+                type="text"
+                value={profileForm.name}
+                onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                placeholder="e.g. Diwash"
+                className="text-xs border-slate-300"
+              />
+            </div>
+
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700">

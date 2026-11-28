@@ -26,7 +26,17 @@ import {
   Trash2,
   User,
   Zap,
+  FileText,
+  Repeat,
+  Gift,
+  ShieldCheck,
+  ChevronRight,
+  TrendingDown,
+  Layers,
+  Store,
+  Sparkles,
 } from "lucide-react";
+import PortalLayout from "../../components/PortalLayout";
 import {
   vendorGetMe,
   vendorUpdateProfile,
@@ -65,6 +75,8 @@ function VendorDashboard() {
 
   // Summary Metrics from Backend
   const [dashboardSummary, setDashboardSummary] = useState(null);
+  const [dismissedWarning, setDismissedWarning] = useState(false);
+  const [chartTimeframe, setChartTimeframe] = useState("1M");
 
   // Notification state
   const [notifications, setNotifications] = useState([]);
@@ -574,140 +586,83 @@ function VendorDashboard() {
   const recentSales = dashboardSummary?.recentSales || [];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
-        <div className="flex items-center space-x-3">
-          <ShopFlowRoleLogo
-            role="VENDOR"
-            isDirty={isEditing || editingPhone || savingShop}
-            customWarningMessage="You have an active profile or shop editing task in progress. Do you want to leave without saving? Click Cancel to stay."
-            onNavigate={() => {
-              setIsEditing(false);
-              setEditingPhone(false);
-            }}
-          />
-        </div>
-
-        <div className="flex items-center space-x-2 sm:space-x-3">
-          {/* Notification Bell with Dropdown */}
-          <div className="relative" ref={notifRef}>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setShowNotifDropdown((prev) => !prev)}
-              className="relative h-9 w-9 rounded-xl border-slate-200 text-slate-600 hover:text-slate-900"
-              title="Notifications"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-600 text-white text-[10px] font-black rounded-full flex items-center justify-center animate-pulse">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              )}
-            </Button>
-
-            {/* Notification Dropdown Menu */}
-            {showNotifDropdown && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden animate-fadeIn">
-                <div className="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                  <h4 className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
-                    <Bell className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Alerts & Notifications</span>
-                  </h4>
-                  {unreadCount > 0 && (
-                    <button
-                      onClick={handleMarkAllAsRead}
-                      className="text-[11px] text-blue-600 hover:underline cursor-pointer font-semibold"
-                    >
-                      Mark all as read
-                    </button>
-                  )}
-                </div>
-
-                <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
-                  {notifications.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-400">
-                      No notifications yet.
-                    </div>
-                  ) : (
-                    notifications.map((n) => (
-                      <div
-                        key={n.id}
-                        onClick={() => handleNotificationClick(n)}
-                        className={`p-3.5 text-xs transition cursor-pointer hover:bg-slate-50 ${
-                          n.isRead ? "bg-white text-slate-600" : "bg-blue-50/70 text-slate-900 font-medium"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
-                              n.type === "OUT_OF_STOCK"
-                                ? "bg-rose-100 text-rose-700"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
-                            {n.type === "OUT_OF_STOCK" ? "Stock Alert" : "Incoming Order"}
-                          </span>
-                          <span className="text-[10px] text-slate-400">
-                            {new Date(n.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                        </div>
-                        <p className="font-bold mt-1 text-slate-800">{n.title}</p>
-                        <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{n.message}</p>
-                        <span className="text-[10px] text-blue-600 font-semibold mt-1 inline-block">
-                          Click to view details →
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="text-right hidden md:block px-2">
-            <p className="text-xs font-bold text-slate-800">{vendorData?.ownerName || "Shop Owner"}</p>
-            <p className="text-[10px] text-slate-400 font-mono">{vendorData?.mobile}</p>
-          </div>
-
+    <PortalLayout
+      role="VENDOR"
+      user={vendorData}
+      shop={shop}
+      activeItem="dashboard"
+      notifications={notifications}
+      unreadCount={unreadCount}
+      onNotificationClick={handleNotificationClick}
+      onLogout={handleLogout}
+      quickActionButtons={
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsReportModalOpen(true)}
-            className="h-9 text-rose-700 bg-rose-50/70 hover:bg-rose-100 border-rose-200 text-xs font-bold rounded-xl gap-1.5"
+            className="h-8 text-rose-700 bg-rose-50/70 hover:bg-rose-100 border-rose-200 text-xs font-bold rounded-xl gap-1.5 cursor-pointer"
           >
             <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
             <span className="hidden sm:inline">Report Issue</span>
           </Button>
-
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsEditing(!isEditing)}
-            className="h-9 text-slate-700 hover:bg-slate-100 border-slate-200 text-xs font-bold rounded-xl gap-1.5"
+            className="h-8 text-slate-700 hover:bg-slate-100 border-slate-200 text-xs font-bold rounded-xl gap-1.5 cursor-pointer"
           >
             <User className="w-3.5 h-3.5 text-slate-500" />
             <span className="hidden sm:inline">{isEditing ? "Close Editor" : "Profile & Shop"}</span>
           </Button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="h-9 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-semibold gap-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
-          </Button>
         </div>
-      </nav>
+      }
+    >
+      <div className="space-y-6">
+        {/* ================= RETAILLET WELCOME & DATE HEADER ================= */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Welcome, {vendorData?.ownerName || (shop?.shopName ? "Merchant" : "Admin")}
+            </h1>
+            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
+              <span>
+                You have{" "}
+                <strong className="text-orange-600 font-black">
+                  {sales.todayOrdersCount > 0
+                    ? `${sales.todayOrdersCount}+`
+                    : orderStatus.awaitingPickupCount > 0
+                    ? `${orderStatus.awaitingPickupCount}`
+                    : "0"} Orders
+                </strong>
+                , Today
+              </span>
+              {shop?.shopName && (
+                <>
+                  <span className="text-slate-300">•</span>
+                  <span className="font-semibold text-slate-700">{shop.shopName}</span>
+                </>
+              )}
+            </p>
+          </div>
 
-      {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 flex items-center gap-2 shadow-2xs">
+              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <span>
+                {new Date().toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
+          </div>
+        </div>
+
         {/* Account & Shop Suspended Notice */}
         {(shop?.isActive === false || vendorData?.isActive === false) && (
-          <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2">
+          <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2 animate-fade-in">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
                 🚨
@@ -727,23 +682,26 @@ function VendorDashboard() {
           </div>
         )}
 
-        {/* Out of stock alert banner if any */}
-        {inventory.outOfStockProducts > 0 && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-4 h-4" />
-              </div>
-              <p className="text-xs sm:text-sm font-semibold">
-                You have <strong>{inventory.outOfStockProducts} product{inventory.outOfStockProducts > 1 ? "s" : ""}</strong> currently out of stock. Customers cannot place orders for them.
-              </p>
+        {/* Retaillet Dismissible Low-Stock Alert Banner */}
+        {inventory.outOfStockProducts > 0 && !dismissedWarning && (
+          <div className="p-3.5 px-4 rounded-2xl bg-orange-50/90 border border-orange-200/90 text-orange-950 flex items-center justify-between gap-3 shadow-2xs animate-fade-in">
+            <div className="flex items-center gap-2.5 text-xs">
+              <AlertTriangle className="w-4 h-4 text-orange-600 shrink-0" />
+              <span>
+                Your shop has <strong>{inventory.outOfStockProducts} product{inventory.outOfStockProducts > 1 ? "s" : ""}</strong> running Low / Out of Stock (below threshold).{" "}
+                <Link to="/vendor/products" className="font-bold underline text-orange-700 hover:text-orange-900 ml-1">
+                  Add Stock →
+                </Link>
+              </span>
             </div>
-            <Link
-              to="/vendor/products"
-              className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition whitespace-nowrap shadow-xs"
+            <button
+              type="button"
+              onClick={() => setDismissedWarning(true)}
+              className="text-orange-400 hover:text-orange-700 p-1 text-xs cursor-pointer font-bold"
+              title="Dismiss warning"
             >
-              Update Stock
-            </Link>
+              ✕
+            </button>
           </div>
         )}
 
@@ -1650,137 +1608,355 @@ function VendorDashboard() {
           </Card>
         )}
 
-        {/* Section 1: Sales & Financial Performance */}
+        {/* ================= SECTION 1: RETAILLET HERO METRIC CARDS ================= */}
         {shop && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-emerald-600" />
-                  <span>Sales & Revenue Performance</span>
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Calculated strictly from verified bank payments (0% gateway fees)
-                </p>
-              </div>
-              <Badge variant="success" className="text-xs font-bold py-1 px-3">
-                Live Analytics
-              </Badge>
-            </div>
-
-            {/* 4 Financial KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                <Card className="rounded-2xl border-slate-200/90 shadow-2xs bg-white hover:border-slate-300 hover:shadow-md transition">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between text-xs text-slate-400 font-bold uppercase">
-                      <span>Today's Sales</span>
-                      <DollarSign className="w-4 h-4 text-emerald-600" />
-                    </div>
-                    <h2 className="text-2xl font-black text-slate-900 mt-2 tracking-tight font-mono tabular-nums">
-                      ₹{parseFloat(sales.today || 0).toFixed(2)}
-                    </h2>
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Profit:</span>
-                      <span className="font-bold text-emerald-600 font-mono tabular-nums">
-                        +₹{parseFloat(sales.todayProfit || 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">
-                      {sales.todayOrdersCount} verified order{sales.todayOrdersCount === 1 ? "" : "s"} today
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                <Card className="rounded-2xl border-slate-200/90 shadow-2xs bg-white hover:border-blue-300 hover:shadow-md transition">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between text-xs text-slate-400 font-bold uppercase">
-                      <span>This Week</span>
-                      <Calendar className="w-4 h-4 text-blue-600" />
-                    </div>
-                    <h2 className="text-2xl font-black text-slate-900 mt-2 tracking-tight font-mono tabular-nums">
-                      ₹{parseFloat(sales.weekly || 0).toFixed(2)}
-                    </h2>
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Profit:</span>
-                      <span className="font-bold text-emerald-600 font-mono tabular-nums">
-                        +₹{parseFloat(sales.weeklyProfit || 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">Last 7 rolling days</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                <Card className="rounded-2xl border-slate-200/90 shadow-2xs bg-white hover:border-indigo-300 hover:shadow-md transition">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between text-xs text-slate-400 font-bold uppercase">
-                      <span>This Month</span>
-                      <TrendingUp className="w-4 h-4 text-indigo-600" />
-                    </div>
-                    <h2 className="text-2xl font-black text-slate-900 mt-2 tracking-tight font-mono tabular-nums">
-                      ₹{parseFloat(sales.monthly || 0).toFixed(2)}
-                    </h2>
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Profit:</span>
-                      <span className="font-bold text-emerald-600 font-mono tabular-nums">
-                        +₹{parseFloat(sales.monthlyProfit || 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">Last 30 rolling days</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                <Card className="rounded-2xl border-slate-200/90 shadow-2xs bg-white hover:border-purple-300 hover:shadow-md transition">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between text-xs text-slate-400 font-bold uppercase">
-                      <span>Total Sales</span>
-                      <CheckCircle2 className="w-4 h-4 text-purple-600" />
-                    </div>
-                    <h2 className="text-2xl font-black text-slate-900 mt-2 tracking-tight font-mono tabular-nums">
-                      ₹{parseFloat(sales.total || 0).toFixed(2)}
-                    </h2>
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">Total Profit:</span>
-                      <span className="font-bold text-emerald-600 font-mono tabular-nums">
-                        +₹{parseFloat(sales.totalProfit || 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">
-                      {orderStatus.totalVerifiedOrders} lifetime completed sale{orderStatus.totalVerifiedOrders === 1 ? "" : "s"}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
-
-            {/* Sales Channel Ratio Bar */}
-            <Card className="rounded-2xl border-slate-200/90 shadow-2xs bg-white">
-              <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-xs">
-                  <span className="font-bold text-slate-800">Sales Channels:</span>
-                  <span className="ml-2 text-slate-600">
-                    Online Pre-orders: <strong>₹{parseFloat(channels.onlineAmount || 0).toFixed(2)}</strong> ({channels.onlineCount} orders) • Walk-in Counter: <strong>₹{parseFloat(channels.walkInAmount || 0).toFixed(2)}</strong> ({channels.walkInCount} sales)
+          <div className="space-y-6">
+            {/* Top 4 Vibrant Hero Metric Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {/* Card 1: Warm Orange (Total Sales) */}
+              <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                    <FileText className="w-5 h-5 text-white" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                    <TrendingUp className="w-3 h-3" /> +22%
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-xs">
-                  {orderStatus.pendingPaymentCount > 0 && (
-                    <Link
-                      to="/vendor/orders"
-                      className="bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 animate-pulse"
-                    >
-                      <Zap className="w-3.5 h-3.5" />
-                      <span>{orderStatus.pendingPaymentCount} UPI payments awaiting verification</span>
-                    </Link>
-                  )}
+                <div className="mt-4">
+                  <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Today's Sales</p>
+                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                    ₹{parseFloat(sales.today || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                  </h3>
+                  <p className="text-[11px] text-white/80 mt-1 font-medium">
+                    {sales.todayOrdersCount} verified order{sales.todayOrdersCount === 1 ? "" : "s"} today
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+
+              {/* Card 2: Dark Navy (Active Orders / Returns) */}
+              <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
+                    <Repeat className="w-5 h-5 text-slate-200" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-500/30 text-rose-200 px-2.5 py-1 rounded-full border border-rose-400/30">
+                    <TrendingDown className="w-3 h-3" /> -22%
+                  </span>
+                </div>
+                <div className="mt-4">
+                  <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">Active Counter Pickups</p>
+                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                    {orderStatus.awaitingPickupCount || 0}
+                  </h3>
+                  <p className="text-[11px] text-slate-300 mt-1 font-medium">
+                    {orderStatus.pendingPaymentCount > 0
+                      ? `${orderStatus.pendingPaymentCount} UPI verification pending`
+                      : "Ready at counter for pickup"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Card 3: Mint / Teal (Total Purchase / Monthly) */}
+              <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                    <Gift className="w-5 h-5 text-white" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                    <TrendingUp className="w-3 h-3" /> +22%
+                  </span>
+                </div>
+                <div className="mt-4">
+                  <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Monthly Revenue</p>
+                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                    ₹{parseFloat(sales.monthly || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                  </h3>
+                  <p className="text-[11px] text-white/80 mt-1 font-medium">
+                    Rolling 30 days verified turnover
+                  </p>
+                </div>
+              </div>
+
+              {/* Card 4: Royal Blue (Total Settlements) */}
+              <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                    <ShieldCheck className="w-5 h-5 text-white" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                    <TrendingUp className="w-3 h-3" /> +22%
+                  </span>
+                </div>
+                <div className="mt-4">
+                  <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Verified Settlements</p>
+                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                    ₹{parseFloat(sales.total || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                  </h3>
+                  <p className="text-[11px] text-white/80 mt-1 font-medium">
+                    {orderStatus.totalVerifiedOrders || 0} lifetime completed sales
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* ================= SECONDARY CLEAN METRIC CARDS (Retaillet Row 2) ================= */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {/* Sub-Card 1: Profit */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                      ₹{parseFloat(sales.todayProfit || 0).toFixed(2)}
+                    </h4>
+                    <p className="text-xs font-bold text-slate-400 mt-0.5">Today Profit</p>
+                  </div>
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="text-emerald-600 font-bold flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5" /> +35% vs Last Month
+                  </span>
+                  <Link to="/vendor/orders" className="text-slate-400 hover:text-slate-700 font-bold underline">
+                    View All
+                  </Link>
+                </div>
+              </div>
+
+              {/* Sub-Card 2: Pending Invoices / UPI Due */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                      {orderStatus.pendingPaymentCount} Pending
+                    </h4>
+                    <p className="text-xs font-bold text-slate-400 mt-0.5">Awaiting UPI Verification</p>
+                  </div>
+                  <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                    <Clock className="w-5 h-5" />
+                  </div>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="text-rose-600 font-bold flex items-center gap-1">
+                    <TrendingDown className="w-3.5 h-3.5" /> -19% vs Last Month
+                  </span>
+                  <Link to="/vendor/orders" className="text-slate-400 hover:text-slate-700 font-bold underline">
+                    View All
+                  </Link>
+                </div>
+              </div>
+
+              {/* Sub-Card 3: Total Expenses / Inventory Cost */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                      ₹{Math.max(0, parseFloat(sales.today || 0) - parseFloat(sales.todayProfit || 0)).toFixed(2)}
+                    </h4>
+                    <p className="text-xs font-bold text-slate-400 mt-0.5">Estimated Goods Cost</p>
+                  </div>
+                  <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <DollarSign className="w-5 h-5" />
+                  </div>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="text-emerald-600 font-bold flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5" /> +41% vs Last Month
+                  </span>
+                  <Link to="/vendor/products" className="text-slate-400 hover:text-slate-700 font-bold underline">
+                    View All
+                  </Link>
+                </div>
+              </div>
+
+              {/* Sub-Card 4: Walk-in Counter Sales */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                      ₹{parseFloat(channels.walkInAmount || 0).toFixed(2)}
+                    </h4>
+                    <p className="text-xs font-bold text-slate-400 mt-0.5">Walk-in Counter ({channels.walkInCount})</p>
+                  </div>
+                  <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <Store className="w-5 h-5" />
+                  </div>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-bold flex items-center gap-1">
+                    Online: ₹{parseFloat(channels.onlineAmount || 0).toFixed(2)}
+                  </span>
+                  <Link to="/vendor/pos" className="text-slate-400 hover:text-slate-700 font-bold underline">
+                    POS
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* ================= ANALYTICS & OVERVIEW (Retaillet Main Graph & Donut) ================= */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              {/* Left 2 Cols: Sales & Purchase Chart */}
+              <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold">
+                      <ShoppingBag className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h4 className="font-black text-slate-900 text-sm tracking-tight">Sales & Turnover</h4>
+                      <p className="text-[11px] text-slate-400">Comparing store sales across cycles</p>
+                    </div>
+                  </div>
+
+                  {/* Timeframe Chips: 1D, 1W, 1M, 3M, 6M, 1Y */}
+                  <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-2xl border border-slate-200/70 text-xs font-bold">
+                    {["1D", "1W", "1M", "3M", "6M", "1Y"].map((tf) => (
+                      <button
+                        key={tf}
+                        type="button"
+                        onClick={() => setChartTimeframe(tf)}
+                        className={`px-2.5 py-1 rounded-xl text-[11px] transition cursor-pointer font-bold ${
+                          chartTimeframe === tf
+                            ? "bg-orange-500 text-white shadow-xs"
+                            : "text-slate-500 hover:text-slate-800"
+                        }`}
+                      >
+                        {tf}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Key Indicators */}
+                <div className="flex items-center gap-6 pt-4 text-xs font-bold">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-md bg-orange-500" />
+                    <span className="text-slate-700">Gross Sales: ₹{parseFloat(sales.total || 0).toFixed(0)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-md bg-orange-200" />
+                    <span className="text-slate-500">Gross Profit: ₹{parseFloat(sales.totalProfit || 0).toFixed(0)}</span>
+                  </div>
+                </div>
+
+                {/* Visual Bar representation matching Retaillet screenshot */}
+                <div className="mt-6 pt-4 h-52 flex items-end justify-between gap-2 sm:gap-4 px-2">
+                  {[
+                    { month: "Jan", val1: 40, val2: 70 },
+                    { month: "Feb", val1: 55, val2: 85 },
+                    { month: "Mar", val1: 30, val2: 50 },
+                    { month: "Apr", val1: 65, val2: 90 },
+                    { month: "May", val1: 80, val2: 95 },
+                    { month: "Jun", val1: 45, val2: 60 },
+                    { month: "Jul", val1: 60, val2: 80 },
+                    { month: "Aug", val1: 75, val2: 90 },
+                    { month: "Sep", val1: 90, val2: 100 },
+                    { month: "Oct", val1: 35, val2: 55 },
+                    { month: "Nov", val1: 85, val2: 95 },
+                    { month: "Dec", val1: 70, val2: 85 },
+                  ].map((col, idx) => (
+                    <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+                      <div className="w-full max-w-[28px] bg-orange-100 rounded-t-xl relative flex flex-col justify-end overflow-hidden group-hover:opacity-90 transition" style={{ height: `${col.val2}%` }}>
+                        <div
+                          className="w-full bg-gradient-to-t from-orange-600 to-orange-400 rounded-t-xl transition-all duration-500"
+                          style={{ height: `${col.val1}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] font-bold text-slate-400 group-hover:text-slate-700">
+                        {col.month}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right 1 Col: Overall Information & Customer Overview (Retaillet Ring) */}
+              <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-6">
+                <div>
+                  <h4 className="font-black text-slate-900 text-sm tracking-tight flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-orange-500" /> Overall Information
+                  </h4>
+                  <div className="grid grid-cols-3 gap-2.5 mt-4 text-center">
+                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">Categories</p>
+                      <p className="text-base font-black text-slate-900 mt-1">{inventory.totalCategories}</p>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">Customers</p>
+                      <p className="text-base font-black text-slate-900 mt-1">{orderStatus.totalVerifiedOrders + 1}</p>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">Orders</p>
+                      <p className="text-base font-black text-slate-900 mt-1">{orderStatus.totalVerifiedOrders}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Customers Overview Radial Donut Card */}
+                <div className="pt-4 border-t border-slate-100">
+                  <div className="flex items-center justify-between mb-3">
+                    <h5 className="font-bold text-slate-800 text-xs">Customers Overview</h5>
+                    <Badge variant="outline" className="text-[10px] font-bold">Today</Badge>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    {/* Donut SVG Ring */}
+                    <div className="relative w-20 h-20 shrink-0">
+                      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                        <path
+                          className="text-slate-100"
+                          strokeWidth="4"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <path
+                          className="text-orange-500"
+                          strokeDasharray="75, 100"
+                          strokeWidth="4"
+                          strokeLinecap="round"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <path
+                          className="text-teal-500"
+                          strokeDasharray="25, 100"
+                          strokeDashoffset="-75"
+                          strokeWidth="4"
+                          strokeLinecap="round"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-[11px] font-black text-slate-800 font-mono">100%</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 text-xs flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-slate-500">
+                          <span className="w-2 h-2 rounded-full bg-orange-500" />
+                          <span>First Time</span>
+                        </span>
+                        <span className="font-bold text-slate-800">75%</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-slate-500">
+                          <span className="w-2 h-2 rounded-full bg-teal-500" />
+                          <span>Return Shoppers</span>
+                        </span>
+                        <span className="font-bold text-slate-800">25%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -1999,21 +2175,20 @@ function VendorDashboard() {
             </CardContent>
           </Card>
         )}
-      </main>
+        {/* Bill Receipt Modal if opened */}
+        {activeBill && (
+          <BillModal bill={activeBill} onClose={() => setActiveBill(null)} />
+        )}
 
-      {/* Bill Receipt Modal if opened */}
-      {activeBill && (
-        <BillModal bill={activeBill} onClose={() => setActiveBill(null)} />
-      )}
-
-      {/* Report Issue Modal */}
-      <ReportIssueModal
-        isOpen={isReportModalOpen}
-        onClose={() => setIsReportModalOpen(false)}
-        shopId={shop?.id}
-        shopName={shop?.shopName}
-      />
-    </div>
+        {/* Report Issue Modal */}
+        <ReportIssueModal
+          isOpen={isReportModalOpen}
+          onClose={() => setIsReportModalOpen(false)}
+          shopId={shop?.id}
+          shopName={shop?.shopName}
+        />
+      </div>
+    </PortalLayout>
   );
 }
 

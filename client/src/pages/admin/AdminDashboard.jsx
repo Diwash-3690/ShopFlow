@@ -41,6 +41,7 @@ import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from ".
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../../components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../components/ui/tabs";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
+import PortalLayout from "../../components/PortalLayout";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -315,84 +316,170 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      {/* Top Navbar Header */}
-      <header className="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <ShopFlowRoleLogo
-            role="ADMIN"
-            variant="dark"
-            isDirty={showPasswordModal || !!selectedReport}
-            customWarningMessage="You have an active admin modal or report review in progress. Do you want to leave without saving? Click Cancel to stay."
-            onNavigate={() => {
-              setShowPasswordModal(false);
-              setSelectedReport(null);
+    <PortalLayout
+      role="ADMIN"
+      user={admin}
+      activeItem="dashboard"
+      onLogout={handleLogout}
+      quickActionButtons={
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={loadAllData}
+            title="Refresh Live Data"
+            className="h-8 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 gap-1.5 cursor-pointer text-xs font-bold"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-purple-600" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setPasswordMsg({ text: "", type: "" });
+              setShowPasswordModal(true);
             }}
-          />
+            className="h-8 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 gap-1.5 cursor-pointer text-xs font-bold"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Security</span>
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-6">
+        {/* ================= RETAILLET WELCOME & DATE HEADER ================= */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Welcome, {admin?.name || "Super Admin"}
+            </h1>
+            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
+              <span>Platform Administrative & Governance Control Center</span>
+              <span className="text-slate-300">•</span>
+              <span className="font-semibold text-purple-700 flex items-center gap-1 font-mono">
+                <Shield className="w-3 h-3" /> {admin?.email}
+              </span>
+            </p>
+          </div>
 
-          <div className="flex items-center space-x-2 sm:space-x-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={loadAllData}
-              title="Refresh Live Data"
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 hover:text-white"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-indigo-400" : ""}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setPasswordMsg({ text: "", type: "" });
-                setShowPasswordModal(true);
-              }}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 hover:text-white"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Security</span>
-            </Button>
-
-            <div className="text-right hidden md:block px-2">
-              <div className="text-xs font-bold text-white">
-                {admin?.name || "Platform Admin"}
-              </div>
-              <div className="text-[10px] text-slate-400 font-mono">
-                {admin?.email}
-              </div>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 flex items-center gap-2 shadow-2xs">
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <span>
+                {new Date().toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
             </div>
-
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleLogout}
-              className="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </Button>
           </div>
         </div>
-      </header>
 
-      {/* Toast Notification */}
-      {message.text && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold border flex items-center gap-2 animate-in slide-in-from-bottom-5 ${
-            message.type === "error"
-              ? "bg-rose-950/95 text-rose-200 border-rose-600 shadow-rose-900/30"
-              : "bg-emerald-950/95 text-emerald-200 border-emerald-600 shadow-emerald-900/30"
-          }`}
-        >
-          {message.type === "error" ? <AlertCircle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-          {message.text}
+        {/* ================= RETAILLET 4 HERO CARDS FOR ADMIN ================= */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {/* Card 1: Warm Orange (Total Registered Shops) */}
+          <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="flex items-center justify-between">
+              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                <Store className="w-5 h-5 text-white" />
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                <TrendingUp className="w-3 h-3" /> Verified
+              </span>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Registered Shops</p>
+              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                {stats?.shops?.total ?? shops.length}
+              </h3>
+              <p className="text-[11px] text-white/80 mt-1 font-medium">
+                {stats?.shops?.active ?? shops.filter((s) => s.isActive).length} active local merchants
+              </p>
+            </div>
+          </div>
+
+          {/* Card 2: Dark Navy (Customer Accounts) */}
+          <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="flex items-center justify-between">
+              <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
+                <Users className="w-5 h-5 text-slate-200" />
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/20 text-slate-200 px-2.5 py-1 rounded-full border border-white/10">
+                Accounts
+              </span>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">Shopper Accounts</p>
+              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                {stats?.customers?.total ?? customers.length}
+              </h3>
+              <p className="text-[11px] text-slate-300 mt-1 font-medium">
+                {stats?.customers?.active ?? customers.filter((c) => c.isActive).length} active buyers
+              </p>
+            </div>
+          </div>
+
+          {/* Card 3: Mint / Teal (Platform Total Orders) */}
+          <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="flex items-center justify-between">
+              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                <ShoppingBag className="w-5 h-5 text-white" />
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                Turnover
+              </span>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Platform Orders</p>
+              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                {stats?.orders?.total ?? 0}
+              </h3>
+              <p className="text-[11px] text-white/80 mt-1 font-medium">
+                Verified counter pickup settlements
+              </p>
+            </div>
+          </div>
+
+          {/* Card 4: Royal Blue (Incidents & Reports) */}
+          <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="flex items-center justify-between">
+              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                <AlertTriangle className="w-5 h-5 text-white" />
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                Moderation
+              </span>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Platform Reports</p>
+              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                {stats?.reports?.total ?? reports.length}
+              </h3>
+              <p className="text-[11px] text-white/80 mt-1 font-medium">
+                {stats?.reports?.pending ?? 0} pending review
+              </p>
+            </div>
+          </div>
         </div>
-      )}
 
-      {/* Main Layout Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {/* Toast Notification */}
+        {message.text && (
+          <div
+            className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold border flex items-center gap-2 animate-in slide-in-from-bottom-5 ${
+              message.type === "error"
+                ? "bg-rose-950/95 text-rose-200 border-rose-600 shadow-rose-900/30"
+                : "bg-emerald-950/95 text-emerald-200 border-emerald-600 shadow-emerald-900/30"
+            }`}
+          >
+            {message.type === "error" ? <AlertCircle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+            {message.text}
+          </div>
+        )}
+
+        {/* Main Content Area */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
             <TabsList className="bg-slate-900 border border-slate-800 p-1 rounded-2xl">
@@ -1093,7 +1180,6 @@ export default function AdminDashboard() {
             )}
           </TabsContent>
         </Tabs>
-      </main>
 
       {/* Ticket Management Dialog */}
       <Dialog open={!!selectedReport} onOpenChange={(open) => !open && setSelectedReport(null)}>
@@ -1299,5 +1385,6 @@ export default function AdminDashboard() {
         </DialogContent>
       </Dialog>
     </div>
+  </PortalLayout>
   );
 }

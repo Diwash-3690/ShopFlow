@@ -205,18 +205,18 @@ function Home() {
           {/* Feature 1: Hyperlocal Discovery */}
           <motion.div
             whileHover={{ y: -6, transition: { duration: 0.2 } }}
-            className="bento-card p-5 flex flex-col justify-between group"
+            className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-lg transition flex flex-col justify-between group"
           >
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                <MapPin className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
+              <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+                <MapPin className="w-5 h-5 text-teal-600 group-hover:scale-110 transition-transform" />
               </div>
-              <h3 className="font-bold text-slate-900 text-sm">Hyperlocal 2km Discovery</h3>
+              <h3 className="font-black text-slate-900 text-sm">Hyperlocal 2km Discovery</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Strict 2 km GPS boundary ensures only reachable neighborhood stores are shown for counter pickup.
               </p>
             </div>
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-teal-700">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Real-Time Proximity</span>
             </div>
@@ -225,18 +225,18 @@ function Home() {
           {/* Feature 2: Direct UPI */}
           <motion.div
             whileHover={{ y: -6, transition: { duration: 0.2 } }}
-            className="bento-card p-5 flex flex-col justify-between group"
+            className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-lg transition flex flex-col justify-between group"
           >
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-                <QrCode className="w-5 h-5 text-purple-600 group-hover:scale-110 transition-transform" />
+              <div className="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold">
+                <QrCode className="w-5 h-5 text-orange-600 group-hover:scale-110 transition-transform" />
               </div>
-              <h3 className="font-bold text-slate-900 text-sm">Direct Vendor UPI</h3>
+              <h3 className="font-black text-slate-900 text-sm">Direct Vendor UPI</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
                 0% payment gateway deductions. Funds transfer directly to the merchant's UPI VPA.
               </p>
             </div>
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-purple-700">
+            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-orange-700">
               <Zap className="w-3.5 h-3.5" />
               <span>Zero Intermediary Cut</span>
             </div>
@@ -245,13 +245,13 @@ function Home() {
           {/* Feature 3: Pickup PIN */}
           <motion.div
             whileHover={{ y: -6, transition: { duration: 0.2 } }}
-            className="bento-card p-5 flex flex-col justify-between group"
+            className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-lg transition flex flex-col justify-between group"
           >
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
                 <Lock className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />
               </div>
-              <h3 className="font-bold text-slate-900 text-sm">Cryptographic Pickup ID</h3>
+              <h3 className="font-black text-slate-900 text-sm">Cryptographic Pickup ID</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Private Pickup Code is unlocked exclusively when the merchant verifies payment receipt.
               </p>
@@ -265,22 +265,89 @@ function Home() {
           {/* Feature 4: Cloud POS */}
           <motion.div
             whileHover={{ y: -6, transition: { duration: 0.2 } }}
-            className="bento-card p-5 flex flex-col justify-between group"
+            className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-lg transition flex flex-col justify-between group"
           >
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-                <Receipt className="w-5 h-5 text-amber-600 group-hover:scale-110 transition-transform" />
+              <div className="w-10 h-10 rounded-2xl bg-slate-900 text-orange-400 flex items-center justify-center font-bold">
+                <Receipt className="w-5 h-5 text-orange-400 group-hover:scale-110 transition-transform" />
               </div>
-              <h3 className="font-bold text-slate-900 text-sm">Walk-In Cloud POS</h3>
+              <h3 className="font-black text-slate-900 text-sm">Walk-In Cloud POS</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Vendors record in-person counter ticket sales with instant printable thermal receipts.
               </p>
             </div>
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-amber-700">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-slate-900">
+              <Sparkles className="w-3.5 h-3.5 text-orange-500" />
               <span>Counter Speed</span>
             </div>
           </motion.div>
+        </motion.div>
+
+        {/* Live Interactive Retaillet & Pixel Commerce Dashboard Showcase Mockup */}
+        <motion.div
+          variants={itemVariants}
+          className="w-full max-w-5xl rounded-3xl bg-white border border-slate-200 shadow-xl overflow-hidden text-left"
+        >
+          {/* Mockup Top Header */}
+          <div className="h-14 px-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-rose-400" />
+                <span className="w-3 h-3 rounded-full bg-amber-400" />
+                <span className="w-3 h-3 rounded-full bg-emerald-400" />
+              </div>
+              <span className="text-xs font-bold text-slate-400 ml-2">ShopFlow Cloud Suite • Retaillet & Pixel Interface</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">
+                POS ACTIVE
+              </span>
+              <span className="text-[10px] font-bold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full">
+                2KM RADAR ON
+              </span>
+            </div>
+          </div>
+
+          {/* Mockup 4 Hero Cards */}
+          <div className="p-6 bg-slate-50/50 space-y-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="retaillet-card-orange rounded-2xl p-4 text-white shadow-sm">
+                <div className="flex justify-between items-center text-[10px] font-bold">
+                  <span>Gross Sales</span>
+                  <span>+22%</span>
+                </div>
+                <p className="text-lg sm:text-xl font-black mt-2 font-mono">₹48,988.00</p>
+                <p className="text-[9px] text-white/80 mt-0.5">Today's direct receipts</p>
+              </div>
+
+              <div className="retaillet-card-navy rounded-2xl p-4 text-white shadow-sm">
+                <div className="flex justify-between items-center text-[10px] font-bold">
+                  <span>Active Orders</span>
+                  <span>Counter</span>
+                </div>
+                <p className="text-lg sm:text-xl font-black mt-2 font-mono">14 Active</p>
+                <p className="text-[9px] text-slate-300 mt-0.5">Ready for customer pickup</p>
+              </div>
+
+              <div className="retaillet-card-teal rounded-2xl p-4 text-white shadow-sm">
+                <div className="flex justify-between items-center text-[10px] font-bold">
+                  <span>Monthly Volume</span>
+                  <span>+18%</span>
+                </div>
+                <p className="text-lg sm:text-xl font-black mt-2 font-mono">₹2,41,500.00</p>
+                <p className="text-[9px] text-white/80 mt-0.5">Rolling 30 days total</p>
+              </div>
+
+              <div className="retaillet-card-blue rounded-2xl p-4 text-white shadow-sm">
+                <div className="flex justify-between items-center text-[10px] font-bold">
+                  <span>Verified UPI</span>
+                  <span>100%</span>
+                </div>
+                <p className="text-lg sm:text-xl font-black mt-2 font-mono">0% Gateway Cut</p>
+                <p className="text-[9px] text-white/80 mt-0.5">Direct merchant account</p>
+              </div>
+            </div>
+          </div>
         </motion.div>
 
         {/* Two-Sided Portal Cards */}

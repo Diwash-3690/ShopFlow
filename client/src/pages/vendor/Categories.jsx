@@ -23,6 +23,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "../../components/ui/ca
 import { Input } from "../../components/ui/input";
 import { Alert, AlertDescription } from "../../components/ui/alert";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
+import PortalLayout from "../../components/PortalLayout";
 import { STANDARD_CATEGORIES } from "../../constants/categoryOptions";
 
 function Categories() {
@@ -131,29 +132,33 @@ function Categories() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow-2xs">
-        <div className="flex items-center space-x-3">
-          <ShopFlowRoleLogo
-            role="VENDOR"
-            isDirty={!!newCatName.trim() || !!editingId}
-            customWarningMessage="You have category creation or editing in progress. Do you want to leave without saving? Click Cancel to stay."
-            onNavigate={() => {
-              setNewCatName("");
-              setEditingId(null);
-            }}
-          />
-          <span className="text-slate-300">/</span>
-          <span className="font-bold text-slate-900 text-xs sm:text-sm">Categories</span>
-        </div>
-      </nav>
+  const cachedUser = (() => {
+    try {
+      const u = localStorage.getItem("user");
+      return u ? JSON.parse(u) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const cachedShop = (() => {
+    try {
+      const s = localStorage.getItem("shop");
+      return s ? JSON.parse(s) : null;
+    } catch {
+      return null;
+    }
+  })();
 
-      {/* Main Container */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full space-y-6">
+  return (
+    <PortalLayout
+      role="VENDOR"
+      user={cachedUser}
+      shop={cachedShop}
+      activeItem="categories"
+    >
+      <div className="max-w-4xl space-y-6">
         <div>
-          <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2 bg-blue-50 text-blue-700 border-blue-200">
+          <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2 bg-orange-50 text-orange-700 border-orange-200">
             Shop Catalog
           </Badge>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2 tracking-tight">
@@ -347,8 +352,8 @@ function Categories() {
             )}
           </CardContent>
         </Card>
-      </main>
-    </div>
+      </div>
+    </PortalLayout>
   );
 }
 

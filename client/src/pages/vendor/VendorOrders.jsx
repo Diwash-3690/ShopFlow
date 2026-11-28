@@ -34,6 +34,7 @@ import {
   TableCell,
 } from "../../components/ui/table";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
+import PortalLayout from "../../components/PortalLayout";
 
 function VendorOrders() {
   const [orders, setOrders] = useState([]);
@@ -163,55 +164,53 @@ function VendorOrders() {
     return true;
   });
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
-        <div className="flex items-center space-x-3">
-          <ShopFlowRoleLogo
-            role="VENDOR"
-            isDirty={!!actionInProgress}
-            customWarningMessage="You have an active payment verification or order action in progress. Do you want to leave? Click Cancel to stay."
-          />
-          <span className="text-slate-300">/</span>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
-              <ShoppingBag className="w-4 h-4" />
-            </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight">
-                Order Management & Payments
-              </h1>
-              <p className="text-[11px] text-slate-400">
-                Direct vendor UPI payment verification & counter handovers
-              </p>
-            </div>
-          </div>
-        </div>
+  const cachedUser = (() => {
+    try {
+      const u = localStorage.getItem("user");
+      return u ? JSON.parse(u) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const cachedShop = (() => {
+    try {
+      const s = localStorage.getItem("shop");
+      return s ? JSON.parse(s) : null;
+    } catch {
+      return null;
+    }
+  })();
 
-        <div className="flex items-center space-x-2 sm:space-x-3">
+  return (
+    <PortalLayout
+      role="VENDOR"
+      user={cachedUser}
+      shop={cachedShop}
+      activeItem="orders"
+      quickActionButtons={
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            size="icon"
+            size="sm"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="h-9 w-9 rounded-xl border-slate-200 text-slate-600 hover:text-slate-900"
+            className="h-8 rounded-xl border-slate-200 text-slate-600 hover:text-slate-900 gap-1.5 cursor-pointer text-xs font-bold"
             title="Refresh orders"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-blue-600" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-orange-600" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
           <Button
             onClick={() => navigate("/vendor/pos")}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs h-9 px-4 rounded-xl gap-1.5 shadow-xs"
+            className="bg-[#0f172a] hover:bg-slate-800 text-white font-bold text-xs h-8 px-3.5 rounded-xl gap-1.5 shadow-xs cursor-pointer"
           >
-            <DollarSign className="w-3.5 h-3.5" />
-            <span>Open Walk-in POS</span>
+            <DollarSign className="w-3.5 h-3.5 text-orange-400" />
+            <span>POS Counter</span>
           </Button>
         </div>
-      </nav>
-
-      {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+      }
+    >
+      <div className="space-y-6">
         {/* Zero-Cost Direct UPI Explanation Banner */}
         <div className="bg-gradient-to-r from-blue-900 to-indigo-950 text-white p-5 rounded-3xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
@@ -561,13 +560,12 @@ function VendorOrders() {
             })}
           </div>
         )}
-      </main>
-
-      {/* Bill Receipt Modal */}
-      {activeBill && (
-        <BillModal bill={activeBill} onClose={() => setActiveBill(null)} />
-      )}
-    </div>
+        {/* Bill Receipt Modal */}
+        {activeBill && (
+          <BillModal bill={activeBill} onClose={() => setActiveBill(null)} />
+        )}
+      </div>
+    </PortalLayout>
   );
 }
 

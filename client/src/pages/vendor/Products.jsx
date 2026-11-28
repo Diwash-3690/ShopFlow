@@ -41,6 +41,7 @@ import {
 } from "../../components/ui/dialog";
 import { Alert, AlertDescription } from "../../components/ui/alert";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
+import PortalLayout from "../../components/PortalLayout";
 
 export const STANDARD_UNITS = [
   { value: "piece", label: "Piece (pc / item)" },
@@ -260,32 +261,40 @@ function Products() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow-2xs">
-        <div className="flex items-center space-x-3">
-          <ShopFlowRoleLogo
-            role="VENDOR"
-            isDirty={isModalOpen}
-            customWarningMessage="You have an active product editing task in progress. Do you want to leave without saving? Click Cancel to stay."
-            onNavigate={() => setIsModalOpen(false)}
-          />
-          <span className="text-slate-300">/</span>
-          <span className="font-bold text-slate-900 text-xs sm:text-sm">Products & Inventory</span>
-        </div>
+  const cachedUser = (() => {
+    try {
+      const u = localStorage.getItem("user");
+      return u ? JSON.parse(u) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const cachedShop = (() => {
+    try {
+      const s = localStorage.getItem("shop");
+      return s ? JSON.parse(s) : null;
+    } catch {
+      return null;
+    }
+  })();
 
+  return (
+    <PortalLayout
+      role="VENDOR"
+      user={cachedUser}
+      shop={cachedShop}
+      activeItem="products"
+      quickActionButtons={
         <Button
           onClick={handleOpenAdd}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold h-9 px-4 rounded-xl text-xs gap-1.5 shadow-xs"
+          className="bg-orange-500 hover:bg-orange-600 text-white font-bold h-9 px-4 rounded-xl text-xs gap-1.5 shadow-xs cursor-pointer active:scale-95 transition"
         >
           <Plus className="w-4 h-4" />
           <span>Add Product</span>
         </Button>
-      </nav>
-
-      {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+      }
+    >
+      <div className="space-y-6">
         {/* Header & Controls */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -506,7 +515,7 @@ function Products() {
             </div>
           </Card>
         )}
-      </main>
+      </div>
 
       {/* Add / Edit Product Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
@@ -730,7 +739,7 @@ function Products() {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </PortalLayout>
   );
 }
 

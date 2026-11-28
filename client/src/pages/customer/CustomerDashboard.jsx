@@ -57,6 +57,7 @@ import {
   DialogFooter,
 } from "../../components/ui/dialog";
 import { Alert, AlertDescription } from "../../components/ui/alert";
+import PortalLayout from "../../components/PortalLayout";
 
 function CustomerDashboard() {
   const [customer, setCustomer] = useState(null);
@@ -385,39 +386,24 @@ function CustomerDashboard() {
   const pastOrders = orders.filter((o) => o.status === "COMPLETED");
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
-        <div className="flex items-center space-x-3">
-          <ShopFlowRoleLogo
-            role="CUSTOMER"
-            isDirty={showProfileModal || editingPhone}
-            customWarningMessage="You have an active profile or phone change in progress. Do you want to leave without saving? Click Cancel to stay and save."
-            onNavigate={() => {
-              setShowProfileModal(false);
-              setEditingPhone(false);
-            }}
-          />
-        </div>
-
-        <div className="flex items-center space-x-2 sm:space-x-3">
+    <PortalLayout
+      role="CUSTOMER"
+      user={customer}
+      activeItem="dashboard"
+      onLogout={handleLogout}
+      quickActionButtons={
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            size="icon"
+            size="sm"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="h-9 w-9 rounded-xl border-slate-200 text-slate-600 hover:text-slate-900"
+            className="h-8 rounded-xl border-slate-200 text-slate-600 hover:text-slate-900 gap-1.5 cursor-pointer text-xs font-bold"
             title="Refresh Orders"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-emerald-600" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-emerald-600" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
-
-          <div className="text-right hidden md:block px-2">
-            <p className="text-xs font-bold text-slate-800 font-mono">{customer?.mobile}</p>
-            <span className="text-[10px] text-emerald-600 font-semibold flex items-center justify-end gap-1">
-              <ShieldCheck className="w-3 h-3" /> {customer?.emailVerified ? "Mobile & Email Verified" : "Mobile Verified"}
-            </span>
-          </div>
 
           <Button
             variant="outline"
@@ -430,7 +416,7 @@ function CustomerDashboard() {
                 orderNumber: "",
               })
             }
-            className="h-9 text-rose-700 bg-rose-50/80 hover:bg-rose-100 border-rose-200 text-xs font-bold rounded-xl gap-1.5"
+            className="h-8 text-rose-700 bg-rose-50/80 hover:bg-rose-100 border-rose-200 text-xs font-bold rounded-xl gap-1.5 cursor-pointer"
           >
             <AlertTriangle className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Report Issue</span>
@@ -444,29 +430,58 @@ function CustomerDashboard() {
               setProfileMsg({ type: "", text: "" });
               setShowProfileModal(true);
             }}
-            className="h-9 text-slate-700 hover:bg-slate-100 border-slate-200 text-xs font-bold rounded-xl gap-1.5"
+            className="h-8 text-slate-700 hover:bg-slate-100 border-slate-200 text-xs font-bold rounded-xl gap-1.5 cursor-pointer"
           >
             <User className="w-3.5 h-3.5 text-slate-500" />
             <span className="hidden sm:inline">Profile</span>
           </Button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="h-9 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-semibold gap-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
-          </Button>
         </div>
-      </nav>
+      }
+    >
+      <div className="space-y-6">
+        {/* ================= RETAILLET WELCOME & DATE HEADER ================= */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Welcome, {customer?.name || "Shopper"}
+            </h1>
+            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
+              <span>
+                You have{" "}
+                <strong className="text-orange-600 font-black">
+                  {activeOrders.length} active pickup{activeOrders.length === 1 ? "" : "s"}
+                </strong>{" "}
+                ready at counters
+              </span>
+              <span className="text-slate-300">•</span>
+              <span className="font-semibold text-emerald-700 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3" />
+                {customer?.emailVerified ? "Mobile & Email Verified" : "Mobile Verified"}
+              </span>
+            </p>
+          </div>
 
-      {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Button
+              onClick={() => {
+                if (customer?.isActive === false) {
+                  alert("Your account is currently suspended by administration.");
+                  return;
+                }
+                navigate("/shops");
+              }}
+              disabled={customer?.isActive === false}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Discover Stores (2km)</span>
+            </Button>
+          </div>
+        </div>
+
         {/* Account Suspended Alert Banner */}
         {customer?.isActive === false && (
-          <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2">
+          <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2 animate-fade-in">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
                 ⚠️
@@ -486,94 +501,86 @@ function CustomerDashboard() {
           </div>
         )}
 
-        {/* Banner to Discover Shops */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 p-6 sm:p-8 text-white shadow-lg">
-          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <Badge variant="secondary" className="bg-white/20 text-white hover:bg-white/30 text-xs font-bold border-0">
-                Explore Local Stores
-              </Badge>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                Find shops near your current location
-              </h2>
-              <p className="text-white/85 text-xs sm:text-sm leading-relaxed">
-                Browse products from your favorite neighborhood vendor, pay securely through your preferred UPI app, and pick up using your unique Pickup ID.
-              </p>
-            </div>
-            <Button
-              onClick={() => {
-                if (customer?.isActive === false) {
-                  alert("Your account is currently suspended by administration. Browsing stores is disabled until further notice.");
-                  return;
-                }
-                navigate("/shops");
-              }}
-              disabled={customer?.isActive === false}
-              className={`font-black px-6 h-12 rounded-2xl shadow-md text-sm gap-2 shrink-0 cursor-pointer ${
-                customer?.isActive === false
-                  ? "bg-slate-200 text-slate-500 cursor-not-allowed"
-                  : "bg-white text-emerald-900 hover:bg-emerald-50"
-              }`}
-            >
-              <Search className="w-4 h-4 text-emerald-700" />
-              <span>{customer?.isActive === false ? "Browsing Suspended" : "Discover Shops"}</span>
-              <ArrowRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
-          {/* Subtle background ambient shape */}
-          <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-white/5 pointer-events-none blur-2xl" />
-        </div>
-
-        {/* Customer Shopping Summary Cards */}
+        {/* ================= RETAILLET 4 HERO CARDS FOR CUSTOMER ================= */}
         {summary && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="rounded-2xl border-slate-200/80 shadow-2xs bg-white hover:border-slate-300 hover:shadow-md transition">
-                <CardContent className="p-4 sm:p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Spent</p>
-                  <h3 className="text-2xl font-black text-slate-900 mt-1 tracking-tight font-mono tabular-nums">
-                    ₹{parseFloat(summary.totalSpent || 0).toFixed(2)}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Across local stores</p>
-                </CardContent>
-              </Card>
-            </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {/* Card 1: Warm Orange (Total Spent) */}
+            <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="flex items-center justify-between">
+                <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                  <ShoppingBag className="w-5 h-5 text-white" />
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                  <CheckCircle2 className="w-3 h-3" /> Lifetime
+                </span>
+              </div>
+              <div className="mt-4">
+                <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Total Spent</p>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                  ₹{parseFloat(summary.totalSpent || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                </h3>
+                <p className="text-[11px] text-white/80 mt-1 font-medium">Across neighborhood stores</p>
+              </div>
+            </div>
 
-            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="rounded-2xl border-amber-200/70 shadow-2xs bg-gradient-to-b from-amber-50/40 to-white hover:border-amber-300 hover:shadow-md transition">
-                <CardContent className="p-4 sm:p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600">Active Pickups</p>
-                  <h3 className="text-2xl font-black text-amber-700 mt-1 tracking-tight font-mono tabular-nums">
-                    {summary.activePickupsCount}
-                  </h3>
-                  <p className="text-[11px] text-amber-700/80 mt-0.5">Ready at counters</p>
-                </CardContent>
-              </Card>
-            </motion.div>
+            {/* Card 2: Dark Navy (Active Pickups) */}
+            <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="flex items-center justify-between">
+                <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
+                  <Clock className="w-5 h-5 text-slate-200" />
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-500/30 text-amber-200 px-2.5 py-1 rounded-full border border-amber-400/30">
+                  Counter
+                </span>
+              </div>
+              <div className="mt-4">
+                <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">Active Pickups</p>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                  {summary.activePickupsCount}
+                </h3>
+                <p className="text-[11px] text-slate-300 mt-1 font-medium">
+                  {summary.activePickupsCount > 0 ? "Ready with Pickup IDs" : "No pending store pickups"}
+                </p>
+              </div>
+            </div>
 
-            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="rounded-2xl border-emerald-200/70 shadow-2xs bg-gradient-to-b from-emerald-50/40 to-white hover:border-emerald-300 hover:shadow-md transition">
-                <CardContent className="p-4 sm:p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Completed Orders</p>
-                  <h3 className="text-2xl font-black text-emerald-700 mt-1 tracking-tight font-mono tabular-nums">
-                    {summary.completedCount}
-                  </h3>
-                  <p className="text-[11px] text-emerald-700/80 mt-0.5">Collected purchases</p>
-                </CardContent>
-              </Card>
-            </motion.div>
+            {/* Card 3: Mint / Teal (Completed Purchases) */}
+            <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="flex items-center justify-between">
+                <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                  <CheckCircle2 className="w-5 h-5 text-white" />
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                  Verified
+                </span>
+              </div>
+              <div className="mt-4">
+                <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Completed Orders</p>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                  {summary.completedCount}
+                </h3>
+                <p className="text-[11px] text-white/80 mt-1 font-medium">Successfully collected</p>
+              </div>
+            </div>
 
-            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="rounded-2xl border-blue-200/70 shadow-2xs bg-gradient-to-b from-blue-50/40 to-white hover:border-blue-300 hover:shadow-md transition">
-                <CardContent className="p-4 sm:p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600">Shops Visited</p>
-                  <h3 className="text-2xl font-black text-blue-700 mt-1 tracking-tight font-mono tabular-nums">
-                    {summary.shopsCount}
-                  </h3>
-                  <p className="text-[11px] text-blue-700/80 mt-0.5">Supported vendors</p>
-                </CardContent>
-              </Card>
-            </motion.div>
+            {/* Card 4: Royal Blue (Shops Visited) */}
+            <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="flex items-center justify-between">
+                <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
+                  <Package className="w-5 h-5 text-white" />
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                  Local
+                </span>
+              </div>
+              <div className="mt-4">
+                <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Local Stores Visited</p>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                  {summary.shopsCount}
+                </h3>
+                <p className="text-[11px] text-white/80 mt-1 font-medium">Supported vendors</p>
+              </div>
+            </div>
           </div>
         )}
 
@@ -856,7 +863,7 @@ function CustomerDashboard() {
             )}
           </CardContent>
         </Card>
-      </main>
+      </div>
 
       {/* Printable Compact Bill Modal */}
       {activeBill && (
@@ -1224,7 +1231,7 @@ function CustomerDashboard() {
         shopName={reportModalData.shopName}
         orderNumber={reportModalData.orderNumber}
       />
-    </div>
+    </PortalLayout>
   );
 }
 

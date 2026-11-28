@@ -22,6 +22,7 @@ import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
+import PortalLayout from "../../components/PortalLayout";
 
 function WalkInPos() {
   const [products, setProducts] = useState([]);
@@ -262,46 +263,42 @@ function WalkInPos() {
     [products, productMatchesCategory]
   );
 
+  const cachedUser = (() => {
+    try {
+      const u = localStorage.getItem("user");
+      return u ? JSON.parse(u) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const cachedShop = (() => {
+    try {
+      const s = localStorage.getItem("shop");
+      return s ? JSON.parse(s) : null;
+    } catch {
+      return null;
+    }
+  })();
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
-        <div className="flex items-center space-x-3">
-          <ShopFlowRoleLogo
-            role="VENDOR"
-            isDirty={ticketItems.length > 0}
-            customWarningMessage="You have an active counter ticket in progress. Do you want to leave without finishing? Click Cancel to stay."
-            onNavigate={() => setTicketItems([])}
-          />
-          <span className="text-slate-300">/</span>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
-              <DollarSign className="w-4 h-4" />
-            </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight">
-                Walk-In Point of Sale (POS)
-              </h1>
-              <p className="text-[11px] text-slate-400">Quick counter sales & instant billing</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate("/vendor/orders")}
-            className="h-9 text-xs font-bold text-slate-700 hover:bg-slate-100 border-slate-200 rounded-xl gap-1.5"
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-slate-500" />
-            <span>Incoming Orders</span>
-          </Button>
-        </div>
-      </nav>
-
-      {/* Main Dual-Panel View */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <PortalLayout
+      role="VENDOR"
+      user={cachedUser}
+      shop={cachedShop}
+      activeItem="pos"
+      quickActionButtons={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => navigate("/vendor/orders")}
+          className="h-8 text-xs font-bold text-slate-700 hover:bg-slate-100 border-slate-200 rounded-xl gap-1.5 cursor-pointer"
+        >
+          <ShoppingBag className="w-3.5 h-3.5 text-slate-500" />
+          <span>Incoming Orders</span>
+        </Button>
+      }
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Panel: Inventory Product Catalog (7 cols) */}
         <div className="lg:col-span-7 flex flex-col space-y-4">
           {/* Search & Category Filter */}
@@ -564,13 +561,13 @@ function WalkInPos() {
             </div>
           </Card>
         </div>
-      </main>
+      </div>
 
       {/* Bill Receipt Modal */}
       {activeBill && (
         <BillModal bill={activeBill} onClose={() => setActiveBill(null)} />
       )}
-    </div>
+    </PortalLayout>
   );
 }
 

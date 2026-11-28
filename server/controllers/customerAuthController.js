@@ -114,7 +114,7 @@ const verifyOtp = async (req, res) => {
 // @route   POST /api/auth/customer/register
 const register = async (req, res) => {
     try {
-        const { mobile, password, email } = req.body;
+        const { name, mobile, password, email } = req.body;
 
         if (!mobile || !password) {
             return res.status(400).json({
@@ -124,6 +124,7 @@ const register = async (req, res) => {
         }
 
         const cleanMobile = mobile.trim();
+        const cleanName = name && name.trim() ? name.trim() : null;
         const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
 
         if (password.length < 6) {
@@ -172,6 +173,7 @@ const register = async (req, res) => {
 
         const customer = await prisma.customer.create({
             data: {
+                name: cleanName,
                 mobile: cleanMobile,
                 passwordHash,
                 mobileVerified: true,
@@ -216,7 +218,7 @@ const register = async (req, res) => {
 // @route   POST /api/auth/customer/login
 const login = async (req, res) => {
     try {
-        const { mobile, identifier, password } = req.body;
+        const { name, mobile, identifier, password } = req.body;
         const input = (identifier || mobile || "").trim();
 
         if (!input || !password) {
@@ -284,6 +286,14 @@ const login = async (req, res) => {
             return res.status(401).json({
                 success: false,
                 message: "Invalid credentials. Please check your password.",
+            });
+        }
+
+        // If customer provided a name during sign-in, save it
+        if (name && name.trim() && name.trim() !== customer.name) {
+            customer = await prisma.customer.update({
+                where: { id: customer.id },
+                data: { name: name.trim() },
             });
         }
 
@@ -386,9 +396,12 @@ const getMe = async (req, res) => {
 const updateProfile = async (req, res) => {
     try {
         const customerId = req.customer.id;
-        const { email, mobile } = req.body;
+        const { name, email, mobile } = req.body;
 
         const updateData = {};
+        if (name !== undefined) {
+            updateData.name = name && name.trim() ? name.trim() : null;
+        }
         if (email !== undefined) {
             const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
             if (cleanEmail) {

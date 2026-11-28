@@ -83,6 +83,7 @@ model Shop {
 
 model Customer {
   id              String   @id @default(cuid())
+  name            String?
   mobile          String   @unique
   passwordHash    String
   mobileVerified  Boolean  @default(false)

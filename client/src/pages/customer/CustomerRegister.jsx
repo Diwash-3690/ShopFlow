@@ -13,6 +13,7 @@ import {
 function CustomerRegister() {
   const [step, setStep] = useState(1); // 1: Mobile, 2: OTP, 3: Password
   const [formData, setFormData] = useState({
+    name: "",
     mobile: "",
     email: "",
     code: "",
@@ -108,6 +109,7 @@ function CustomerRegister() {
       setLoading(true);
       setErrorMsg("");
       const res = await customerRegister({
+        name: formData.name.trim() || undefined,
         mobile: formData.mobile.trim(),
         password: formData.password,
         email: formData.email.trim() || undefined,
@@ -189,6 +191,15 @@ function CustomerRegister() {
       {/* Step 1: Mobile */}
       {step === 1 && (
         <form onSubmit={handleSendOtp} className="space-y-4">
+          <InputField
+            label="Your Full Name"
+            name="name"
+            type="text"
+            placeholder="e.g. Diwash"
+            value={formData.name}
+            onChange={handleChange}
+          />
+
           <InputField
             label="Mobile Number"
             name="mobile"

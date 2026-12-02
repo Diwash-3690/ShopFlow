@@ -67,6 +67,25 @@ app.get("/", (req, res) => {
     res.send("Welcome to ShopFlow Backend");
 });
 
+app.get("/health", async (req, res) => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+        return res.status(200).json({
+            status: "ok",
+            database: "connected",
+            uptime: process.uptime(),
+            timestamp: new Date().toISOString(),
+        });
+    } catch (error) {
+        return res.status(503).json({
+            status: "error",
+            database: "disconnected",
+            error: error.message,
+            timestamp: new Date().toISOString(),
+        });
+    }
+});
+
 app.use((err, req, res, next) => {
     return res.status(err.status || 500).json({
         success: false,

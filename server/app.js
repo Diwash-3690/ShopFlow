@@ -98,6 +98,15 @@ function createApp({ readinessState = { ready: true, shuttingDown: false } } = {
     res.send("Welcome to ShopFlow Backend");
   });
 
+  // Ultra-lightweight keep-alive endpoint for external cron pingers (no DB query, instant 200)
+  app.get("/ping", (req, res) => {
+    return res.status(200).json({
+      status: "ok",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
   // Liveness probe: process is up & database reachable
   app.get("/health", async (req, res) => {
     try {

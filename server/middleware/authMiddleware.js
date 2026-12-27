@@ -21,29 +21,48 @@ function extractToken(req, { admin = false } = {}) {
 
 /**
  * Strictly validate JWT and reject revoked tokens or role-less tokens.
+ * Prefers HttpOnly cookie, falling back to Authorization: Bearer if cookie is missing,
+ * expired, or belongs to a stale session.
  */
 async function decodeAndValidateToken(req, { admin = false } = {}) {
-  const { token, source } = extractToken(req, { admin });
-  if (!token) {
-    return { errorStatus: 401, message: admin ? "Not authorized, admin token missing" : "Not authorized, token missing" };
+  const cookieName = admin ? COOKIE_NAMES.ADMIN_ACCESS : COOKIE_NAMES.ACCESS;
+  const cookieToken = req.cookies?.[cookieName] || null;
+  const authHeader = req.headers.authorization;
+  const bearerToken =
+    typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7).trim() || null
+      : null;
+
+  const candidates = [];
+  if (cookieToken) candidates.push({ token: cookieToken, source: "cookie" });
+  if (bearerToken && bearerToken !== cookieToken) candidates.push({ token: bearerToken, source: "bearer" });
+
+  if (candidates.length === 0) {
+    return {
+      errorStatus: 401,
+      message: admin ? "Not authorized, admin token missing" : "Not authorized, token missing",
+    };
   }
 
-  let decoded;
-  try {
-    decoded = verifyAccessToken(token);
-  } catch {
-    return { errorStatus: 401, message: admin ? "Invalid or expired admin token" : "Invalid or expired token" };
+  let lastError = admin ? "Invalid or expired admin token" : "Invalid or expired token";
+  for (const candidate of candidates) {
+    try {
+      const decoded = verifyAccessToken(candidate.token);
+      if (!decoded || !decoded.id || !decoded.role) {
+        lastError = "Malformed token: missing subject or role claim";
+        continue;
+      }
+      if (decoded.jti && (await isAccessTokenRevoked(decoded.jti))) {
+        lastError = "Session has been revoked. Please sign in again.";
+        continue;
+      }
+      return { decoded, token: candidate.token, source: candidate.source };
+    } catch {
+      lastError = admin ? "Invalid or expired admin token" : "Invalid or expired token";
+    }
   }
 
-  if (!decoded || !decoded.id || !decoded.role) {
-    return { errorStatus: 401, message: "Malformed token: missing subject or role claim" };
-  }
-
-  if (decoded.jti && (await isAccessTokenRevoked(decoded.jti))) {
-    return { errorStatus: 401, message: "Session has been revoked. Please sign in again." };
-  }
-
-  return { decoded, token, source };
+  return { errorStatus: 401, message: lastError };
 }
 
 /**

@@ -415,4 +415,65 @@ describe("ShopFlow Production Engineering Suite (32-item verification)", () => {
     assert.equal(computePercentile(values, 99), 99);
     assert.equal(computePercentile([], 95), 0);
   });
+
+  test("16. Prod env accepts existing 23-char JWT_SECRET without crashing and derives 256-bit refresh secret", () => {
+    const { loadEnv } = require("../config/env");
+    const prevEnv = { ...process.env };
+    try {
+      process.env.NODE_ENV = "production";
+      process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/shopflow";
+      process.env.JWT_SECRET = "existing_23_char_secret"; // exact length of deployed secret
+      delete process.env.JWT_REFRESH_SECRET;
+      const loaded = loadEnv();
+      assert.equal(loaded.isProd, true);
+      assert.equal(loaded.jwtSecret, "existing_23_char_secret");
+      assert.equal(loaded.jwtRefreshSecret.length, 64);
+      assert.equal(loaded.showDemoOtp, true);
+
+      process.env.SHOW_DEMO_OTP = "false";
+      assert.equal(loadEnv().showDemoOtp, false);
+    } finally {
+      process.env = prevEnv;
+      resetEnvCache();
+    }
+  });
+
+  test("17. Lightweight /ping responds 200 without querying DB and CSRF permits cross-origin Bearer from allowlisted origin", async () => {
+    const originalQueryRaw = prisma.$queryRaw;
+    const originalReportUpdate = prisma.report.update;
+    prisma.$queryRaw = async () => {
+      throw new Error("DB temporarily waking up");
+    };
+    prisma.report.update = async ({ where, data }) => ({ id: where.id, ...data });
+    try {
+      const app = createApp();
+      const ping = await request(app).get("/ping");
+      assert.equal(ping.status, 200);
+      assert.equal(ping.body.status, "ok");
+
+      const adminToken = signAccessToken({ id: mockAdmin.id, role: "ADMIN" }).token;
+      // Cross-origin Vercel request with Bearer header succeeds even when cookie is unreadable
+      const okBearer = await request(app)
+        .patch("/api/admin/reports/rep_123")
+        .set("Origin", "https://shoppingflow.vercel.app")
+        .set("Cookie", [`shopflow_admin_access=${adminToken}`])
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ status: "RESOLVED" });
+      assert.equal(okBearer.status, 200);
+      assert.notEqual(okBearer.body?.code, "CSRF_TOKEN_INVALID");
+      assert.notEqual(okBearer.body?.code, "CSRF_ORIGIN_MISMATCH");
+
+      // Disallowed Origin is still blocked (by CORS or CSRF origin guard)
+      const badOrigin = await request(app)
+        .patch("/api/admin/reports/rep_123")
+        .set("Origin", "https://evil.example.com")
+        .set("Cookie", [`shopflow_admin_access=${adminToken}`])
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ status: "RESOLVED" });
+      assert.equal(badOrigin.status, 403);
+    } finally {
+      prisma.$queryRaw = originalQueryRaw;
+      prisma.report.update = originalReportUpdate;
+    }
+  });
 });

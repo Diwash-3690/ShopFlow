@@ -50,6 +50,28 @@ const gracefulShutdown = async (signal) => {
   }
 };
 
+const connectDatabaseWithRetry = async () => {
+  let attempt = 0;
+  while (!isShuttingDown) {
+    attempt += 1;
+    try {
+      await prisma.$connect();
+      await prisma.$queryRaw`SELECT 1`;
+      readinessState.ready = true;
+      logger.info({ attempt }, "PostgreSQL connected successfully");
+      return;
+    } catch (error) {
+      readinessState.ready = false;
+      const delayMs = Math.min(2000 * attempt, 15_000);
+      logger.error(
+        { attempt, delayMs, err: error.message },
+        "PostgreSQL connection attempt failed; retrying"
+      );
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+};
+
 const startServer = async () => {
   try {
     // Register background job handlers & warm Redis/BullMQ connections
@@ -57,12 +79,12 @@ const startServer = async () => {
     getRedisClient();
     initQueue({ startWorker: process.env.DISABLE_INLINE_WORKER !== "true" });
 
-    await prisma.$connect();
-    logger.info("PostgreSQL connected successfully");
-
-    readinessState.ready = true;
-    server = app.listen(env.PORT, () => {
-      logger.info({ port: env.PORT, env: env.NODE_ENV }, `ShopFlow API listening on http://localhost:${env.PORT}`);
+    // Bind port immediately on 0.0.0.0 so Render/cloud proxies never hang waiting on cold DB wake-up
+    server = app.listen(env.PORT, "0.0.0.0", () => {
+      logger.info(
+        { port: env.PORT, env: env.NODE_ENV },
+        `ShopFlow API listening on http://0.0.0.0:${env.PORT}`
+      );
     });
 
     // Explicit HTTP server timeouts (keepAliveTimeout > standard ALB/Nginx 60s idle timeout)
@@ -79,6 +101,9 @@ const startServer = async () => {
       logger.fatal({ err: err.message, stack: err.stack }, "Uncaught exception");
       gracefulShutdown("uncaughtException");
     });
+
+    // Connect database asynchronously with retries (keeps /ping responsive during DB wake-up)
+    connectDatabaseWithRetry();
   } catch (error) {
     logger.fatal({ err: error.message }, "Failed to start ShopFlow server");
     process.exit(1);

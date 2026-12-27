@@ -1,5 +1,5 @@
 import axios from "axios";
-import { readCookie, friendlyErrorMessage } from "./api";
+import { getCsrfToken, setCsrfToken, friendlyErrorMessage } from "./api";
 
 const API_BASE = (
   import.meta.env.VITE_API_URL ||
@@ -9,7 +9,7 @@ const API_BASE = (
 
 const adminApi = axios.create({
   baseURL: `${API_BASE}/admin`,
-  timeout: 12_000,
+  timeout: 45_000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -23,14 +23,19 @@ adminApi.interceptors.request.use((config) => {
   }
   const method = String(config.method || "get").toLowerCase();
   if (!["get", "head", "options"].includes(method)) {
-    const csrfToken = readCookie("shopflow_csrf");
+    const csrfToken = getCsrfToken();
     if (csrfToken) config.headers["X-CSRF-Token"] = csrfToken;
   }
   return config;
 });
 
 adminApi.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    if (res?.data?.csrfToken) {
+      setCsrfToken(res.data.csrfToken);
+    }
+    return res;
+  },
   (err) => {
     err.friendlyMessage = friendlyErrorMessage(err);
     return Promise.reject(err);

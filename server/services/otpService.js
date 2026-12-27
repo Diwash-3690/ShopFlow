@@ -70,11 +70,14 @@ const generateAndSendOtp = async ({ mobile, purpose }) => {
 
   const response = {
     success: true,
-    message: "OTP sent successfully",
+    message: env.showDemoOtp
+      ? "OTP generated (no SMS provider configured; use the on-screen helper code)"
+      : "OTP sent successfully",
   };
-  // Never expose plaintext OTP codes in production responses
-  if (!env.isProd) {
+  // Only suppress devCode once a real OTP provider is configured or SHOW_DEMO_OTP=false
+  if (env.showDemoOtp) {
     response.devCode = code;
+    response.deliveryMode = "demo";
   }
   return response;
 };
@@ -164,10 +167,13 @@ const generateAndSendEmailOtp = async ({ email, mobile, purpose = "EMAIL_VERIFIC
 
   const response = {
     success: true,
-    message: `Verification code sent to ${cleanEmail}`,
+    message: env.showDemoOtp
+      ? `Verification code generated for ${cleanEmail} (no email provider configured; use helper code)`
+      : `Verification code sent to ${cleanEmail}`,
   };
-  if (!env.isProd) {
+  if (env.showDemoOtp) {
     response.devCode = code;
+    response.deliveryMode = "demo";
   }
   return response;
 };

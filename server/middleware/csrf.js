@@ -58,7 +58,8 @@ function csrfProtection(req, res, next) {
     const env = getEnv();
     const isAllowed =
       env.allowedOrigins.includes(origin) ||
-      (env.isDev && /^https?:\/\/localhost(:\d+)?$/.test(origin));
+      origin.endsWith(".vercel.app") ||
+      (!env.isProd && /^https?:\/\/localhost(:\d+)?$/.test(origin));
     if (!isAllowed) {
       return res.status(403).json({
         success: false,
@@ -66,6 +67,12 @@ function csrfProtection(req, res, next) {
         message: "Cross-origin state-changing request rejected",
       });
     }
+  }
+
+  // Requests explicitly presenting an Authorization: Bearer header cannot be forged via cross-site forms/CSRF
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === "string" && authHeader.startsWith("Bearer ") && authHeader.slice(7).trim()) {
+    return next();
   }
 
   const cookieToken = req.cookies?.[COOKIE_NAMES.CSRF];

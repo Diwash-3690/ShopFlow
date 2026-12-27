@@ -22,12 +22,16 @@ import { Badge } from "../../components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Alert, AlertDescription } from "../../components/ui/alert";
+import { useToast } from "../../components/ui/toast";
+import { LiveLoadingStatus, Skeleton } from "../../components/ui/skeleton";
+import { EmptyState } from "../../components/ui/empty-state";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
 import PortalLayout from "../../components/PortalLayout";
 import { STANDARD_CATEGORIES } from "../../constants/categoryOptions";
 
 function Categories() {
   const navigate = useNavigate();
+  const toast = useToast();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newCatName, setNewCatName] = useState("");
@@ -106,29 +110,41 @@ function Categories() {
     setEditName(cat.name);
   };
 
+  // Optimistic category rename with rollback
   const handleSaveEdit = async (id) => {
     if (!editName.trim()) return;
+    const previous = categories;
+    const cleanName = editName.trim();
+    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, name: cleanName } : c)));
+    setEditingId(null);
     try {
       setErrorMsg("");
-      await updateCategory(id, { name: editName.trim() });
-      setEditingId(null);
-      await loadCategories();
+      await updateCategory(id, { name: cleanName });
+      toast.success(`Renamed category to "${cleanName}"`);
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || err.message || "Failed to update category");
+      setCategories(previous);
+      const msg = err.friendlyMessage || err.response?.data?.message || "Failed to update category";
+      setErrorMsg(msg);
+      toast.error(msg);
     }
   };
 
+  // Optimistic category delete with rollback
   const handleDelete = async (id, name) => {
     if (!window.confirm(`Are you sure you want to delete category "${name}"? Any products in this category will become Uncategorized.`)) {
       return;
     }
-
+    const previous = categories;
+    setCategories((prev) => prev.filter((c) => c.id !== id));
     try {
       setErrorMsg("");
       await deleteCategory(id);
-      await loadCategories();
+      toast.success(`Deleted category "${name}"`);
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || err.message || "Failed to delete category");
+      setCategories(previous);
+      const msg = err.friendlyMessage || err.response?.data?.message || "Failed to delete category";
+      setErrorMsg(msg);
+      toast.error(msg);
     }
   };
 
@@ -275,15 +291,30 @@ function Categories() {
           </CardHeader>
 
           <CardContent className="p-0">
+            <LiveLoadingStatus loading={loading} message="Loading product categories..." />
             {loading ? (
-              <div className="p-12 text-center text-slate-500 text-xs">
-                <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                <p>Loading categories...</p>
+              <div className="divide-y divide-slate-100 p-4 space-y-3" aria-busy="true" aria-hidden="true">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-4 w-32 rounded-md" />
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                    </div>
+                    <div className="flex gap-2">
+                      <Skeleton className="h-8 w-8 rounded-lg" />
+                      <Skeleton className="h-8 w-8 rounded-lg" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : categories.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 text-xs space-y-1">
-                <p className="font-bold text-slate-700 text-sm">No categories created yet.</p>
-                <p className="text-xs text-slate-400">Add your first category above to begin organizing your products.</p>
+              <div className="p-6">
+                <EmptyState
+                  icon={Layers}
+                  title="No categories created yet"
+                  description="Add your first category above so customers can filter your products effortlessly."
+                  className="border-0 shadow-none"
+                />
               </div>
             ) : (
               <ul className="divide-y divide-slate-100">

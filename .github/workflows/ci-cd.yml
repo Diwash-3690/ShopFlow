@@ -1,0 +1,108 @@
+name: CI/CD & Automated Rollback
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  verify:
+    name: Security, Integration Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Generate Prisma client
+        working-directory: server
+        run: npx prisma generate
+
+      - name: Check client bundle for exposed API keys/secrets
+        working-directory: server
+        run: npm run security:check-secrets
+
+      - name: Run server unit & integration tests
+        working-directory: server
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-test-jwt-secret-at-least-32-chars-long
+        run: npm test
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Lint client
+        working-directory: client
+        run: npm run lint
+
+      - name: Build client (with Brotli & Gzip pre-compression)
+        working-directory: client
+        run: npm run build
+
+      - name: Verify pre-compressed Brotli assets generated
+        run: |
+          test -n "$(find client/dist -name '*.br' | head -n 1)"
+
+  deploy-and-verify:
+    name: Post-Deploy Smoke Check & Auto-Rollback
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Trigger backend deployment hook (if configured)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Triggered backend deploy; waiting 30s for rollout..."
+            sleep 30
+          else
+            echo "RENDER_DEPLOY_HOOK_URL not configured; skipping deploy trigger."
+          fi
+
+      - name: Run synthetic smoke test & p95 latency gate
+        id: smoke
+        env:
+          SMOKE_TARGET_URL: ${{ secrets.SMOKE_TARGET_URL }}
+          SMOKE_P95_MS: "1200"
+          SMOKE_SAMPLES: "10"
+        run: |
+          if [ -n "$SMOKE_TARGET_URL" ]; then
+            node scripts/smoke-test.mjs
+          else
+            echo "SMOKE_TARGET_URL not configured; skipping live smoke probe."
+          fi
+
+      - name: Automated rollback on smoke failure
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+        run: |
+          if [ -n "$RENDER_API_KEY" ] && [ -n "$RENDER_SERVICE_ID" ]; then
+            bash scripts/rollback.sh render
+          else
+            echo "::error::Smoke test failed! Configure RENDER_API_KEY and RENDER_SERVICE_ID for automatic rollback."
+            exit 1
+          fi

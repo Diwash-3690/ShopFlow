@@ -1,4 +1,5 @@
 import axios from "axios";
+import { readCookie, friendlyErrorMessage } from "./api";
 
 const API_BASE = (
   import.meta.env.VITE_API_URL ||
@@ -8,19 +9,33 @@ const API_BASE = (
 
 const adminApi = axios.create({
   baseURL: `${API_BASE}/admin`,
+  timeout: 12_000,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-// Attach admin token if present
 adminApi.interceptors.request.use((config) => {
   const token = localStorage.getItem("adminToken");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  const method = String(config.method || "get").toLowerCase();
+  if (!["get", "head", "options"].includes(method)) {
+    const csrfToken = readCookie("shopflow_csrf");
+    if (csrfToken) config.headers["X-CSRF-Token"] = csrfToken;
+  }
   return config;
 });
+
+adminApi.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    err.friendlyMessage = friendlyErrorMessage(err);
+    return Promise.reject(err);
+  }
+);
 
 export const adminLogin = async (identifier, password) => {
   const response = await adminApi.post("/login", { identifier, password });
@@ -32,6 +47,7 @@ export const adminLogin = async (identifier, password) => {
 };
 
 export const adminLogout = () => {
+  adminApi.post("/logout").catch(() => {});
   localStorage.removeItem("adminToken");
   localStorage.removeItem("adminUser");
 };
@@ -47,16 +63,26 @@ export const getAdminUser = () => {
 };
 
 export const isAdminAuthenticated = () => {
-  return !!localStorage.getItem("adminToken");
+  return !!localStorage.getItem("adminToken") || !!localStorage.getItem("adminUser");
 };
 
-export const getAdminStats = async () => {
-  const response = await adminApi.get("/stats");
+export const getAdminStats = async (options = {}) => {
+  const response = await adminApi.get("/stats", options);
   return response.data;
 };
 
-export const getAdminReports = async (params = {}) => {
-  const response = await adminApi.get("/reports", { params });
+export const getAdminMetrics = async (params = {}, options = {}) => {
+  const response = await adminApi.get("/metrics", { params, ...options });
+  return response.data;
+};
+
+export const getAdminOps = async (options = {}) => {
+  const response = await adminApi.get("/ops", options);
+  return response.data;
+};
+
+export const getAdminReports = async (params = {}, options = {}) => {
+  const response = await adminApi.get("/reports", { params, ...options });
   return response.data;
 };
 
@@ -65,8 +91,8 @@ export const updateReportStatus = async (reportId, payload) => {
   return response.data;
 };
 
-export const getAdminShops = async (params = {}) => {
-  const response = await adminApi.get("/shops", { params });
+export const getAdminShops = async (params = {}, options = {}) => {
+  const response = await adminApi.get("/shops", { params, ...options });
   return response.data;
 };
 
@@ -75,8 +101,8 @@ export const toggleShopStatus = async (shopId) => {
   return response.data;
 };
 
-export const getAdminCustomers = async (params = {}) => {
-  const response = await adminApi.get("/customers", { params });
+export const getAdminCustomers = async (params = {}, options = {}) => {
+  const response = await adminApi.get("/customers", { params, ...options });
   return response.data;
 };
 
@@ -96,6 +122,8 @@ export default {
   getAdminUser,
   isAdminAuthenticated,
   getAdminStats,
+  getAdminMetrics,
+  getAdminOps,
   getAdminReports,
   updateReportStatus,
   getAdminShops,

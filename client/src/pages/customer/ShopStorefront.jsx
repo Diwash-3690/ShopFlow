@@ -30,8 +30,15 @@ import {
   calculateCheckout,
   createOnlineOrder,
   submitCustomerPayment,
+  generateIdempotencyKey,
 } from "../../services/orderService";
 import { useCart } from "../../context/CartContext";
+import { useDebounce } from "../../hooks/useDebounce";
+import OptimizedImage from "../../components/OptimizedImage";
+import { useToast } from "../../components/ui/toast";
+import { EmptyState } from "../../components/ui/empty-state";
+import { LiveLoadingStatus, ProductGridSkeleton, Skeleton } from "../../components/ui/skeleton";
+import { Pagination } from "../../components/ui/pagination";
 import BillModal from "../../components/BillModal";
 import ReportIssueModal from "../../components/ReportIssueModal";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
@@ -61,6 +68,10 @@ function ShopStorefront() {
   // Filters
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 250);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState(null);
+  const toast = useToast();
 
   // Cart Context
   const {
@@ -95,6 +106,7 @@ function ShopStorefront() {
   // Payment & Order Confirmation Modals
   const [placingOrder, setPlacingOrder] = useState(false);
   const [upiOrderData, setUpiOrderData] = useState(null);
+  const checkoutIdemKeyRef = useRef(null);
   const [verifyingPayment, setVerifyingPayment] = useState(false);
   const [transactionRef, setTransactionRef] = useState("");
   const [utrError, setUtrError] = useState("");
@@ -126,18 +138,19 @@ function ShopStorefront() {
       const [shopRes, catsRes, prodsRes] = await Promise.all([
         getPublicShopById(shopId),
         getPublicShopCategories(shopId),
-        getPublicShopProducts(shopId),
+        getPublicShopProducts(shopId, { page, limit: 40 }),
       ]);
 
       setShop(shopRes.shop);
       setCategories(catsRes.categories || []);
       setProducts(prodsRes.products || []);
+      setPagination(prodsRes.pagination || null);
     } catch (err) {
       console.error("Failed to load shop storefront:", err);
     } finally {
       setLoading(false);
     }
-  }, [shopId]);
+  }, [shopId, page]);
 
   const location = useLocation();
 
@@ -190,7 +203,7 @@ function ShopStorefront() {
       });
       return;
     }
-    if (res?.stockLimitReached) {
+            if (res?.stockLimitReached) {
       showStockNotification(res.message || `Maximum stock limit of ${res.maxStock} reached.`);
       return;
     }
@@ -198,6 +211,7 @@ function ShopStorefront() {
       showStockNotification(res.message || `"${product.name}" is out of stock.`);
       return;
     }
+    toast.success(`Added "${product.name}" to cart`);
   };
 
   const handleUpdateQuantity = (productId, newQty, maxStock, productName) => {
@@ -257,13 +271,23 @@ function ShopStorefront() {
       setPlacingOrder(true);
       setCheckoutError("");
 
-      const res = await createOnlineOrder({
-        shopId: activeShop.id,
-        items: cartItems.map((i) => ({
-          productId: i.productId,
-          quantity: i.quantity,
-        })),
-      });
+      if (!checkoutIdemKeyRef.current) {
+        checkoutIdemKeyRef.current = generateIdempotencyKey("online-order");
+      }
+
+      const res = await createOnlineOrder(
+        {
+          shopId: activeShop.id,
+          items: cartItems.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+          })),
+        },
+        checkoutIdemKeyRef.current
+      );
+
+      // Rotate key after successful order creation
+      checkoutIdemKeyRef.current = null;
 
       // Close verified summary, open UPI Payment modal
       setVerifiedCheckout(null);
@@ -401,11 +425,11 @@ function ShopStorefront() {
     const matchesCategory = productMatchesCategory(p, selectedCategory);
 
     const matchesSearch =
-      !searchQuery.trim() ||
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.categoryName && p.categoryName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.category?.name && p.category.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      !debouncedSearch.trim() ||
+      p.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+      (p.description && p.description.toLowerCase().includes(debouncedSearch.toLowerCase())) ||
+      (p.categoryName && p.categoryName.toLowerCase().includes(debouncedSearch.toLowerCase())) ||
+      (p.category?.name && p.category.name.toLowerCase().includes(debouncedSearch.toLowerCase()));
 
     return matchesCategory && matchesSearch;
   });
@@ -419,10 +443,25 @@ function ShopStorefront() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center space-y-3">
-          <div className="w-10 h-10 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-semibold text-slate-600">Loading storefront...</p>
+      <div className="min-h-dvh bg-slate-50 flex flex-col font-sans">
+        <LiveLoadingStatus loading={true} message="Loading storefront products..." />
+        <div className="bg-white border-b border-slate-200 px-4 sm:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Skeleton className="w-9 h-9 rounded-xl" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-4 w-36 rounded-md" />
+              <Skeleton className="h-3 w-20 rounded-sm" />
+            </div>
+          </div>
+          <Skeleton className="h-9 w-24 rounded-xl" />
+        </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-32 rounded-full" />
+            <Skeleton className="h-8 w-64 rounded-lg" />
+            <Skeleton className="h-4 w-80 max-w-full rounded-sm" />
+          </div>
+          <ProductGridSkeleton count={8} />
         </div>
       </div>
     );
@@ -710,24 +749,16 @@ function ShopStorefront() {
 
         {/* Product Grid */}
         {filteredProducts.length === 0 ? (
-          <Card className="rounded-3xl border-slate-200 p-8 sm:p-12 text-center text-slate-500 space-y-3 bg-white shadow-2xs">
-            <Package className="w-12 h-12 text-slate-300 mx-auto" />
-            <h4 className="font-bold text-slate-800 text-base">No products match your criteria</h4>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              There are currently no items matching the selected category or search filter.
-            </p>
-            <div className="pt-2">
-              <Button
-                onClick={() => {
-                  setSelectedCategory("ALL");
-                  setSearchQuery("");
-                }}
-                className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold px-4 h-9 shadow-xs cursor-pointer active:scale-[0.98]"
-              >
-                View All Products ({products.length})
-              </Button>
-            </div>
-          </Card>
+          <EmptyState
+            icon={Package}
+            title="No products match your criteria"
+            description="There are currently no items matching the selected category or search filter."
+            actionLabel={`View All Products (${products.length})`}
+            onAction={() => {
+              setSelectedCategory("ALL");
+              setSearchQuery("");
+            }}
+          />
         ) : (
           <motion.div
             layout
@@ -763,19 +794,18 @@ function ShopStorefront() {
                         : "border-slate-200/90 shadow-2xs hover:shadow-xl hover:border-slate-300"
                     }`}
                   >
-                    {/* Product Image / Placeholder with subtle zoom on card hover */}
-                    <div className="h-36 sm:h-44 bg-slate-100 flex items-center justify-center overflow-hidden relative">
-                      {p.imageUrl ? (
-                        <img
-                          src={p.imageUrl}
-                          alt={p.name}
-                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-                        />
-                      ) : (
-                        <div className="text-slate-300 flex flex-col items-center group-hover:scale-105 transition-transform duration-300">
-                          <Package className="w-10 h-10 text-slate-300" />
-                        </div>
-                      )}
+                    {/* Product Image with fixed aspect ratio (CLS=0), lazy load & WebP negotiation */}
+                    <div className="aspect-[4/3] w-full bg-slate-100 flex items-center justify-center overflow-hidden relative">
+                      <OptimizedImage
+                        src={p.imageUrl}
+                        alt={p.name}
+                        width={400}
+                        height={300}
+                        aspectRatio="4 / 3"
+                        priority={Boolean(p.isMostSelling)}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                        fallbackIcon={<Package className="w-10 h-10 text-slate-300" aria-hidden="true" />}
+                      />
                       {/* Most Selling Badge */}
                       {p.isMostSelling && (
                         <span className="absolute top-2.5 left-2.5 z-10">
@@ -917,6 +947,9 @@ function ShopStorefront() {
             );
           })}
         </motion.div>
+        )}
+        {!loading && filteredProducts.length > 0 && (
+          <Pagination pagination={pagination} onPageChange={setPage} disabled={loading} />
         )}
       </main>
 

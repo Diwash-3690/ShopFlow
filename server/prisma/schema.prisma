@@ -79,6 +79,9 @@ model Shop {
   orders          Order[]
   notifications   Notification[]
   reports         Report[]
+
+  @@index([isActive, latitude, longitude])
+  @@index([shopName])
 }
 
 model Customer {
@@ -128,6 +131,10 @@ model Product {
   category        Category?     @relation(fields: [categoryId], references: [id])
   orderItems      OrderItem[]
   notifications   Notification[]
+
+  @@index([shopId, isDeleted, stockQuantity])
+  @@index([shopId, categoryId, isDeleted])
+  @@index([shopId, createdAt])
 }
 
 model Order {
@@ -149,6 +156,10 @@ model Order {
   payment         Payment?
   bill            Bill?
   notifications   Notification[]
+
+  @@index([shopId, createdAt])
+  @@index([shopId, status, createdAt])
+  @@index([customerId, createdAt])
 }
 
 model OrderItem {
@@ -163,6 +174,9 @@ model OrderItem {
 
   order           Order    @relation(fields: [orderId], references: [id])
   product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
 }
 
 model Payment {
@@ -177,6 +191,8 @@ model Payment {
   createdAt             DateTime      @default(now())
 
   order                 Order         @relation(fields: [orderId], references: [id])
+
+  @@index([status])
 }
 
 model Bill {
@@ -204,6 +220,8 @@ model Notification {
   shop            Shop       @relation(fields: [shopId], references: [id])
   product         Product?   @relation(fields: [productId], references: [id], onDelete: SetNull)
   order           Order?     @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, isRead, createdAt])
 }
 
 model OtpVerification {
@@ -267,4 +285,8 @@ model Report {
   customer     Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
   vendor       Vendor?        @relation(fields: [vendorId], references: [id], onDelete: SetNull)
   shop         Shop?          @relation(fields: [shopId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([vendorId, createdAt])
 }

@@ -1,12 +1,22 @@
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const prisma = require("../config/prisma");
 const otpService = require("../services/otpService");
+const { hashPassword, verifyPassword, dummyVerify } = require("../utils/password");
+const { signAccessToken, signRefreshToken, parseDurationToSeconds } = require("../utils/jwt");
+const { issueAuthCookies } = require("../utils/cookies");
+const { storeRefreshToken } = require("../services/tokenStore");
+const { getEnv } = require("../config/env");
+const { getChildLogger } = require("../utils/logger");
 
-const generateToken = (id, role = "CUSTOMER") => {
-    return jwt.sign({ id, role }, process.env.JWT_SECRET, {
-        expiresIn: "30d",
-    });
+const log = getChildLogger("customer-auth");
+
+const issueCustomerSession = async (res, customerId) => {
+    const env = getEnv();
+    const { token: accessToken } = signAccessToken({ id: customerId, role: "CUSTOMER" });
+    const { token: refreshToken, familyId } = signRefreshToken({ id: customerId, role: "CUSTOMER" });
+    const ttlSeconds = parseDurationToSeconds(env.JWT_REFRESH_EXPIRES_IN, 30 * 86400);
+    await storeRefreshToken({ token: refreshToken, familyId, userId: customerId, role: "CUSTOMER", ttlSeconds });
+    const csrfToken = issueAuthCookies(res, { accessToken, refreshToken, role: "CUSTOMER" });
+    return { token: accessToken, csrfToken };
 };
 
 // @desc    Send OTP for customer registration or password reset
@@ -176,7 +186,7 @@ const register = async (req, res) => {
             }
         }
 
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await hashPassword(password);
 
         const customer = await prisma.customer.create({
             data: {
@@ -193,13 +203,14 @@ const register = async (req, res) => {
             purpose: "CUSTOMER_REGISTER",
         });
 
-        const token = generateToken(customer.id, "CUSTOMER");
+        const { token, csrfToken } = await issueCustomerSession(res, customer.id);
         const { passwordHash: _, ...safeCustomer } = customer;
 
         return res.status(201).json({
             success: true,
             message: "Customer registered successfully",
             token,
+            csrfToken,
             customer: safeCustomer,
         });
     } catch (error) {
@@ -244,9 +255,10 @@ const login = async (req, res) => {
             });
 
             if (!customer) {
+                await dummyVerify(password);
                 return res.status(401).json({
                     success: false,
-                    message: "No customer account registered with this email address.",
+                    message: "Invalid credentials. Please check your email and password.",
                 });
             }
 
@@ -263,6 +275,7 @@ const login = async (req, res) => {
             });
 
             if (!customer) {
+                await dummyVerify(password);
                 return res.status(401).json({
                     success: false,
                     message: "Invalid mobile number or password",
@@ -287,13 +300,23 @@ const login = async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(password, customer.passwordHash);
+        const { valid: isMatch, needsRehash } = await verifyPassword(password, customer.passwordHash);
 
         if (!isMatch) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid credentials. Please check your password.",
             });
+        }
+
+        // Transparent upgrade from legacy bcrypt -> Argon2id
+        if (needsRehash) {
+            const upgradedHash = await hashPassword(password);
+            await prisma.customer.update({
+                where: { id: customer.id },
+                data: { passwordHash: upgradedHash },
+            });
+            log.info({ customerId: customer.id }, "Upgraded customer password hash to Argon2id");
         }
 
         // If customer provided a name during sign-in, save it
@@ -304,13 +327,14 @@ const login = async (req, res) => {
             });
         }
 
-        const token = generateToken(customer.id, "CUSTOMER");
+        const { token, csrfToken } = await issueCustomerSession(res, customer.id);
         const { passwordHash: _, ...safeCustomer } = customer;
 
         return res.status(200).json({
             success: true,
             message: "Login successful",
             token,
+            csrfToken,
             customer: safeCustomer,
         });
     } catch (error) {
@@ -356,7 +380,7 @@ const resetPassword = async (req, res) => {
             });
         }
 
-        const passwordHash = await bcrypt.hash(newPassword, 10);
+        const passwordHash = await hashPassword(newPassword);
 
         await prisma.customer.update({
             where: { mobile: cleanMobile },
@@ -797,13 +821,14 @@ const verifyMobileVerificationOtp = async (req, res) => {
             purpose: "MOBILE_VERIFICATION",
         });
 
-        const token = generateToken(customer.id, "CUSTOMER");
+        const { token, csrfToken } = await issueCustomerSession(res, customer.id);
         const { passwordHash: _, ...safeCustomer } = customer;
 
         return res.status(200).json({
             success: true,
             message: "Mobile number verified successfully! You are now logged in.",
             token,
+            csrfToken,
             customer: safeCustomer,
         });
     } catch (error) {
@@ -844,7 +869,7 @@ const changePassword = async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(currentPassword, customer.passwordHash);
+        const { valid: isMatch } = await verifyPassword(currentPassword, customer.passwordHash);
         if (!isMatch) {
             return res.status(400).json({
                 success: false,
@@ -852,7 +877,7 @@ const changePassword = async (req, res) => {
             });
         }
 
-        const passwordHash = await bcrypt.hash(newPassword, 10);
+        const passwordHash = await hashPassword(newPassword);
         await prisma.customer.update({
             where: { id: customer.id },
             data: { passwordHash },

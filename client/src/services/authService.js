@@ -160,6 +160,7 @@ export const customerVerifyMobileVerifyOtp = async ({ mobile, code }) => {
 // Session Utilities
 // ============================================
 export const logout = () => {
+  api.post("/auth/logout").catch(() => {});
   localStorage.removeItem("token");
   localStorage.removeItem("role");
   localStorage.removeItem("user");

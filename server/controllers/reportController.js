@@ -1,4 +1,5 @@
 const prisma = require("../config/prisma");
+const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
 
 /**
  * Submit a report / issue / complaint (by Customer or Vendor)
@@ -66,19 +67,26 @@ const getMyReports = async (req, res) => {
             ? { customerId: req.customer.id }
             : { vendorId: req.vendor.id };
 
-        const reports = await prisma.report.findMany({
-            where: whereClause,
-            include: {
-                shop: {
-                    select: { id: true, shopName: true, contactNumber: true, address: true },
+        const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 20 });
+
+        const [total, reports] = await Promise.all([
+            prisma.report.count({ where: whereClause }),
+            prisma.report.findMany({
+                where: whereClause,
+                include: {
+                    shop: {
+                        select: { id: true, shopName: true, contactNumber: true, address: true },
+                    },
                 },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+            }),
+        ]);
 
         return res.status(200).json({
             success: true,
             data: reports,
+            pagination: buildPaginationMeta({ page, limit, total, items: reports, useCursor }),
         });
     } catch (error) {
         console.error("Get my reports error:", error);

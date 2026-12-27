@@ -1,12 +1,22 @@
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const prisma = require("../config/prisma");
 const otpService = require("../services/otpService");
+const { hashPassword, verifyPassword, dummyVerify } = require("../utils/password");
+const { signAccessToken, signRefreshToken, parseDurationToSeconds } = require("../utils/jwt");
+const { issueAuthCookies } = require("../utils/cookies");
+const { storeRefreshToken } = require("../services/tokenStore");
+const { getEnv } = require("../config/env");
+const { getChildLogger } = require("../utils/logger");
 
-const generateToken = (id, role = "VENDOR") => {
-    return jwt.sign({ id, role }, process.env.JWT_SECRET, {
-        expiresIn: "30d",
-    });
+const log = getChildLogger("vendor-auth");
+
+const issueVendorSession = async (res, vendorId) => {
+    const env = getEnv();
+    const { token: accessToken } = signAccessToken({ id: vendorId, role: "VENDOR" });
+    const { token: refreshToken, familyId } = signRefreshToken({ id: vendorId, role: "VENDOR" });
+    const ttlSeconds = parseDurationToSeconds(env.JWT_REFRESH_EXPIRES_IN, 30 * 86400);
+    await storeRefreshToken({ token: refreshToken, familyId, userId: vendorId, role: "VENDOR", ttlSeconds });
+    const csrfToken = issueAuthCookies(res, { accessToken, refreshToken, role: "VENDOR" });
+    return { token: accessToken, csrfToken };
 };
 
 // @desc    Send OTP for vendor registration or password reset
@@ -172,7 +182,7 @@ const register = async (req, res) => {
             }
         }
 
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await hashPassword(password);
 
         const vendor = await prisma.vendor.create({
             data: {
@@ -190,7 +200,7 @@ const register = async (req, res) => {
             purpose: "VENDOR_REGISTER",
         });
 
-        const token = generateToken(vendor.id, "VENDOR");
+        const { token, csrfToken } = await issueVendorSession(res, vendor.id);
 
         const { passwordHash: _, ...safeVendor } = vendor;
 
@@ -198,6 +208,7 @@ const register = async (req, res) => {
             success: true,
             message: "Vendor registered successfully",
             token,
+            csrfToken,
             vendor: safeVendor,
             shop: null,
             hasShop: false,
@@ -245,9 +256,10 @@ const login = async (req, res) => {
             });
 
             if (!vendor) {
+                await dummyVerify(password);
                 return res.status(401).json({
                     success: false,
-                    message: "No vendor account registered with this email address.",
+                    message: "Invalid credentials. Please check your email and password.",
                 });
             }
 
@@ -265,6 +277,7 @@ const login = async (req, res) => {
             });
 
             if (!vendor) {
+                await dummyVerify(password);
                 return res.status(401).json({
                     success: false,
                     message: "Invalid mobile number or password",
@@ -288,7 +301,7 @@ const login = async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(password, vendor.passwordHash);
+        const { valid: isMatch, needsRehash } = await verifyPassword(password, vendor.passwordHash);
 
         if (!isMatch) {
             return res.status(401).json({
@@ -297,7 +310,17 @@ const login = async (req, res) => {
             });
         }
 
-        const token = generateToken(vendor.id, "VENDOR");
+        // Transparent zero-downtime upgrade from legacy bcrypt -> Argon2id
+        if (needsRehash) {
+            const upgradedHash = await hashPassword(password);
+            await prisma.vendor.update({
+                where: { id: vendor.id },
+                data: { passwordHash: upgradedHash },
+            });
+            log.info({ vendorId: vendor.id }, "Upgraded vendor password hash to Argon2id");
+        }
+
+        const { token, csrfToken } = await issueVendorSession(res, vendor.id);
 
         const { passwordHash: _, ...safeVendor } = vendor;
 
@@ -305,6 +328,7 @@ const login = async (req, res) => {
             success: true,
             message: "Login successful",
             token,
+            csrfToken,
             vendor: safeVendor,
             shop: vendor.shop,
             hasShop: !!vendor.shop,
@@ -352,7 +376,7 @@ const resetPassword = async (req, res) => {
             });
         }
 
-        const passwordHash = await bcrypt.hash(newPassword, 10);
+        const passwordHash = await hashPassword(newPassword);
 
         await prisma.vendor.update({
             where: { mobile: cleanMobile },
@@ -851,13 +875,14 @@ const verifyMobileVerificationOtp = async (req, res) => {
             purpose: "MOBILE_VERIFICATION",
         });
 
-        const token = generateToken(vendor.id, "VENDOR");
+        const { token, csrfToken } = await issueVendorSession(res, vendor.id);
         const { passwordHash: _, ...safeVendor } = vendor;
 
         return res.status(200).json({
             success: true,
             message: "Mobile number verified successfully! You are now logged in.",
             token,
+            csrfToken,
             vendor: safeVendor,
             shop: safeVendor.shop,
             hasShop: !!safeVendor.shop,
@@ -900,7 +925,7 @@ const changePassword = async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(currentPassword, vendor.passwordHash);
+        const { valid: isMatch } = await verifyPassword(currentPassword, vendor.passwordHash);
         if (!isMatch) {
             return res.status(400).json({
                 success: false,
@@ -908,7 +933,7 @@ const changePassword = async (req, res) => {
             });
         }
 
-        const passwordHash = await bcrypt.hash(newPassword, 10);
+        const passwordHash = await hashPassword(newPassword);
         await prisma.vendor.update({
             where: { id: vendor.id },
             data: { passwordHash },

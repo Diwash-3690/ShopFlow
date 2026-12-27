@@ -1,5 +1,25 @@
 const prisma = require("../config/prisma");
 const generateShopId = require("../utils/generateShopId");
+const { getOrSet, hashKeyPart, invalidateShopCache } = require("../services/cacheService");
+const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
+const { getCircuitBreaker } = require("../utils/circuitBreaker");
+const { getEnv } = require("../config/env");
+const { getChildLogger } = require("../utils/logger");
+const { withSpan } = require("../telemetry/tracing");
+
+const log = getChildLogger("shops");
+
+const nominatimBreaker = getCircuitBreaker("nominatim-geocode", {
+    failureThreshold: 3,
+    resetTimeoutMs: 30_000,
+    timeoutMs: 4_000,
+});
+
+const bdcBreaker = getCircuitBreaker("bigdatacloud-geocode", {
+    failureThreshold: 3,
+    resetTimeoutMs: 30_000,
+    timeoutMs: 4_000,
+});
 
 /**
  * Calculate distance between two GPS points in kilometers using Haversine formula.
@@ -91,6 +111,8 @@ const createShop = async (req, res) => {
                 upiId: upiId.trim(),
             },
         });
+
+        await invalidateShopCache(shop.id, shop.shopId);
 
         return res.status(201).json({
             success: true,
@@ -197,6 +219,8 @@ const updateMyShop = async (req, res) => {
             data: updateData,
         });
 
+        await invalidateShopCache(updatedShop.id, updatedShop.shopId);
+
         return res.status(200).json({
             success: true,
             message: "Shop updated successfully",
@@ -217,35 +241,42 @@ const getPublicShopById = async (req, res) => {
     try {
         const { shopId } = req.params;
 
-        // Lookup by user-facing shopId or internal database id
-        const shop = await prisma.shop.findFirst({
-            where: {
-                OR: [
-                    { shopId },
-                    { id: shopId },
-                ],
-            },
-            select: {
-                id: true,
-                shopId: true,
-                shopName: true,
-                shopNumber: true,
-                address: true,
-                contactNumber: true,
-                latitude: true,
-                longitude: true,
-                upiId: true,
-                createdAt: true,
-                _count: {
-                    select: {
-                        products: {
-                            where: { isDeleted: false },
-                        },
-                        categories: true,
+        const { value: shop, cacheStatus } = await getOrSet(
+            [`shop:${shopId}`],
+            "public_profile",
+            60,
+            async () => {
+                return prisma.shop.findFirst({
+                    where: {
+                        OR: [
+                            { shopId },
+                            { id: shopId },
+                        ],
                     },
-                },
-            },
-        });
+                    select: {
+                        id: true,
+                        shopId: true,
+                        shopName: true,
+                        shopNumber: true,
+                        address: true,
+                        contactNumber: true,
+                        latitude: true,
+                        longitude: true,
+                        upiId: true,
+                        isActive: true,
+                        createdAt: true,
+                        _count: {
+                            select: {
+                                products: {
+                                    where: { isDeleted: false },
+                                },
+                                categories: true,
+                            },
+                        },
+                    },
+                });
+            }
+        );
 
         if (!shop) {
             return res.status(404).json({
@@ -254,6 +285,7 @@ const getPublicShopById = async (req, res) => {
             });
         }
 
+        res.setHeader("X-Cache", cacheStatus);
         return res.status(200).json({
             success: true,
             shop,
@@ -272,94 +304,132 @@ const getPublicShopById = async (req, res) => {
 const searchNearbyShops = async (req, res) => {
     try {
         const { query, lat, lng, radius = 25 } = req.query;
+        const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 20, maxLimit: 100 });
 
-        const whereClause = {};
-
-        if (query && query.trim()) {
-            const term = query.trim();
-            whereClause.OR = [
-                { shopName: { contains: term, mode: "insensitive" } },
-                { shopId: { contains: term, mode: "insensitive" } },
-                { address: { contains: term, mode: "insensitive" } },
-            ];
-        }
-
-        const shops = await prisma.shop.findMany({
-            where: whereClause,
-            select: {
-                id: true,
-                shopId: true,
-                shopName: true,
-                shopNumber: true,
-                address: true,
-                contactNumber: true,
-                latitude: true,
-                longitude: true,
-                upiId: true,
-                isActive: true,
-                _count: {
-                    select: {
-                        products: {
-                            where: { isDeleted: false },
-                        },
-                    },
-                },
-            },
-            take: 100,
-        });
-
-        // If coordinates provided, compute Haversine distance and sort
-        const userLat = lat ? parseFloat(lat) : null;
-        const userLon = lng ? parseFloat(lng) : null;
-        const maxRadiusKm = parseFloat(radius) || 2;
-
-        if (userLat !== null && userLon !== null && !isNaN(userLat) && !isNaN(userLon)) {
-            const shopsWithDistance = shops
-                .map((shop) => {
-                    let distanceKm = null;
-                    if (shop.latitude !== null && shop.longitude !== null) {
-                        distanceKm = calculateHaversineDistanceKm(
-                            userLat,
-                            userLon,
-                            shop.latitude,
-                            shop.longitude
-                        );
-                    }
-                    return {
-                        ...shop,
-                        distanceKm,
-                    };
-                })
-                .filter((shop) => shop.distanceKm !== null && shop.distanceKm <= maxRadiusKm)
-                .sort((a, b) => a.distanceKm - b.distanceKm);
-
-            return res.status(200).json({
-                success: true,
-                count: shopsWithDistance.length,
-                shops: shopsWithDistance,
-                radiusKm: maxRadiusKm,
-            });
-        }
+        const userLat = lat !== undefined && lat !== "" ? parseFloat(lat) : null;
+        const userLon = lng !== undefined && lng !== "" ? parseFloat(lng) : null;
+        const hasGps = userLat !== null && userLon !== null && !isNaN(userLat) && !isNaN(userLon);
+        const hasQuery = Boolean(query && String(query).trim());
 
         // If neither GPS nor search query is provided, do NOT return all registered shops!
-        // Prevents showing far-away shops from other cities.
-        if (!query || !query.trim()) {
+        if (!hasGps && !hasQuery) {
             return res.status(200).json({
                 success: true,
                 count: 0,
                 shops: [],
                 requiresLocation: true,
                 message: "GPS location is required to discover nearby shops within 2 km range",
+                pagination: buildPaginationMeta({ page, limit, total: 0, items: [] }),
             });
         }
 
+        const maxRadiusKm = Math.min(50, Math.max(0.1, parseFloat(radius) || 2));
+        const cacheKey = hashKeyPart({
+            q: hasQuery ? String(query).trim().toLowerCase() : "",
+            lat: hasGps ? Number(userLat.toFixed(3)) : null, // ~111m bucket for high cache hit rate
+            lng: hasGps ? Number(userLon.toFixed(3)) : null,
+            r: maxRadiusKm,
+            page,
+            limit,
+        });
+
+        const { value: payload, cacheStatus } = await getOrSet(
+            "shops_search",
+            `q:${cacheKey}`,
+            30,
+            async () => {
+                const whereClause = {};
+                if (hasQuery) {
+                    const term = String(query).trim();
+                    whereClause.OR = [
+                        { shopName: { contains: term, mode: "insensitive" } },
+                        { shopId: { contains: term, mode: "insensitive" } },
+                        { address: { contains: term, mode: "insensitive" } },
+                    ];
+                }
+
+                // Bounding-box SQL pre-filter avoids full-table scans on GPS queries
+                if (hasGps) {
+                    const latDelta = maxRadiusKm / 111.0;
+                    const cosLat = Math.max(0.01, Math.abs(Math.cos((userLat * Math.PI) / 180)));
+                    const lngDelta = maxRadiusKm / (111.0 * cosLat);
+                    whereClause.latitude = { gte: userLat - latDelta, lte: userLat + latDelta };
+                    whereClause.longitude = { gte: userLon - lngDelta, lte: userLon + lngDelta };
+                }
+
+                const selectFields = {
+                    id: true,
+                    shopId: true,
+                    shopName: true,
+                    shopNumber: true,
+                    address: true,
+                    contactNumber: true,
+                    latitude: true,
+                    longitude: true,
+                    upiId: true,
+                    isActive: true,
+                    _count: {
+                        select: {
+                            products: {
+                                where: { isDeleted: false },
+                            },
+                        },
+                    },
+                };
+
+                if (hasGps) {
+                    const candidates = await prisma.shop.findMany({
+                        where: whereClause,
+                        select: selectFields,
+                        take: 250,
+                    });
+
+                    const filtered = candidates
+                        .map((shop) => ({
+                            ...shop,
+                            distanceKm:
+                                shop.latitude !== null && shop.longitude !== null
+                                    ? calculateHaversineDistanceKm(userLat, userLon, shop.latitude, shop.longitude)
+                                    : null,
+                        }))
+                        .filter((shop) => shop.distanceKm !== null && shop.distanceKm <= maxRadiusKm)
+                        .sort((a, b) => a.distanceKm - b.distanceKm);
+
+                    const paged = filtered.slice(skip, skip + limit);
+                    return {
+                        count: paged.length,
+                        shops: paged,
+                        radiusKm: maxRadiusKm,
+                        pagination: buildPaginationMeta({ page, limit, total: filtered.length, items: paged }),
+                    };
+                }
+
+                const [total, shops] = await Promise.all([
+                    prisma.shop.count({ where: whereClause }),
+                    prisma.shop.findMany({
+                        where: whereClause,
+                        select: selectFields,
+                        orderBy: [{ shopName: "asc" }, { id: "asc" }],
+                        skip,
+                        take: limit,
+                    }),
+                ]);
+
+                return {
+                    count: shops.length,
+                    shops,
+                    pagination: buildPaginationMeta({ page, limit, total, items: shops }),
+                };
+            }
+        );
+
+        res.setHeader("X-Cache", cacheStatus);
         return res.status(200).json({
             success: true,
-            count: shops.length,
-            shops,
+            ...payload,
         });
     } catch (error) {
-        console.error("searchNearbyShops error:", error);
+        log.error({ err: error.message }, "searchNearbyShops error");
         return res.status(500).json({
             success: false,
             message: error.message || "Failed to search shops",
@@ -403,6 +473,8 @@ const deleteMyShop = async (req, res) => {
             await tx.shop.delete({ where: { id: shop.id } });
         });
 
+        await invalidateShopCache(shop.id, shop.shopId);
+
         return res.status(200).json({
             success: true,
             message: "Registered shop and all its catalog products and orders have been deleted successfully.",
@@ -421,7 +493,7 @@ const deleteMyShop = async (req, res) => {
 const reverseGeocodeLocation = async (req, res) => {
     try {
         const { lat, lng } = req.query;
-        if (!lat || !lng) {
+        if (lat === undefined || lng === undefined) {
             return res.status(400).json({ success: false, message: "lat and lng are required" });
         }
 
@@ -431,67 +503,76 @@ const reverseGeocodeLocation = async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid latitude or longitude" });
         }
 
-        // 1. Try OpenStreetMap Nominatim with 5s timeout & full compliant headers
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000);
-            const osmRes = await fetch(
-                `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-                {
-                    headers: {
-                        "User-Agent": "ShopFlow-Hyperlocal-App/1.0 (contact@shopflow.app)",
-                        "Accept": "application/json",
-                    },
-                    signal: controller.signal,
-                }
-            );
-            clearTimeout(timeoutId);
-            if (osmRes.ok) {
-                const osmData = await osmRes.json();
-                if (osmData?.display_name) {
-                    return res.status(200).json({
-                        success: true,
-                        address: osmData.display_name,
-                        details: osmData.address,
-                    });
-                }
-            }
-        } catch (e) {
-            // fallback
-        }
+        const env = getEnv();
+        const cacheKey = `${latitude.toFixed(4)}:${longitude.toFixed(4)}`;
 
-        // 2. Fallback to BigDataCloud client API
-        try {
-            const bdcRes = await fetch(
-                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
-            );
-            if (bdcRes.ok) {
-                const bdcData = await bdcRes.json();
-                const parts = [
-                    bdcData.locality,
-                    bdcData.city,
-                    bdcData.principalSubdivision,
-                    bdcData.postcode,
-                    bdcData.countryName,
-                ].filter(Boolean);
-                if (parts.length > 0) {
-                    return res.status(200).json({
-                        success: true,
-                        address: parts.join(", "),
-                        details: bdcData,
-                    });
-                }
-            }
-        } catch (e) {
-            // fallback
-        }
+        const { value: geoResult, cacheStatus } = await getOrSet(
+            "geocode",
+            cacheKey,
+            3600, // reverse-geocoded street addresses rarely change (1h TTL)
+            async () =>
+                withSpan("geocode.lookup", { "geo.bucket": cacheKey }, async () => {
+                    // 1. OpenStreetMap Nominatim protected by circuit breaker + hard timeout
+                    const osmAddress = await nominatimBreaker.execute(
+                        async () => {
+                            const osmRes = await fetch(
+                                `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
+                                {
+                                    headers: {
+                                        "User-Agent": "ShopFlow-Hyperlocal-App/1.0 (contact@shopflow.app)",
+                                        Accept: "application/json",
+                                    },
+                                    signal: AbortSignal.timeout(env.EXTERNAL_TIMEOUT_MS),
+                                }
+                            );
+                            if (!osmRes.ok) throw new Error(`Nominatim HTTP ${osmRes.status}`);
+                            const osmData = await osmRes.json();
+                            if (!osmData?.display_name) throw new Error("Nominatim returned empty display_name");
+                            return { address: osmData.display_name, details: osmData.address, provider: "nominatim" };
+                        },
+                        () => null
+                    );
 
+                    if (osmAddress) return osmAddress;
+
+                    // 2. BigDataCloud fallback protected by independent circuit breaker + hard timeout
+                    const bdcAddress = await bdcBreaker.execute(
+                        async () => {
+                            const bdcRes = await fetch(
+                                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
+                                { signal: AbortSignal.timeout(env.EXTERNAL_TIMEOUT_MS) }
+                            );
+                            if (!bdcRes.ok) throw new Error(`BigDataCloud HTTP ${bdcRes.status}`);
+                            const bdcData = await bdcRes.json();
+                            const parts = [
+                                bdcData.locality,
+                                bdcData.city,
+                                bdcData.principalSubdivision,
+                                bdcData.postcode,
+                                bdcData.countryName,
+                            ].filter(Boolean);
+                            if (parts.length === 0) throw new Error("BigDataCloud returned empty address");
+                            return { address: parts.join(", "), details: bdcData, provider: "bigdatacloud" };
+                        },
+                        () => null
+                    );
+
+                    if (bdcAddress) return bdcAddress;
+
+                    return {
+                        address: `Lat: ${latitude.toFixed(6)}, Lng: ${longitude.toFixed(6)}`,
+                        provider: "coords-fallback",
+                    };
+                })
+        );
+
+        res.setHeader("X-Cache", cacheStatus);
         return res.status(200).json({
             success: true,
-            address: `Lat: ${latitude.toFixed(6)}, Lng: ${longitude.toFixed(6)}`,
+            ...geoResult,
         });
     } catch (error) {
-        console.error("reverseGeocodeLocation error:", error);
+        log.error({ err: error.message }, "reverseGeocodeLocation error");
         return res.status(500).json({ success: false, message: "Failed to reverse geocode" });
     }
 };

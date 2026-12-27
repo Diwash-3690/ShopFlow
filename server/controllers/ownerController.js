@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const Owner = require("../models/Owner");
-const bcrypt = require("bcryptjs");
+const { hashPassword, verifyPassword } = require("../utils/password");
+const { getEnv } = require("../config/env");
 
 
 // Register Owner
@@ -28,7 +29,7 @@ const registerOwner = async (req, res) => {
         }
 
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await hashPassword(password);
 
 
         const owner = await Owner.create({
@@ -81,7 +82,7 @@ const loginOwner = async (req, res) => {
         }
 
 
-        const isMatch = await bcrypt.compare(
+        const { valid: isMatch } = await verifyPassword(
             password,
             owner.password
         );
@@ -95,13 +96,18 @@ const loginOwner = async (req, res) => {
         }
 
 
+        const env = getEnv();
         const token = jwt.sign(
             {
-                id: owner._id
+                id: owner._id,
+                role: "VENDOR",
             },
-            process.env.JWT_SECRET,
+            env.jwtSecret,
             {
-                expiresIn: "7d"
+                algorithm: "HS256",
+                expiresIn: "7d",
+                issuer: env.JWT_ISSUER,
+                audience: env.JWT_AUDIENCE,
             }
         );
 

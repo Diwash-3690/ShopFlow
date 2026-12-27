@@ -44,9 +44,9 @@ function Home() {
       : "/customer/dashboard";
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex flex-col justify-between font-sans text-slate-800 antialiased selection:bg-orange-500 selection:text-white">
+    <div className="min-h-dvh bg-[#f8fafc] flex flex-col justify-between font-sans text-slate-800 antialiased selection:bg-orange-500 selection:text-white overflow-x-clip">
       {/* Header Navigation */}
-      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 py-4 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-4 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-2xs">
         <div className="flex items-center space-x-3">
           {authenticatedRole ? (
             <ShopFlowRoleLogo role={authenticatedRole} />
@@ -99,7 +99,7 @@ function Home() {
 
         {/* Hero Title & Subtitle */}
         <div className="space-y-4 max-w-2xl">
-          <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+          <h1 className="fluid-h1 font-black text-slate-900 tracking-tight">
             Connect with your neighborhood retail stores.
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto">

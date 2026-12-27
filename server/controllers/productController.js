@@ -1,4 +1,9 @@
 const prisma = require("../config/prisma");
+const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
+const { getOrSet, hashKeyPart, invalidateShopCache } = require("../services/cacheService");
+const { getChildLogger } = require("../utils/logger");
+
+const log = getChildLogger("products");
 
 // Helper to trigger out-of-stock notification for vendor
 const triggerOutOfStockNotification = async (shopId, productId, productName) => {
@@ -127,6 +132,8 @@ const createProduct = async (req, res) => {
             await triggerOutOfStockNotification(req.shop.id, product.id, product.name);
         }
 
+        await invalidateShopCache(req.shop.id, req.shop.shopId);
+
         return res.status(201).json({
             success: true,
             message: "Product added successfully",
@@ -185,22 +192,27 @@ const getProducts = async (req, res) => {
             where.stockQuantity = { gt: 0 };
         }
 
-        const products = await prisma.product.findMany({
-            where,
-            include: {
-                category: {
-                    select: { id: true, name: true },
+        const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 50 });
+
+        const [total, products] = await Promise.all([
+            prisma.product.count({ where }),
+            prisma.product.findMany({
+                where,
+                include: {
+                    category: {
+                        select: { id: true, name: true },
+                    },
                 },
-            },
-            orderBy: {
-                createdAt: "desc",
-            },
-        });
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+            }),
+        ]);
 
         return res.status(200).json({
             success: true,
             count: products.length,
             products,
+            pagination: buildPaginationMeta({ page, limit, total, items: products, useCursor }),
         });
     } catch (error) {
         console.error("getProducts error:", error);
@@ -326,6 +338,8 @@ const updateProduct = async (req, res) => {
             await triggerOutOfStockNotification(req.shop.id, updated.id, updated.name);
         }
 
+        await invalidateShopCache(req.shop.id, req.shop.shopId);
+
         return res.status(200).json({
             success: true,
             message: "Product updated successfully",
@@ -384,6 +398,8 @@ const updateProductStock = async (req, res) => {
         if (newStock === 0) {
             await triggerOutOfStockNotification(req.shop.id, updated.id, updated.name);
         }
+
+        await invalidateShopCache(req.shop.id, req.shop.shopId);
 
         return res.status(200).json({
             success: true,
@@ -449,6 +465,8 @@ const deleteProduct = async (req, res) => {
             });
         }
 
+        await invalidateShopCache(req.shop.id, req.shop.shopId);
+
         return res.status(200).json({
             success: true,
             message: "Product deleted successfully",
@@ -485,121 +503,150 @@ const getPublicShopProducts = async (req, res) => {
             });
         }
 
-        const where = {
-            shopId: shop.id,
-            isDeleted: false,
-        };
+        const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 50 });
 
-        if (categoryId && categoryId !== "ALL") {
-            const catObj = await prisma.category.findFirst({
-                where: { id: categoryId, shopId: shop.id },
-                select: { id: true, name: true },
-            });
-            if (catObj) {
-                where.OR = [
-                    { categoryId: catObj.id },
-                    { name: { contains: catObj.name, mode: "insensitive" } },
-                ];
-            } else {
-                where.categoryId = categoryId;
-            }
-        }
+        const cacheSuffix = `public_products:${hashKeyPart({
+            categoryId: categoryId || "ALL",
+            search: (search || "").trim().toLowerCase(),
+            page,
+            limit,
+            cursor: cursor || null,
+        })}`;
 
-        if (search && search.trim()) {
-            where.name = { contains: search.trim(), mode: "insensitive" };
-        }
+        const { value: payload, cacheStatus } = await getOrSet(
+            [`shop:${shop.id}`],
+            cacheSuffix,
+            45, // 45s TTL + immediate invalidation on vendor product/order mutations
+            async () => {
+                const where = {
+                    shopId: shop.id,
+                    isDeleted: false,
+                };
 
-        const [products, shopCategories] = await Promise.all([
-            prisma.product.findMany({
-                where,
-                select: {
-                    id: true,
-                    name: true,
-                    description: true,
-                    imageUrl: true,
-                    sellingPrice: true,
-                    unit: true,
-                    stockQuantity: true,
-                    categoryId: true,
-                    category: {
+                if (categoryId && categoryId !== "ALL") {
+                    const catObj = await prisma.category.findFirst({
+                        where: { id: categoryId, shopId: shop.id },
                         select: { id: true, name: true },
-                    },
-                    orderItems: {
-                        select: { quantity: true },
-                    },
-                },
-                orderBy: {
-                    name: "asc",
-                },
-            }),
-            prisma.category.findMany({
-                where: { shopId: shop.id },
-                select: { id: true, name: true },
-            }),
-        ]);
-
-        // Compute total units sold for each product
-        let maxSold = 0;
-        const productsWithSales = products.map((p) => {
-            const totalSold = (p.orderItems || []).reduce((acc, curr) => acc + (curr.quantity || 0), 0);
-            if (totalSold > maxSold) {
-                maxSold = totalSold;
-            }
-            return {
-                ...p,
-                totalSold,
-            };
-        });
-
-        // Safe transformation: remove costPrice completely, omit exact stock quantity, parse sellingPrice as number
-        const safeProducts = productsWithSales.map((p) => {
-            const { stockQuantity, orderItems, totalSold, ...rest } = p;
-            const isMostSelling = totalSold > 0 && totalSold === maxSold;
-            let resolvedCategoryId = p.categoryId || p.category?.id || null;
-            let resolvedCategoryName = p.category?.name || null;
-
-            // Auto-resolve category if product was created uncategorized but a matching shop category exists
-            if (!resolvedCategoryId) {
-                const match = shopCategories.find(
-                    (c) =>
-                        c.name.toLowerCase().trim() === p.name.toLowerCase().trim() ||
-                        p.name.toLowerCase().trim().includes(c.name.toLowerCase().trim())
-                );
-                if (match) {
-                    resolvedCategoryId = match.id;
-                    resolvedCategoryName = match.name;
+                    });
+                    if (catObj) {
+                        where.OR = [
+                            { categoryId: catObj.id },
+                            { name: { contains: catObj.name, mode: "insensitive" } },
+                        ];
+                    } else {
+                        where.categoryId = categoryId;
+                    }
                 }
+
+                if (search && search.trim()) {
+                    where.name = { contains: search.trim(), mode: "insensitive" };
+                }
+
+                // Fetch bounded products & categories (NO nested orderItems row explosion!)
+                const [total, products, shopCategories] = await Promise.all([
+                    prisma.product.count({ where }),
+                    prisma.product.findMany({
+                        where,
+                        select: {
+                            id: true,
+                            name: true,
+                            description: true,
+                            imageUrl: true,
+                            sellingPrice: true,
+                            unit: true,
+                            stockQuantity: true,
+                            categoryId: true,
+                            category: {
+                                select: { id: true, name: true },
+                            },
+                        },
+                        orderBy: [{ name: "asc" }, { id: "asc" }],
+                        ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+                    }),
+                    prisma.category.findMany({
+                        where: { shopId: shop.id },
+                        select: { id: true, name: true },
+                    }),
+                ]);
+
+                // Single aggregated groupBy query eliminates N+1 / unbounded OrderItem hydration
+                const productIds = products.map((p) => p.id);
+                const salesMap = new Map();
+                if (productIds.length > 0) {
+                    const salesRows = await prisma.orderItem.groupBy({
+                        by: ["productId"],
+                        where: { productId: { in: productIds } },
+                        _sum: { quantity: true },
+                    });
+                    for (const row of salesRows) {
+                        if (row.productId) {
+                            salesMap.set(row.productId, Number(row._sum?.quantity || 0));
+                        }
+                    }
+                }
+
+                let maxSold = 0;
+                const productsWithSales = products.map((p) => {
+                    const totalSold = salesMap.get(p.id) || 0;
+                    if (totalSold > maxSold) maxSold = totalSold;
+                    return { ...p, totalSold };
+                });
+
+                // Safe transformation: strip costPrice completely, resolve category, parse sellingPrice
+                const safeProducts = productsWithSales.map((p) => {
+                    const { stockQuantity, totalSold, ...rest } = p;
+                    const isMostSelling = totalSold > 0 && totalSold === maxSold;
+                    let resolvedCategoryId = p.categoryId || p.category?.id || null;
+                    let resolvedCategoryName = p.category?.name || null;
+
+                    if (!resolvedCategoryId) {
+                        const match = shopCategories.find(
+                            (c) =>
+                                c.name.toLowerCase().trim() === p.name.toLowerCase().trim() ||
+                                p.name.toLowerCase().trim().includes(c.name.toLowerCase().trim())
+                        );
+                        if (match) {
+                            resolvedCategoryId = match.id;
+                            resolvedCategoryName = match.name;
+                        }
+                    }
+
+                    if (!resolvedCategoryName) {
+                        resolvedCategoryName = "General";
+                    }
+
+                    return {
+                        ...rest,
+                        categoryId: resolvedCategoryId,
+                        categoryName: resolvedCategoryName,
+                        sellingPrice: parseFloat(p.sellingPrice) || 0,
+                        stockQuantity: Math.max(0, parseInt(stockQuantity, 10) || 0),
+                        availability: stockQuantity > 0 ? "AVAILABLE" : "OUT_OF_STOCK",
+                        isAvailable: stockQuantity > 0,
+                        totalSold,
+                        isMostSelling,
+                    };
+                });
+
+                safeProducts.sort((a, b) => {
+                    if (a.isMostSelling && !b.isMostSelling) return -1;
+                    if (!a.isMostSelling && b.isMostSelling) return 1;
+                    return (b.totalSold || 0) - (a.totalSold || 0);
+                });
+
+                return {
+                    count: safeProducts.length,
+                    shop,
+                    products: safeProducts,
+                    pagination: buildPaginationMeta({ page, limit, total, items: safeProducts, useCursor }),
+                };
             }
+        );
 
-            if (!resolvedCategoryName) {
-                resolvedCategoryName = "General";
-            }
-
-            return {
-                ...rest,
-                categoryId: resolvedCategoryId,
-                categoryName: resolvedCategoryName,
-                sellingPrice: parseFloat(p.sellingPrice) || 0,
-                stockQuantity: Math.max(0, parseInt(stockQuantity, 10) || 0),
-                availability: stockQuantity > 0 ? "AVAILABLE" : "OUT_OF_STOCK",
-                isAvailable: stockQuantity > 0,
-                totalSold,
-                isMostSelling,
-            };
-        });
-
-        // Sort so that most selling item appears at top priority
-        safeProducts.sort((a, b) => {
-            if (a.isMostSelling && !b.isMostSelling) return -1;
-            if (!a.isMostSelling && b.isMostSelling) return 1;
-            return (b.totalSold || 0) - (a.totalSold || 0);
-        });
-
+        res.setHeader("X-Cache", cacheStatus);
         return res.status(200).json({
             success: true,
-            count: safeProducts.length,
-            shop,
-            products: safeProducts,
+            ...payload,
         });
     } catch (error) {
         console.error("getPublicShopProducts error:", error);

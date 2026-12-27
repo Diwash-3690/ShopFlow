@@ -201,31 +201,16 @@ const createBill = async (req, res) => {
 
         session.endSession();
 
-        // Generate PDF
-const pdfPath = path.join(
-    __dirname,
-    "../invoices",
-    `${createdBill.billNumber}.pdf`
-);
+        // Fetch complete bill details & generate PDF in memory (stateless — zero disk temp files)
+        const completeBill = await Bill.findById(createdBill._id)
+            .populate("customer", "name mobile")
+            .populate("owner", "shopName shopNumber location");
 
-// Fetch complete bill details
-const completeBill = await Bill.findById(createdBill._id)
-    .populate("customer", "name mobile")
-    .populate("owner", "shopName shopNumber location");
-
-// Create invoice
-await generateInvoice(completeBill, pdfPath);
-
-// Send WhatsApp (temporary mock)
-await sendWhatsApp(
-    completeBill.customer.mobile,
-    pdfPath
-);
-
-// Delete temporary PDF
-if (fs.existsSync(pdfPath)) {
-    fs.unlinkSync(pdfPath);
-}
+        if (completeBill?.customer?.mobile) {
+            const { generateInvoiceBuffer } = require("../utils/generateInvoice");
+            await generateInvoiceBuffer(completeBill);
+            await sendWhatsApp(completeBill.customer.mobile, completeBill.billNumber);
+        }
 
 
         res.status(201).json({
@@ -397,21 +382,13 @@ const generateBillPDF = async (req, res) => {
 
 
 
-        const filePath = path.join(
+const { generateInvoiceBuffer } = require("../utils/generateInvoice");
+        const pdfBuffer = await generateInvoiceBuffer(bill);
 
-            __dirname,
-            "../invoices",
-            `${bill.billNumber}.pdf`
-
-        );
-
-
-
-        await generateInvoice(bill, filePath);
-
-
-
-        res.download(filePath, `${bill.billNumber}.pdf`);
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `attachment; filename="${bill.billNumber}.pdf"`);
+        res.setHeader("Content-Length", String(pdfBuffer.length));
+        return res.status(200).send(pdfBuffer);
 
 
 

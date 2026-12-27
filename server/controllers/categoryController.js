@@ -1,4 +1,8 @@
 const prisma = require("../config/prisma");
+const { getOrSet, invalidateShopCache } = require("../services/cacheService");
+const { getChildLogger } = require("../utils/logger");
+
+const log = getChildLogger("categories");
 
 // @desc    Create Category for Vendor's Shop
 // @route   POST /api/categories
@@ -45,6 +49,8 @@ const createCategory = async (req, res) => {
                 name: cleanName,
             },
         });
+
+        await invalidateShopCache(req.shop.id, req.shop.shopId);
 
         return res.status(201).json({
             success: true,
@@ -192,6 +198,8 @@ const updateCategory = async (req, res) => {
             data: { name: cleanName },
         });
 
+        await invalidateShopCache(req.shop.id, req.shop.shopId);
+
         return res.status(200).json({
             success: true,
             message: "Category updated successfully",
@@ -244,6 +252,8 @@ const deleteCategory = async (req, res) => {
             }),
         ]);
 
+        await invalidateShopCache(req.shop.id, req.shop.shopId);
+
         return res.status(200).json({
             success: true,
             message: "Category deleted successfully. Associated products have been unassigned safely.",
@@ -275,18 +285,26 @@ const getPublicShopCategories = async (req, res) => {
             return res.status(404).json({ success: false, message: "Shop not found" });
         }
 
-        const categories = await prisma.category.findMany({
-            where: { shopId: shop.id },
-            select: {
-                id: true,
-                name: true,
-                _count: {
-                    select: { products: true },
-                },
-            },
-            orderBy: { name: "asc" },
-        });
+        const { value: categories, cacheStatus } = await getOrSet(
+            [`shop:${shop.id}`],
+            "public_categories",
+            120,
+            async () => {
+                return prisma.category.findMany({
+                    where: { shopId: shop.id },
+                    select: {
+                        id: true,
+                        name: true,
+                        _count: {
+                            select: { products: true },
+                        },
+                    },
+                    orderBy: { name: "asc" },
+                });
+            }
+        );
 
+        res.setHeader("X-Cache", cacheStatus);
         return res.status(200).json({
             success: true,
             categories,

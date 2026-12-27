@@ -1,10 +1,22 @@
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const prisma = require("../config/prisma");
+const { hashPassword, verifyPassword, dummyVerify } = require("../utils/password");
+const { signAccessToken } = require("../utils/jwt");
+const { issueAuthCookies } = require("../utils/cookies");
+const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
+const { invalidateShopCache, getCacheStats } = require("../services/cacheService");
+const { getLatencySnapshot } = require("../telemetry/metrics");
+const { getAllCircuitBreakerStatuses } = require("../utils/circuitBreaker");
+const { getQueueStatus } = require("../queues/jobQueue");
+const { pingRedis } = require("../config/redis");
+const { getEnv } = require("../config/env");
+const { getChildLogger, instanceId } = require("../utils/logger");
+
+const log = getChildLogger("admin");
 
 /**
  * Admin Login
- * Auto-seeds initial admin credentials if no admin exists yet.
+ * Auto-seeds initial admin only when ADMIN_PASSWORD is explicitly configured in env
+ * (never falls back to a hardcoded password in production).
  */
 const adminLogin = async (req, res) => {
     try {
@@ -17,15 +29,21 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        // Check if any admin exists in system; if not, auto-seed default admin
+        const env = getEnv();
         const adminCount = await prisma.admin.count();
         if (adminCount === 0) {
-            const defaultEmail = process.env.ADMIN_EMAIL || "admin@shopflow.com";
-            const defaultUsername = process.env.ADMIN_USERNAME || "admin";
-            const defaultPassword = process.env.ADMIN_PASSWORD || "Admin@123456";
+            if (env.isProd && !env.ADMIN_PASSWORD) {
+                log.error("Attempted admin bootstrap in production without ADMIN_PASSWORD env var");
+                return res.status(503).json({
+                    success: false,
+                    message: "Administrator account is not configured. Set ADMIN_PASSWORD in server environment.",
+                });
+            }
+            const defaultEmail = env.ADMIN_EMAIL || "admin@shopflow.com";
+            const defaultUsername = env.ADMIN_USERNAME || "admin";
+            const bootstrapPassword = env.ADMIN_PASSWORD || "Admin@123456";
 
-            const salt = await bcrypt.genSalt(10);
-            const passwordHash = await bcrypt.hash(defaultPassword, salt);
+            const passwordHash = await hashPassword(bootstrapPassword);
 
             await prisma.admin.create({
                 data: {
@@ -36,12 +54,11 @@ const adminLogin = async (req, res) => {
                     role: "ADMIN",
                 },
             });
-            console.log(`[Admin Seed] Default admin initialized: ${defaultUsername} / ${defaultEmail}`);
+            log.info({ username: defaultUsername }, "Initialized default admin account with Argon2id");
         }
 
         const normalizedIdentifier = identifier.trim().toLowerCase();
 
-        // Find admin by username or email
         const admin = await prisma.admin.findFirst({
             where: {
                 OR: [
@@ -52,13 +69,14 @@ const adminLogin = async (req, res) => {
         });
 
         if (!admin) {
+            await dummyVerify(password);
             return res.status(401).json({
                 success: false,
                 message: "Invalid administrator credentials",
             });
         }
 
-        const isMatch = await bcrypt.compare(password, admin.passwordHash);
+        const { valid: isMatch, needsRehash } = await verifyPassword(password, admin.passwordHash);
         if (!isMatch) {
             return res.status(401).json({
                 success: false,
@@ -66,21 +84,28 @@ const adminLogin = async (req, res) => {
             });
         }
 
-        const token = jwt.sign(
-            {
-                id: admin.id,
-                username: admin.username,
-                email: admin.email,
-                role: "ADMIN",
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
+        if (needsRehash) {
+            const upgradedHash = await hashPassword(password);
+            await prisma.admin.update({
+                where: { id: admin.id },
+                data: { passwordHash: upgradedHash },
+            });
+            log.info({ adminId: admin.id }, "Upgraded admin password hash to Argon2id");
+        }
+
+        const { token } = signAccessToken({
+            id: admin.id,
+            username: admin.username,
+            email: admin.email,
+            role: admin.role || "ADMIN",
+        });
+        const csrfToken = issueAuthCookies(res, { accessToken: token, role: "ADMIN" });
 
         return res.status(200).json({
             success: true,
             message: "Admin authenticated successfully",
             token,
+            csrfToken,
             admin: {
                 id: admin.id,
                 name: admin.name,
@@ -90,7 +115,7 @@ const adminLogin = async (req, res) => {
             },
         });
     } catch (error) {
-        console.error("Admin login error:", error);
+        log.error({ err: error.message }, "Admin login error");
         return res.status(500).json({
             success: false,
             message: "Admin authentication service error",
@@ -197,25 +222,32 @@ const getAdminReports = async (req, res) => {
             ];
         }
 
-        const reports = await prisma.report.findMany({
-            where,
-            include: {
-                customer: {
-                    select: { id: true, mobile: true, email: true },
+        const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 25 });
+
+        const [total, reports] = await Promise.all([
+            prisma.report.count({ where }),
+            prisma.report.findMany({
+                where,
+                include: {
+                    customer: {
+                        select: { id: true, mobile: true, email: true },
+                    },
+                    vendor: {
+                        select: { id: true, ownerName: true, mobile: true, email: true },
+                    },
+                    shop: {
+                        select: { id: true, shopName: true, contactNumber: true, address: true, isActive: true },
+                    },
                 },
-                vendor: {
-                    select: { id: true, ownerName: true, mobile: true, email: true },
-                },
-                shop: {
-                    select: { id: true, shopName: true, contactNumber: true, address: true, isActive: true },
-                },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+            }),
+        ]);
 
         return res.status(200).json({
             success: true,
             data: reports,
+            pagination: buildPaginationMeta({ page, limit, total, items: reports, useCursor }),
         });
     } catch (error) {
         console.error("Get admin reports error:", error);
@@ -304,26 +336,33 @@ const getAdminShops = async (req, res) => {
             ];
         }
 
-        const shops = await prisma.shop.findMany({
-            where,
-            include: {
-                vendor: {
-                    select: { id: true, ownerName: true, email: true, mobile: true, isActive: true },
-                },
-                _count: {
-                    select: {
-                        products: true,
-                        orders: true,
-                        reports: true,
+        const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 25 });
+
+        const [total, shops] = await Promise.all([
+            prisma.shop.count({ where }),
+            prisma.shop.findMany({
+                where,
+                include: {
+                    vendor: {
+                        select: { id: true, ownerName: true, email: true, mobile: true, isActive: true },
+                    },
+                    _count: {
+                        select: {
+                            products: true,
+                            orders: true,
+                            reports: true,
+                        },
                     },
                 },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+            }),
+        ]);
 
         return res.status(200).json({
             success: true,
             data: shops,
+            pagination: buildPaginationMeta({ page, limit, total, items: shops, useCursor }),
         });
     } catch (error) {
         console.error("Get admin shops error:", error);
@@ -387,6 +426,8 @@ const toggleShopStatus = async (req, res) => {
             }
         }
 
+        await invalidateShopCache(updatedShop.id, updatedShop.shopId);
+
         return res.status(200).json({
             success: true,
             message: `Shop "${updatedShop.shopName}" has been ${updatedShop.isActive ? "activated" : "suspended"}`,
@@ -419,29 +460,36 @@ const getAdminCustomers = async (req, res) => {
             ];
         }
 
-        const customers = await prisma.customer.findMany({
-            where,
-            select: {
-                id: true,
-                mobile: true,
-                email: true,
-                isActive: true,
-                mobileVerified: true,
-                emailVerified: true,
-                createdAt: true,
-                _count: {
-                    select: {
-                        orders: true,
-                        reports: true,
+        const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 25 });
+
+        const [total, customers] = await Promise.all([
+            prisma.customer.count({ where }),
+            prisma.customer.findMany({
+                where,
+                select: {
+                    id: true,
+                    mobile: true,
+                    email: true,
+                    isActive: true,
+                    mobileVerified: true,
+                    emailVerified: true,
+                    createdAt: true,
+                    _count: {
+                        select: {
+                            orders: true,
+                            reports: true,
+                        },
                     },
                 },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+            }),
+        ]);
 
         return res.status(200).json({
             success: true,
             data: customers,
+            pagination: buildPaginationMeta({ page, limit, total, items: customers, useCursor }),
         });
     } catch (error) {
         console.error("Get admin customers error:", error);
@@ -521,7 +569,7 @@ const updateAdminPassword = async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(currentPassword, admin.passwordHash);
+        const { valid: isMatch } = await verifyPassword(currentPassword, admin.passwordHash);
         if (!isMatch) {
             return res.status(400).json({
                 success: false,
@@ -529,8 +577,7 @@ const updateAdminPassword = async (req, res) => {
             });
         }
 
-        const salt = await bcrypt.genSalt(10);
-        const passwordHash = await bcrypt.hash(newPassword, salt);
+        const passwordHash = await hashPassword(newPassword);
 
         await prisma.admin.update({
             where: { id: admin.id },
@@ -542,10 +589,48 @@ const updateAdminPassword = async (req, res) => {
             message: "Password updated successfully",
         });
     } catch (error) {
-        console.error("Update admin password error:", error);
+        log.error({ err: error.message }, "Update admin password error");
         return res.status(500).json({
             success: false,
             message: "Failed to update password",
+        });
+    }
+};
+
+/**
+ * Live p95/p99 API Latency & Error Metrics (Admin-only JSON endpoint)
+ */
+const getAdminMetrics = async (req, res) => {
+    const windowMinutes = Math.min(60, Math.max(1, Number.parseInt(req.query.windowMinutes, 10) || 15));
+    return res.status(200).json({
+        success: true,
+        data: getLatencySnapshot(windowMinutes * 60 * 1000),
+    });
+};
+
+/**
+ * Live Operations Health Snapshot: Redis, Cache Hit Rate, Job Queue, Circuit Breakers, Instance ID
+ */
+const getAdminOps = async (req, res) => {
+    try {
+        const [redis, queue] = await Promise.all([pingRedis(), getQueueStatus()]);
+        return res.status(200).json({
+            success: true,
+            data: {
+                instanceId,
+                redis,
+                cache: getCacheStats(),
+                queue,
+                circuitBreakers: getAllCircuitBreakerStatuses(),
+                latency: getLatencySnapshot(15 * 60 * 1000),
+                timestamp: new Date().toISOString(),
+            },
+        });
+    } catch (error) {
+        log.error({ err: error.message }, "Get admin ops error");
+        return res.status(500).json({
+            success: false,
+            message: "Failed to load operational diagnostics",
         });
     }
 };
@@ -560,4 +645,6 @@ module.exports = {
     getAdminCustomers,
     toggleCustomerStatus,
     updateAdminPassword,
+    getAdminMetrics,
+    getAdminOps,
 };

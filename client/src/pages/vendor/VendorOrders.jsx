@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
@@ -33,32 +33,60 @@ import {
   TableRow,
   TableCell,
 } from "../../components/ui/table";
+import { useDebounce } from "../../hooks/useDebounce";
+import { useToast } from "../../components/ui/toast";
+import { LiveLoadingStatus, OrderCardSkeletonList } from "../../components/ui/skeleton";
+import { Pagination } from "../../components/ui/pagination";
+import { EmptyState } from "../../components/ui/empty-state";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
 import PortalLayout from "../../components/PortalLayout";
 
 function VendorOrders() {
+  const toast = useToast();
   const [orders, setOrders] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState("ALL"); // ALL, PENDING_PAYMENT, AWAITING_PICKUP, COMPLETED
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 300);
   const [activeBill, setActiveBill] = useState(null);
   const [actionInProgress, setActionInProgress] = useState("");
   const navigate = useNavigate();
+  const abortRef = useRef(null);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
 
   const fetchOrders = useCallback(async () => {
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
-      const res = await getVendorOrders({
-        search: searchQuery || undefined,
-      });
+      const res = await getVendorOrders(
+        {
+          search: debouncedSearch.trim() || undefined,
+          page,
+          limit: 20,
+        },
+        { signal: controller.signal }
+      );
       setOrders(res.orders || []);
+      setPagination(res.pagination || null);
     } catch (err) {
-      console.error("Failed to load vendor orders:", err);
+      if (err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
+        console.error("Failed to load vendor orders:", err);
+      }
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (abortRef.current === controller) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  }, [searchQuery]);
+  }, [debouncedSearch, page]);
 
   const location = useLocation();
 
@@ -128,20 +156,23 @@ function VendorOrders() {
     }
   };
 
-  // Handover order at store counter
+  // Optimistic order completion with automatic rollback on server error
   const handleCompleteOrder = async (orderId) => {
+    const previous = orders;
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? { ...o, status: "COMPLETED", completedAt: new Date().toISOString() }
+          : o
+      )
+    );
     try {
       setActionInProgress(orderId);
       await markOrderCompleted(orderId);
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.id === orderId
-            ? { ...o, status: "COMPLETED", completedAt: new Date().toISOString() }
-            : o
-        )
-      );
+      toast.success("Order marked as completed and handed over.");
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to mark order as completed");
+      setOrders(previous);
+      toast.error(err.friendlyMessage || err.response?.data?.message || "Failed to complete order; reverted.");
     } finally {
       setActionInProgress("");
     }
@@ -322,21 +353,24 @@ function VendorOrders() {
         </Card>
 
         {/* Orders List */}
+        <LiveLoadingStatus loading={loading} message="Loading incoming orders..." />
         {loading ? (
-          <Card className="rounded-3xl border-slate-200 p-12 text-center bg-white">
-            <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            <p className="text-xs font-semibold text-slate-500">Loading incoming orders...</p>
-          </Card>
+          <OrderCardSkeletonList count={4} />
         ) : displayedOrders.length === 0 ? (
-          <Card className="rounded-3xl border-slate-200 p-12 text-center text-slate-500 space-y-2 bg-white">
-            <ShoppingBag className="w-10 h-10 mx-auto text-slate-300" />
-            <p className="font-bold text-slate-700 text-sm">No orders found in this section</p>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              {searchQuery
-                ? `No orders matching "${searchQuery}".`
-                : "Incoming customer orders and counter walk-in sales will appear here."}
-            </p>
-          </Card>
+          <EmptyState
+            icon={ShoppingBag}
+            title="No orders found in this section"
+            description={
+              debouncedSearch
+                ? `No orders matching "${debouncedSearch}".`
+                : "Incoming customer orders and counter walk-in sales will appear here."
+            }
+            actionLabel={debouncedSearch || activeTab !== "ALL" ? "Reset Filters" : null}
+            onAction={() => {
+              setSearchQuery("");
+              setActiveTab("ALL");
+            }}
+          />
         ) : (
           <div className="space-y-4">
             {displayedOrders.map((o) => {
@@ -559,6 +593,9 @@ function VendorOrders() {
               );
             })}
           </div>
+        )}
+        {!loading && displayedOrders.length > 0 && (
+          <Pagination pagination={pagination} onPageChange={setPage} disabled={loading} />
         )}
         {/* Bill Receipt Modal */}
         {activeBill && (

@@ -1,6 +1,7 @@
 const prisma = require("../config/prisma");
+const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
 
-// @desc    Get Vendor Notifications
+// @desc    Get Vendor Notifications (paginated)
 // @route   GET /api/notifications
 const getNotifications = async (req, res) => {
     try {
@@ -9,25 +10,28 @@ const getNotifications = async (req, res) => {
                 success: true,
                 unreadCount: 0,
                 notifications: [],
+                pagination: buildPaginationMeta({ page: 1, limit: 20, total: 0, items: [] }),
             });
         }
 
-        const notifications = await prisma.notification.findMany({
-            where: {
-                shopId: req.shop.id,
-            },
-            orderBy: {
-                createdAt: "desc",
-            },
-            take: 50,
-        });
+        const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 25, maxLimit: 50 });
 
-        const unreadCount = notifications.filter((n) => !n.isRead).length;
+        const where = { shopId: req.shop.id };
+        const [total, unreadCount, notifications] = await Promise.all([
+            prisma.notification.count({ where }),
+            prisma.notification.count({ where: { ...where, isRead: false } }),
+            prisma.notification.findMany({
+                where,
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+            }),
+        ]);
 
         return res.status(200).json({
             success: true,
             unreadCount,
             notifications,
+            pagination: buildPaginationMeta({ page, limit, total, items: notifications, useCursor }),
         });
     } catch (error) {
         console.error("getNotifications error:", error);

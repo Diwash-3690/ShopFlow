@@ -1,26 +1,26 @@
-const sendWhatsApp = async (mobile, pdfPath) => {
-    try {
+const { getCircuitBreaker } = require("../utils/circuitBreaker");
+const { getChildLogger } = require("../utils/logger");
 
-        console.log("=================================");
-        console.log("Sending WhatsApp Bill");
-        console.log("Customer:", mobile);
-        console.log("Invoice:", pdfPath);
-        console.log("=================================");
+const log = getChildLogger("whatsapp");
 
-        return {
-            success: true,
-        };
+const whatsappBreaker = getCircuitBreaker("whatsapp-provider", {
+  failureThreshold: 3,
+  resetTimeoutMs: 20_000,
+  timeoutMs: 4_000,
+});
 
-    } catch (error) {
-
-        console.error(error);
-
-        return {
-            success: false,
-            message: error.message,
-        };
-
+const sendWhatsApp = async (mobile, pdfRef) => {
+  return whatsappBreaker.execute(
+    async () => {
+      const masked = mobile ? `******${String(mobile).slice(-4)}` : "unknown";
+      log.info({ recipient: masked, invoiceRef: pdfRef }, "Dispatched WhatsApp bill notification");
+      return { success: true };
+    },
+    (err) => {
+      log.warn({ err: err.message }, "WhatsApp dispatch deferred (circuit breaker fallback)");
+      return { success: false, deferred: true, message: err.message };
     }
+  );
 };
 
 module.exports = sendWhatsApp;

@@ -18,12 +18,14 @@ import {
   ShoppingBag,
   Users,
   AlertCircle,
+  Activity,
 } from "lucide-react";
 import {
   isAdminAuthenticated,
   getAdminUser,
   adminLogout,
   getAdminStats,
+  getAdminOps,
   getAdminReports,
   updateReportStatus,
   getAdminShops,
@@ -40,6 +42,7 @@ import { Textarea } from "../../components/ui/textarea";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "../../components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../../components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../components/ui/tabs";
+import { useDebounce } from "../../hooks/useDebounce";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
 import PortalLayout from "../../components/PortalLayout";
 
@@ -50,6 +53,7 @@ export default function AdminDashboard() {
 
   // Data states
   const [stats, setStats] = useState(null);
+  const [ops, setOps] = useState(null);
   const [reports, setReports] = useState([]);
   const [shops, setShops] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -60,9 +64,12 @@ export default function AdminDashboard() {
   // Filter states
   const [reportFilter, setReportFilter] = useState("ALL");
   const [reportSearch, setReportSearch] = useState("");
+  const debouncedReportSearch = useDebounce(reportSearch, 300);
   const [shopSearch, setShopSearch] = useState("");
+  const debouncedShopSearch = useDebounce(shopSearch, 300);
   const [shopFilter, setShopFilter] = useState("all");
   const [customerSearch, setCustomerSearch] = useState("");
+  const debouncedCustomerSearch = useDebounce(customerSearch, 300);
   const [customerFilter, setCustomerFilter] = useState("all");
 
   // Report detail / editing state
@@ -86,14 +93,16 @@ export default function AdminDashboard() {
   const loadAllData = useCallback(async () => {
     setLoading(true);
     try {
-      const [statsRes, reportsRes, shopsRes, customersRes] = await Promise.all([
+      const [statsRes, reportsRes, shopsRes, customersRes, opsRes] = await Promise.all([
         getAdminStats(),
-        getAdminReports({ status: reportFilter, search: reportSearch }),
-        getAdminShops({ status: shopFilter, search: shopSearch }),
-        getAdminCustomers({ status: customerFilter, search: customerSearch }),
+        getAdminReports({ status: reportFilter, search: debouncedReportSearch }),
+        getAdminShops({ status: shopFilter, search: debouncedShopSearch }),
+        getAdminCustomers({ status: customerFilter, search: debouncedCustomerSearch }),
+        getAdminOps().catch(() => null),
       ]);
 
       if (statsRes.success) setStats(statsRes.data);
+      if (opsRes?.success) setOps(opsRes.data);
       if (reportsRes.success) setReports(reportsRes.data);
       if (shopsRes.success) setShops(shopsRes.data);
       if (customersRes.success) setCustomers(customersRes.data);
@@ -107,7 +116,7 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [navigate, reportFilter, reportSearch, shopFilter, shopSearch, customerFilter, customerSearch]);
+  }, [navigate, reportFilter, debouncedReportSearch, shopFilter, debouncedShopSearch, customerFilter, debouncedCustomerSearch]);
 
   // Check auth
   useEffect(() => {
@@ -208,20 +217,24 @@ export default function AdminDashboard() {
     );
     if (!confirmAction) return;
 
+    // Optimistic toggle with rollback on failure
+    const previousShops = shops;
+    setShops((prev) =>
+      prev.map((s) => (s.id === shopId ? { ...s, isActive: !currentActive } : s))
+    );
+
     try {
       const res = await toggleShopStatus(shopId);
       if (res.success) {
         showToast(res.message);
-        const shopsRes = await getAdminShops({
-          status: shopFilter,
-          search: shopSearch,
-        });
-        if (shopsRes.success) setShops(shopsRes.data);
         const statsRes = await getAdminStats();
         if (statsRes.success) setStats(statsRes.data);
+      } else {
+        setShops(previousShops);
       }
     } catch (err) {
-      showToast(err.response?.data?.message || "Failed to toggle shop status", "error");
+      setShops(previousShops);
+      showToast(err.friendlyMessage || err.response?.data?.message || "Failed to toggle shop status; reverted.", "error");
     }
   };
 
@@ -236,19 +249,24 @@ export default function AdminDashboard() {
     );
     if (!confirmAction) return;
 
+    // Optimistic toggle with rollback on failure
+    const previousCustomers = customers;
+    setCustomers((prev) =>
+      prev.map((c) => (c.id === customerId ? { ...c, isActive: !currentActive } : c))
+    );
+
     try {
       const res = await toggleCustomerStatus(customerId);
       if (res.success) {
         showToast(res.message);
-        const [custRes, statsRes] = await Promise.all([
-          getAdminCustomers({ status: customerFilter, search: customerSearch }),
-          getAdminStats(),
-        ]);
-        if (custRes.success) setCustomers(custRes.data);
+        const statsRes = await getAdminStats();
         if (statsRes.success) setStats(statsRes.data);
+      } else {
+        setCustomers(previousCustomers);
       }
     } catch (err) {
-      showToast(err.response?.data?.message || "Failed to toggle customer status", "error");
+      setCustomers(previousCustomers);
+      showToast(err.friendlyMessage || err.response?.data?.message || "Failed to toggle customer status; reverted.", "error");
     }
   };
 
@@ -524,6 +542,14 @@ export default function AdminDashboard() {
               >
                 <BarChart3 className="w-3.5 h-3.5" />
                 <span>Metrics & KPIs</span>
+              </TabsTrigger>
+
+              <TabsTrigger
+                value="ops"
+                className="gap-2 data-[state=active]:bg-sky-600 data-[state=active]:text-white text-slate-400"
+              >
+                <Activity className="w-3.5 h-3.5" />
+                <span>System Health & p95</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -1173,6 +1199,120 @@ export default function AdminDashboard() {
                         <span className="text-slate-400">Dismissed:</span>
                         <strong className="text-white font-mono">{stats.reports.dismissed}</strong>
                       </div>
+                    </div>
+                  </Card>
+                </div>
+              </>
+            )}
+          </TabsContent>
+
+          {/* TAB 5: LIVE SYSTEM HEALTH & p95 API LATENCY */}
+          <TabsContent value="ops" className="space-y-6">
+            {!ops ? (
+              <Card className="bg-slate-900/60 border-slate-800 p-8 text-center text-xs text-slate-400 rounded-2xl">
+                Operational diagnostics unavailable. Click Refresh to load live server metrics.
+              </Card>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">p95 API Latency</p>
+                    <p className={`text-2xl font-black font-mono tabular-nums ${ops.latency?.slo?.p95Healthy ? "text-emerald-400" : "text-rose-400"}`}>
+                      {ops.latency?.p95Ms ?? 0} ms
+                    </p>
+                    <p className="text-[11px] text-slate-400 font-mono tabular-nums">
+                      p50: {ops.latency?.p50Ms ?? 0}ms · p99: {ops.latency?.p99Ms ?? 0}ms
+                    </p>
+                  </Card>
+
+                  <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Error Rate (5xx)</p>
+                    <p className={`text-2xl font-black font-mono tabular-nums ${ops.latency?.slo?.errorRateHealthy ? "text-emerald-400" : "text-rose-400"}`}>
+                      {ops.latency?.errorRatePct ?? 0}%
+                    </p>
+                    <p className="text-[11px] text-slate-400 font-mono tabular-nums">
+                      Target &le; {ops.latency?.slo?.errorRateTargetPct ?? 2}% · {ops.latency?.sampleCount ?? 0} reqs
+                    </p>
+                  </Card>
+
+                  <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cache Hit Ratio</p>
+                    <p className="text-2xl font-black font-mono tabular-nums text-sky-400">
+                      {ops.cache?.hitRatePct ?? 0}%
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Backend: {ops.cache?.backend} · Redis: {ops.redis?.status}
+                    </p>
+                  </Card>
+
+                  <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Job Queue</p>
+                    <p className="text-2xl font-black font-mono tabular-nums text-indigo-400">
+                      {ops.queue?.waiting ?? 0} waiting
+                    </p>
+                    <p className="text-[11px] text-slate-400 font-mono tabular-nums">
+                      Active: {ops.queue?.active ?? 0} · Failed: {ops.queue?.failed ?? 0}
+                    </p>
+                  </Card>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-white">Slowest Routes (by p95)</h3>
+                    {(!ops.latency?.routes || ops.latency.routes.length === 0) ? (
+                      <p className="text-xs text-slate-400">No route telemetry collected yet.</p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="border-slate-800 text-[10px] uppercase text-slate-400">
+                              <TableHead>Route</TableHead>
+                              <TableHead className="text-right">Reqs</TableHead>
+                              <TableHead className="text-right">p50</TableHead>
+                              <TableHead className="text-right">p95</TableHead>
+                              <TableHead className="text-right">Errs</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody className="text-xs font-mono tabular-nums">
+                            {ops.latency.routes.map((r) => (
+                              <TableRow key={r.route} className="border-slate-800/70">
+                                <TableCell className="text-slate-200 max-w-[220px] truncate">{r.route}</TableCell>
+                                <TableCell className="text-right text-slate-300">{r.requests}</TableCell>
+                                <TableCell className="text-right text-slate-400">{r.p50Ms}ms</TableCell>
+                                <TableCell className={`text-right font-bold ${r.p95Ms > (ops.latency?.slo?.p95TargetMs || 500) ? "text-rose-400" : "text-emerald-400"}`}>
+                                  {r.p95Ms}ms
+                                </TableCell>
+                                <TableCell className="text-right text-slate-400">{r.errors}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+                  </Card>
+
+                  <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-white">Circuit Breakers & Instance</h3>
+                    <p className="text-[11px] text-slate-400 font-mono">
+                      Instance: {ops.instanceId} · RSS: {ops.latency?.process?.memoryRssMb ?? 0} MB · Uptime: {ops.latency?.process?.uptimeSeconds ?? 0}s
+                    </p>
+                    <div className="space-y-2 text-xs">
+                      {(ops.circuitBreakers || []).map((cb) => (
+                        <div key={cb.name} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                          <div>
+                            <p className="font-bold text-slate-200">{cb.name}</p>
+                            <p className="text-[10px] text-slate-400 font-mono tabular-nums">
+                              Calls: {cb.totalCalls} · Fails: {cb.totalFailures} · Short-circuits: {cb.totalShortCircuits}
+                            </p>
+                          </div>
+                          <Badge
+                            variant={cb.state === "CLOSED" ? "success" : cb.state === "HALF_OPEN" ? "warning" : "destructive"}
+                            className="font-mono text-[10px]"
+                          >
+                            {cb.state}
+                          </Badge>
+                        </div>
+                      ))}
                     </div>
                   </Card>
                 </div>

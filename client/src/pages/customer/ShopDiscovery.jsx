@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -15,21 +15,29 @@ import {
 } from "lucide-react";
 import { searchNearbyShops } from "../../services/shopService";
 import { customerGetMe } from "../../services/authService";
+import { useDebounce } from "../../hooks/useDebounce";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { Card, CardContent } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
+import { LiveLoadingStatus, ShopCardSkeletonGrid } from "../../components/ui/skeleton";
+import { Pagination } from "../../components/ui/pagination";
+import { EmptyState } from "../../components/ui/empty-state";
 import ShopFlowRoleLogo from "../../components/ShopFlowRoleLogo";
 
 function ShopDiscovery() {
   const navigate = useNavigate();
   const [shops, setShops] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 300);
   const [userCoords, setUserCoords] = useState(null);
   const [detectingGps, setDetectingGps] = useState(false);
   const [gpsError, setGpsError] = useState("");
   const [customer, setCustomer] = useState(null);
+  const abortRef = useRef(null);
 
   useEffect(() => {
     customerGetMe()
@@ -79,32 +87,48 @@ function ShopDiscovery() {
     }
   }, [handleDetectLocation]);
 
+  // Reset to page 1 when search term or GPS changes
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, userCoords]);
+
   const loadShops = useCallback(async () => {
+    if (abortRef.current) abortRef.current.abort();
+
     // If no coordinates and no search query, do NOT load far-away shops!
-    if (!userCoords && !searchQuery.trim()) {
+    if (!userCoords && !debouncedSearch.trim()) {
       setShops([]);
+      setPagination(null);
       setLoading(false);
       return;
     }
 
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
       setLoading(true);
-      const params = {};
-      if (searchQuery.trim()) params.query = searchQuery.trim();
+      const params = { page, limit: 12 };
+      if (debouncedSearch.trim()) params.query = debouncedSearch.trim();
       if (userCoords) {
         params.lat = userCoords.lat;
         params.lng = userCoords.lng;
-        params.radius = 2; // Strict 2 km radius as requested
+        params.radius = 2; // Strict 2 km radius
       }
 
-      const res = await searchNearbyShops(params);
+      const res = await searchNearbyShops(params, { signal: controller.signal });
       setShops(res.shops || []);
+      setPagination(res.pagination || null);
     } catch (err) {
-      console.error("Failed to load shops:", err);
+      if (err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
+        console.error("Failed to load shops:", err);
+      }
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        setLoading(false);
+      }
     }
-  }, [searchQuery, userCoords]);
+  }, [debouncedSearch, userCoords, page]);
 
   const location = useLocation();
 
@@ -246,22 +270,11 @@ function ShopDiscovery() {
           </motion.div>
         )}
 
-        {/* Shops Grid */}
+        {/* Live accessible loading announcement + Skeleton Grid */}
+        <LiveLoadingStatus loading={loading || detectingGps} message="Searching nearby stores..." />
         {loading || detectingGps ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <Card key={idx} className="p-6 rounded-3xl border-slate-200/80 space-y-4 animate-pulse bg-white">
-                <div className="flex justify-between items-center">
-                  <div className="w-20 h-5 bg-slate-200 rounded-lg" />
-                  <div className="w-16 h-5 bg-slate-200 rounded-full" />
-                </div>
-                <div className="w-3/4 h-6 bg-slate-200 rounded-md" />
-                <div className="w-full h-10 bg-slate-100 rounded-md" />
-                <div className="w-full h-10 bg-slate-200 rounded-xl mt-4" />
-              </Card>
-            ))}
-          </div>
-        ) : !userCoords && !searchQuery.trim() ? (
+          <ShopCardSkeletonGrid count={6} />
+        ) : !userCoords && !debouncedSearch.trim() ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -461,6 +474,9 @@ function ShopDiscovery() {
               })}
             </AnimatePresence>
           </motion.div>
+        )}
+        {!loading && !detectingGps && shops.length > 0 && (
+          <Pagination pagination={pagination} onPageChange={setPage} disabled={loading} />
         )}
       </main>
     </div>

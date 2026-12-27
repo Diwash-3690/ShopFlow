@@ -1,5 +1,9 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDebounce } from "../../hooks/useDebounce";
+import { useToast } from "../../components/ui/toast";
+import { EmptyState } from "../../components/ui/empty-state";
+import { ProductGridSkeleton } from "../../components/ui/skeleton";
 import {
   ArrowLeft,
   ShoppingBag,
@@ -30,6 +34,8 @@ function WalkInPos() {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 200);
+  const toast = useToast();
 
   // Counter Ticket state
   const [ticketItems, setTicketItems] = useState([]);
@@ -73,7 +79,7 @@ function WalkInPos() {
       const existing = prev.find((item) => item.productId === product.id);
       if (existing) {
         if (existing.quantity >= product.stockQuantity) {
-          alert(`Cannot add more. Current available stock is ${product.stockQuantity}.`);
+          toast.warning(`Cannot add more. Current available stock is ${product.stockQuantity}.`);
           return prev;
         }
         return prev.map((item) =>
@@ -107,7 +113,7 @@ function WalkInPos() {
       prev.map((item) => {
         if (item.productId === productId) {
           if (newQty > item.stockQuantity) {
-            alert(`Maximum available stock is ${item.stockQuantity}.`);
+            toast.warning(`Maximum available stock is ${item.stockQuantity}.`);
             return item;
           }
           return { ...item, quantity: newQty };
@@ -171,7 +177,7 @@ function WalkInPos() {
       clearTicket();
       loadInventory();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to complete walk-in sale");
+      toast.error(err.response?.data?.message || "Failed to complete walk-in sale");
     } finally {
       setSubmitting(false);
     }
@@ -247,11 +253,11 @@ function WalkInPos() {
     const matchesCat = productMatchesCategory(p, selectedCategory);
 
     const matchesSearch =
-      !searchQuery.trim() ||
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.categoryName && p.categoryName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.category?.name && p.category.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      !debouncedSearch.trim() ||
+      p.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+      (p.description && p.description.toLowerCase().includes(debouncedSearch.toLowerCase())) ||
+      (p.categoryName && p.categoryName.toLowerCase().includes(debouncedSearch.toLowerCase())) ||
+      (p.category?.name && p.category.name.toLowerCase().includes(debouncedSearch.toLowerCase()));
 
     return matchesCat && matchesSearch;
   });
@@ -374,14 +380,18 @@ function WalkInPos() {
           {/* Product Grid */}
           <Card className="flex-1 rounded-2xl border-slate-200/90 shadow-2xs p-4 bg-white overflow-y-auto max-h-[600px]">
             {loading ? (
-              <div className="py-12 text-center text-xs text-slate-400">
-                Loading shop products...
-              </div>
+              <ProductGridSkeleton count={6} />
             ) : filteredProducts.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-400 space-y-2">
-                <Package className="w-8 h-8 mx-auto text-slate-300" />
-                <p>No products found matching search.</p>
-              </div>
+              <EmptyState
+                icon={Package}
+                title="No matching products"
+                description={debouncedSearch ? `Nothing matched "${debouncedSearch}".` : "Add products to start billing at the counter."}
+                actionLabel={debouncedSearch || selectedCategory !== "ALL" ? "Reset Filters" : null}
+                onAction={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("ALL");
+                }}
+              />
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {filteredProducts.map((p) => {

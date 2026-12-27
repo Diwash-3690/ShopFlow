@@ -2,6 +2,30 @@ const prisma = require("../config/prisma");
 const generatePickupId = require("../utils/generatePickupId");
 const generateOrderNumber = require("../utils/generateOrderNumber");
 const generateBillNumber = require("../utils/generateBillNumber");
+const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
+const { invalidateShopCache, invalidateVendorDashboard } = require("../services/cacheService");
+const { enqueueJob } = require("../queues/jobQueue");
+const { withSpan } = require("../telemetry/tracing");
+const { getChildLogger } = require("../utils/logger");
+
+const log = getChildLogger("orders");
+
+/**
+ * Deduplicate and merge duplicate productId lines so stock validation & decrement
+ * are exact and free of double-decrement / overselling race conditions.
+ */
+function aggregateCartItems(items) {
+  const merged = new Map();
+  for (const item of items) {
+    if (!item?.productId) continue;
+    const qty = parseInt(item.quantity, 10);
+    if (!qty || qty < 1) {
+      throw new Error(`Invalid quantity for product "${item.productId}"`);
+    }
+    merged.set(item.productId, (merged.get(item.productId) || 0) + qty);
+  }
+  return Array.from(merged.entries()).map(([productId, quantity]) => ({ productId, quantity }));
+}
 
 // @desc    Validate and calculate cart checkout for a single shop
 //          Enforces: all products belong to the exact same shop, verifies prices from DB, checks stock
@@ -181,140 +205,148 @@ const createOnlineOrder = async (req, res) => {
       });
     }
 
-    const productIds = items.map((i) => i.productId).filter(Boolean);
+    const mergedItems = aggregateCartItems(items);
+    const productIds = mergedItems.map((i) => i.productId);
 
-    // Atomic transaction for order creation + stock reservation
-    const result = await prisma.$transaction(async (tx) => {
-      const dbProducts = await tx.product.findMany({
-        where: { id: { in: productIds } },
-      });
-
-      const productMap = new Map();
-      dbProducts.forEach((p) => productMap.set(p.id, p));
-
-      const orderItemsData = [];
-      let subtotal = 0;
-
-      for (const item of items) {
-        const product = productMap.get(item.productId);
-        if (!product || product.isDeleted) {
-          throw new Error(product ? `Product "${product.name}" is no longer available.` : `Product not found: ${item.productId}`);
-        }
-
-        if (product.shopId !== shop.id) {
-          throw new Error(
-            `Cross-shop violation: Product "${product.name}" does not belong to this shop.`
-          );
-        }
-
-        const qty = parseInt(item.quantity, 10);
-        if (!qty || qty < 1) {
-          throw new Error(`Invalid quantity for "${product.name}"`);
-        }
-
-        if (product.stockQuantity < qty) {
-          throw new Error(
-            product.stockQuantity === 0
-              ? `"${product.name}" is out of stock.`
-              : `Only ${product.stockQuantity} available for "${product.name}".`
-          );
-        }
-
-        const unitPrice = parseFloat(product.sellingPrice);
-        const lineTotal = parseFloat((unitPrice * qty).toFixed(2));
-        subtotal += lineTotal;
-
-        orderItemsData.push({
-          productId: product.id,
-          productName: product.name,
-          unit: product.unit,
-          unitPrice: unitPrice,
-          quantity: qty,
-          lineTotal: lineTotal,
+    // Atomic transaction for order creation + conditional stock reservation (prevents overselling)
+    const result = await withSpan("order.createOnline", { "shop.id": shop.id, "item.count": mergedItems.length }, () =>
+      prisma.$transaction(async (tx) => {
+        const dbProducts = await tx.product.findMany({
+          where: { id: { in: productIds } },
         });
 
-        // Decrement stock atomically to reserve items during payment window
-        const updatedProduct = await tx.product.update({
-          where: { id: product.id },
-          data: { stockQuantity: { decrement: qty } },
-        });
+        const productMap = new Map();
+        dbProducts.forEach((p) => productMap.set(p.id, p));
 
-        if (updatedProduct.stockQuantity === 0) {
-          await tx.notification.create({
-            data: {
+        const orderItemsData = [];
+        const outOfStockNotifications = [];
+        let subtotal = 0;
+
+        for (const item of mergedItems) {
+          const product = productMap.get(item.productId);
+          if (!product || product.isDeleted) {
+            throw new Error(product ? `Product "${product.name}" is no longer available.` : `Product not found: ${item.productId}`);
+          }
+
+          if (product.shopId !== shop.id) {
+            throw new Error(
+              `Cross-shop violation: Product "${product.name}" does not belong to this shop.`
+            );
+          }
+
+          const qty = item.quantity;
+
+          // Atomic conditional decrement guarantees zero race-condition overselling under concurrency
+          const dec = await tx.product.updateMany({
+            where: {
+              id: product.id,
+              shopId: shop.id,
+              isDeleted: false,
+              stockQuantity: { gte: qty },
+            },
+            data: { stockQuantity: { decrement: qty } },
+          });
+
+          if (dec.count === 0) {
+            throw new Error(
+              product.stockQuantity === 0
+                ? `"${product.name}" is out of stock.`
+                : `Insufficient stock for "${product.name}". Only ${product.stockQuantity} available.`
+            );
+          }
+
+          if (product.stockQuantity - qty === 0) {
+            outOfStockNotifications.push({
               shopId: shop.id,
               productId: product.id,
               type: "OUT_OF_STOCK",
               title: "Product Out of Stock",
               message: `"${product.name}" has reached 0 stock and is now marked Out of Stock.`,
-            },
+            });
+          }
+
+          const unitPrice = parseFloat(product.sellingPrice);
+          const lineTotal = parseFloat((unitPrice * qty).toFixed(2));
+          subtotal += lineTotal;
+
+          orderItemsData.push({
+            productId: product.id,
+            productName: product.name,
+            unit: product.unit,
+            unitPrice: unitPrice,
+            quantity: qty,
+            lineTotal: lineTotal,
           });
         }
-      }
 
-      subtotal = parseFloat(subtotal.toFixed(2));
-      const totalAmount = subtotal;
+        // Batch insert out-of-stock notifications in ONE query (eliminates N+1 inserts)
+        if (outOfStockNotifications.length > 0) {
+          await tx.notification.createMany({ data: outOfStockNotifications });
+        }
 
-      const orderNumber = await generateOrderNumber(tx);
+        subtotal = parseFloat(subtotal.toFixed(2));
+        const totalAmount = subtotal;
 
-      // Create Order (pickupId remains NULL until vendor or gateway verifies payment)
-      const order = await tx.order.create({
-        data: {
-          orderNumber,
-          pickupId: null,
-          shopId: shop.id,
-          customerId,
-          orderType: "ONLINE",
-          status: "AWAITING_PICKUP",
-          subtotal,
-          totalAmount,
-        },
-      });
+        const orderNumber = await generateOrderNumber(tx);
 
-      // Create OrderItems
-      await tx.orderItem.createMany({
-        data: orderItemsData.map((item) => ({
-          orderId: order.id,
-          ...item,
-        })),
-      });
+        // Create Order (pickupId remains NULL until vendor manually verifies payment)
+        const order = await tx.order.create({
+          data: {
+            orderNumber,
+            pickupId: null,
+            shopId: shop.id,
+            customerId,
+            orderType: "ONLINE",
+            status: "AWAITING_PICKUP",
+            subtotal,
+            totalAmount,
+          },
+        });
 
-      // Create Payment record (PENDING status)
-      const payment = await tx.payment.create({
-        data: {
-          orderId: order.id,
-          amount: totalAmount,
-          method: "UPI",
-          status: "PENDING",
-          vendorUpiId: shop.upiId,
-        },
-      });
+        await tx.orderItem.createMany({
+          data: orderItemsData.map((item) => ({
+            orderId: order.id,
+            ...item,
+          })),
+        });
 
-      // Construct standard Direct Merchant UPI Intent URI
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(shop.upiId)}&pn=${encodeURIComponent(
-        shop.shopName
-      )}&am=${totalAmount.toFixed(2)}&tr=${order.orderNumber}&cu=INR`;
+        const payment = await tx.payment.create({
+          data: {
+            orderId: order.id,
+            amount: totalAmount,
+            method: "UPI",
+            status: "PENDING",
+            vendorUpiId: shop.upiId,
+          },
+        });
 
-      return {
-        order: {
-          ...order,
-          totalAmount: parseFloat(order.totalAmount) || 0,
-        },
-        payment: {
-          ...payment,
-          amount: parseFloat(payment.amount) || 0,
-        },
-        upiUrl,
-        items: orderItemsData,
-        shop: {
-          id: shop.id,
-          shopId: shop.shopId,
-          shopName: shop.shopName,
-          upiId: shop.upiId,
-          address: shop.address,
-        },
-      };
-    });
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(shop.upiId)}&pn=${encodeURIComponent(
+          shop.shopName
+        )}&am=${totalAmount.toFixed(2)}&tr=${order.orderNumber}&cu=INR`;
+
+        return {
+          order: {
+            ...order,
+            totalAmount: parseFloat(order.totalAmount) || 0,
+          },
+          payment: {
+            ...payment,
+            amount: parseFloat(payment.amount) || 0,
+          },
+          upiUrl,
+          items: orderItemsData,
+          shop: {
+            id: shop.id,
+            shopId: shop.shopId,
+            shopName: shop.shopName,
+            upiId: shop.upiId,
+            address: shop.address,
+          },
+        };
+      })
+    );
+
+    await invalidateShopCache(shop.id, shop.shopId);
 
     return res.status(201).json({
       success: true,
@@ -322,7 +354,7 @@ const createOnlineOrder = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    console.error("createOnlineOrder error:", error);
+    log.warn({ err: error.message }, "createOnlineOrder failed");
     return res.status(400).json({
       success: false,
       message: error.message || "Failed to create online order",
@@ -427,10 +459,19 @@ const verifyAndConfirmPayment = async (req, res) => {
       return res.status(404).json({ success: false, message: "Order not found" });
     }
 
-    // Access authorization: allow if Vendor owns the shop, or authorized customer/gateway
-    if (req.vendor && req.shop && req.shop.id !== existingOrder.shopId) {
+    // STRICT RBAC: Only the authenticated vendor who owns this shop may verify UPI payments and issue a Pickup ID!
+    if (!req.vendor || !req.shop) {
       return res.status(403).json({
         success: false,
+        code: "FORBIDDEN_ROLE",
+        message: "Only the shop vendor can manually verify payments and confirm orders.",
+      });
+    }
+
+    if (req.shop.id !== existingOrder.shopId) {
+      return res.status(403).json({
+        success: false,
+        code: "FORBIDDEN_OWNERSHIP",
         message: "Unauthorized: this order belongs to another shop",
       });
     }
@@ -466,61 +507,64 @@ const verifyAndConfirmPayment = async (req, res) => {
       });
     }
 
-    // Confirm payment in transaction
-    const confirmed = await prisma.$transaction(async (tx) => {
-      // 1. Generate unique 8-character pickup ID
-      const pickupId = await generatePickupId(tx);
+    // Confirm payment in transaction wrapped in OTel span
+    const confirmed = await withSpan("order.verifyPayment", { "order.id": existingOrder.id, "shop.id": existingOrder.shopId }, () =>
+      prisma.$transaction(async (tx) => {
+        const pickupId = await generatePickupId(tx);
 
-      // 2. Update payment to VERIFIED
-      const updatedPayment = await tx.payment.update({
-        where: { orderId: existingOrder.id },
-        data: {
-          status: "VERIFIED",
-          paidAt: new Date(),
-          providerTransactionId: verifiedUtr,
-        },
-      });
+        const updatedPayment = await tx.payment.update({
+          where: { orderId: existingOrder.id },
+          data: {
+            status: "VERIFIED",
+            paidAt: new Date(),
+            providerTransactionId: verifiedUtr,
+          },
+        });
 
-      // 3. Update order with pickup ID
-      const updatedOrder = await tx.order.update({
-        where: { id: existingOrder.id },
-        data: {
+        const updatedOrder = await tx.order.update({
+          where: { id: existingOrder.id },
+          data: {
+            pickupId,
+            status: "AWAITING_PICKUP",
+          },
+        });
+
+        const billNumber = await generateBillNumber(tx);
+        const bill = await tx.bill.create({
+          data: {
+            orderId: existingOrder.id,
+            billNumber,
+            subtotal: existingOrder.subtotal,
+            totalAmount: existingOrder.totalAmount,
+          },
+        });
+
+        await tx.notification.create({
+          data: {
+            shopId: existingOrder.shopId,
+            orderId: existingOrder.id,
+            type: "NEW_ORDER",
+            title: "Payment Confirmed • Pickup ID Generated",
+            message: `Order #${existingOrder.orderNumber} confirmed. Pickup ID: ${pickupId}. Total: ₹${parseFloat(
+              existingOrder.totalAmount
+            ).toFixed(2)}`,
+          },
+        });
+
+        return {
+          order: updatedOrder,
+          payment: updatedPayment,
+          bill,
           pickupId,
-          status: "AWAITING_PICKUP",
-        },
-      });
+        };
+      })
+    );
 
-      // 4. Generate unique Bill
-      const billNumber = await generateBillNumber(tx);
-      const bill = await tx.bill.create({
-        data: {
-          orderId: existingOrder.id,
-          billNumber,
-          subtotal: existingOrder.subtotal,
-          totalAmount: existingOrder.totalAmount,
-        },
-      });
-
-      // 5. Trigger notification
-      await tx.notification.create({
-        data: {
-          shopId: existingOrder.shopId,
-          orderId: existingOrder.id,
-          type: "NEW_ORDER",
-          title: "Payment Confirmed • Pickup ID Generated",
-          message: `Order #${existingOrder.orderNumber} confirmed. Pickup ID: ${pickupId}. Total: ₹${parseFloat(
-            existingOrder.totalAmount
-          ).toFixed(2)}`,
-        },
-      });
-
-      return {
-        order: updatedOrder,
-        payment: updatedPayment,
-        bill,
-        pickupId,
-      };
-    });
+    // Offload PDF invoice generation & notification dispatch to job queue
+    await Promise.all([
+      invalidateVendorDashboard(existingOrder.shopId),
+      enqueueJob("invoice.generate", { orderId: existingOrder.id }, { jobId: `invoice-${existingOrder.id}` }).catch(() => {}),
+    ]);
 
     return res.status(200).json({
       success: true,
@@ -580,14 +624,23 @@ const rejectPaymentAndRestoreStock = async (req, res) => {
         data: { status: "FAILED" },
       });
 
-      // 2. Restore stock for all products in this order
+      // 2. Group stock restorations by non-null productId (fixes null-product crash & removes duplicate sequential updates)
+      const restoreMap = new Map();
       for (const item of order.items) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: { stockQuantity: { increment: item.quantity } },
-        });
+        if (!item.productId) continue;
+        restoreMap.set(item.productId, (restoreMap.get(item.productId) || 0) + item.quantity);
       }
+      await Promise.all(
+        Array.from(restoreMap.entries()).map(([productId, quantity]) =>
+          tx.product.updateMany({
+            where: { id: productId, shopId },
+            data: { stockQuantity: { increment: quantity } },
+          })
+        )
+      );
     });
+
+    await invalidateShopCache(shopId, req.shop?.shopId);
 
     return res.status(200).json({
       success: true,
@@ -623,147 +676,157 @@ const createWalkInOrder = async (req, res) => {
       ? paymentMethod.toUpperCase()
       : "CASH";
 
-    const productIds = items.map((i) => i.productId).filter(Boolean);
+    const mergedItems = aggregateCartItems(items);
+    const productIds = mergedItems.map((i) => i.productId);
 
-    const result = await prisma.$transaction(async (tx) => {
-      const dbProducts = await tx.product.findMany({
-        where: { id: { in: productIds } },
-      });
-
-      const productMap = new Map();
-      dbProducts.forEach((p) => productMap.set(p.id, p));
-
-      const orderItemsData = [];
-      let subtotal = 0;
-
-      for (const item of items) {
-        const product = productMap.get(item.productId);
-        if (!product || product.isDeleted) {
-          throw new Error(product ? `Product "${product.name}" is no longer available.` : `Product not found: ${item.productId}`);
-        }
-
-        if (product.shopId !== shopId) {
-          throw new Error(`Product "${product.name}" does not belong to your shop.`);
-        }
-
-        const qty = parseInt(item.quantity, 10);
-        if (!qty || qty < 1) {
-          throw new Error(`Invalid quantity for "${product.name}"`);
-        }
-
-        if (product.stockQuantity < qty) {
-          throw new Error(
-            product.stockQuantity === 0
-              ? `"${product.name}" is out of stock.`
-              : `Only ${product.stockQuantity} available for "${product.name}".`
-          );
-        }
-
-        const unitPrice = parseFloat(product.sellingPrice);
-        const lineTotal = parseFloat((unitPrice * qty).toFixed(2));
-        subtotal += lineTotal;
-
-        orderItemsData.push({
-          productId: product.id,
-          productName: product.name,
-          unit: product.unit,
-          unitPrice: unitPrice,
-          quantity: qty,
-          lineTotal: lineTotal,
+    const result = await withSpan("order.createWalkIn", { "shop.id": shopId, "item.count": mergedItems.length }, () =>
+      prisma.$transaction(async (tx) => {
+        const dbProducts = await tx.product.findMany({
+          where: { id: { in: productIds } },
         });
 
-        // Decrement stock
-        const updatedProduct = await tx.product.update({
-          where: { id: product.id },
-          data: { stockQuantity: { decrement: qty } },
-        });
+        const productMap = new Map();
+        dbProducts.forEach((p) => productMap.set(p.id, p));
 
-        if (updatedProduct.stockQuantity === 0) {
-          await tx.notification.create({
-            data: {
+        const orderItemsData = [];
+        const outOfStockNotifications = [];
+        let subtotal = 0;
+
+        for (const item of mergedItems) {
+          const product = productMap.get(item.productId);
+          if (!product || product.isDeleted) {
+            throw new Error(product ? `Product "${product.name}" is no longer available.` : `Product not found: ${item.productId}`);
+          }
+
+          if (product.shopId !== shopId) {
+            throw new Error(`Product "${product.name}" does not belong to your shop.`);
+          }
+
+          const qty = item.quantity;
+
+          // Atomic conditional decrement prevents race-condition overselling
+          const dec = await tx.product.updateMany({
+            where: {
+              id: product.id,
+              shopId,
+              isDeleted: false,
+              stockQuantity: { gte: qty },
+            },
+            data: { stockQuantity: { decrement: qty } },
+          });
+
+          if (dec.count === 0) {
+            throw new Error(
+              product.stockQuantity === 0
+                ? `"${product.name}" is out of stock.`
+                : `Insufficient stock for "${product.name}". Only ${product.stockQuantity} available.`
+            );
+          }
+
+          if (product.stockQuantity - qty === 0) {
+            outOfStockNotifications.push({
               shopId,
               productId: product.id,
               type: "OUT_OF_STOCK",
               title: "Product Out of Stock",
               message: `"${product.name}" reached 0 stock via Walk-in sale.`,
-            },
+            });
+          }
+
+          const unitPrice = parseFloat(product.sellingPrice);
+          const lineTotal = parseFloat((unitPrice * qty).toFixed(2));
+          subtotal += lineTotal;
+
+          orderItemsData.push({
+            productId: product.id,
+            productName: product.name,
+            unit: product.unit,
+            unitPrice: unitPrice,
+            quantity: qty,
+            lineTotal: lineTotal,
           });
         }
-      }
 
-      subtotal = parseFloat(subtotal.toFixed(2));
-      const totalAmount = subtotal;
+        if (outOfStockNotifications.length > 0) {
+          await tx.notification.createMany({ data: outOfStockNotifications });
+        }
 
-      const orderNumber = await generateOrderNumber(tx);
-      const pickupId = await generatePickupId(tx);
+        subtotal = parseFloat(subtotal.toFixed(2));
+        const totalAmount = subtotal;
 
-      // Walk-in order is immediately COMPLETED
-      const order = await tx.order.create({
-        data: {
-          orderNumber,
-          pickupId,
-          shopId,
-          customerId: null,
-          orderType: "WALK_IN",
-          status: "COMPLETED",
-          completedAt: new Date(),
-          subtotal,
-          totalAmount,
-        },
-      });
+        const orderNumber = await generateOrderNumber(tx);
+        const pickupId = await generatePickupId(tx);
 
-      await tx.orderItem.createMany({
-        data: orderItemsData.map((item) => ({
-          orderId: order.id,
-          ...item,
-        })),
-      });
+        const order = await tx.order.create({
+          data: {
+            orderNumber,
+            pickupId,
+            shopId,
+            customerId: null,
+            orderType: "WALK_IN",
+            status: "COMPLETED",
+            completedAt: new Date(),
+            subtotal,
+            totalAmount,
+          },
+        });
 
-      // Walk-in payment is immediately VERIFIED
-      const payment = await tx.payment.create({
-        data: {
-          orderId: order.id,
-          amount: totalAmount,
-          method: chosenMethod,
-          status: "VERIFIED",
-          paidAt: new Date(),
-          vendorUpiId: chosenMethod === "UPI" ? req.shop.upiId : null,
-          providerTransactionId:
-            providerTransactionId && providerTransactionId.trim()
-              ? providerTransactionId.trim()
-              : chosenMethod === "UPI"
-              ? `UPI-POS-${Date.now()}`
-              : `CASH-${Date.now()}`,
-        },
-      });
+        await tx.orderItem.createMany({
+          data: orderItemsData.map((item) => ({
+            orderId: order.id,
+            ...item,
+          })),
+        });
 
-      // Generate Bill immediately
-      const billNumber = await generateBillNumber(tx);
-      const bill = await tx.bill.create({
-        data: {
-          orderId: order.id,
-          billNumber,
-          subtotal,
-          totalAmount,
-        },
-      });
+        const payment = await tx.payment.create({
+          data: {
+            orderId: order.id,
+            amount: totalAmount,
+            method: chosenMethod,
+            status: "VERIFIED",
+            paidAt: new Date(),
+            vendorUpiId: chosenMethod === "UPI" ? req.shop.upiId : null,
+            providerTransactionId:
+              providerTransactionId && providerTransactionId.trim()
+                ? providerTransactionId.trim()
+                : chosenMethod === "UPI"
+                ? `UPI-POS-${Date.now()}`
+                : `CASH-${Date.now()}`,
+          },
+        });
 
-      return {
-        order,
-        items: orderItemsData,
-        payment,
-        bill,
-        shop: {
-          id: req.shop.id,
-          shopId: req.shop.shopId,
-          shopName: req.shop.shopName,
-          shopNumber: req.shop.shopNumber,
-          address: req.shop.address,
-          contactNumber: req.shop.contactNumber,
-          upiId: req.shop.upiId,
-        },
-      };
-    });
+        const billNumber = await generateBillNumber(tx);
+        const bill = await tx.bill.create({
+          data: {
+            orderId: order.id,
+            billNumber,
+            subtotal,
+            totalAmount,
+          },
+        });
+
+        return {
+          order,
+          items: orderItemsData,
+          payment,
+          bill,
+          shop: {
+            id: req.shop.id,
+            shopId: req.shop.shopId,
+            shopName: req.shop.shopName,
+            shopNumber: req.shop.shopNumber,
+            address: req.shop.address,
+            contactNumber: req.shop.contactNumber,
+            upiId: req.shop.upiId,
+          },
+        };
+      })
+    );
+
+    await Promise.all([
+      invalidateShopCache(shopId, req.shop?.shopId),
+      enqueueJob("invoice.generate", { orderId: result.order.id }, { jobId: `invoice-${result.order.id}` }).catch(() => {}),
+    ]);
 
     return res.status(201).json({
       success: true,
@@ -824,6 +887,8 @@ const markOrderCompleted = async (req, res) => {
       },
     });
 
+    await invalidateVendorDashboard(shopId);
+
     return res.status(200).json({
       success: true,
       message: "Order marked as completed and handed over to customer.",
@@ -872,29 +937,35 @@ const getVendorOrders = async (req, res) => {
       ];
     }
 
-    const orders = await prisma.order.findMany({
-      where,
-      include: {
-        shop: {
-          select: {
-            id: true,
-            shopId: true,
-            shopName: true,
-            shopNumber: true,
-            address: true,
-            contactNumber: true,
-            upiId: true,
+    const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 25 });
+
+    const [total, orders] = await Promise.all([
+      prisma.order.count({ where }),
+      prisma.order.findMany({
+        where,
+        include: {
+          shop: {
+            select: {
+              id: true,
+              shopId: true,
+              shopName: true,
+              shopNumber: true,
+              address: true,
+              contactNumber: true,
+              upiId: true,
+            },
+          },
+          items: true,
+          payment: true,
+          bill: true,
+          customer: {
+            select: { mobile: true },
           },
         },
-        items: true,
-        payment: true,
-        bill: true,
-        customer: {
-          select: { mobile: true },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-    });
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+      }),
+    ]);
 
     const formattedOrders = orders.map((o) => ({
       id: o.id,
@@ -931,6 +1002,7 @@ const getVendorOrders = async (req, res) => {
     return res.status(200).json({
       success: true,
       orders: formattedOrders,
+      pagination: buildPaginationMeta({ page, limit, total, items: orders, useCursor }),
     });
   } catch (error) {
     console.error("getVendorOrders error:", error);
@@ -950,25 +1022,32 @@ const getCustomerOrders = async (req, res) => {
       return res.status(401).json({ success: false, message: "Customer authentication required" });
     }
 
-    const orders = await prisma.order.findMany({
-      where: { customerId },
-      include: {
-        shop: {
-          select: {
-            id: true,
-            shopId: true,
-            shopName: true,
-            address: true,
-            contactNumber: true,
-            upiId: true,
+    const { page, limit, skip, take, cursor, useCursor } = parsePagination(req.query, { defaultLimit: 25 });
+
+    const where = { customerId };
+    const [total, orders] = await Promise.all([
+      prisma.order.count({ where }),
+      prisma.order.findMany({
+        where,
+        include: {
+          shop: {
+            select: {
+              id: true,
+              shopId: true,
+              shopName: true,
+              address: true,
+              contactNumber: true,
+              upiId: true,
+            },
           },
+          items: true,
+          payment: true,
+          bill: true,
         },
-        items: true,
-        payment: true,
-        bill: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        ...(useCursor ? { cursor: { id: cursor }, skip: 1, take } : { skip, take }),
+      }),
+    ]);
 
     const formatted = orders.map((o) => ({
       id: o.id,
@@ -1009,6 +1088,7 @@ const getCustomerOrders = async (req, res) => {
     return res.status(200).json({
       success: true,
       orders: formatted,
+      pagination: buildPaginationMeta({ page, limit, total, items: orders, useCursor }),
     });
   } catch (error) {
     console.error("getCustomerOrders error:", error);

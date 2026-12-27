@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   Package,
   AlertCircle,
   Minus,
+  Upload,
 } from "lucide-react";
 import {
   getProducts,
@@ -16,9 +17,16 @@ import {
   updateProduct,
   updateProductStock,
   deleteProduct,
+  uploadProductImage,
 } from "../../services/productService";
 import { getCategories, createCategory } from "../../services/categoryService";
 import { STANDARD_CATEGORIES } from "../../constants/categoryOptions";
+import { useDebounce } from "../../hooks/useDebounce";
+import OptimizedImage from "../../components/OptimizedImage";
+import { useToast } from "../../components/ui/toast";
+import { LiveLoadingStatus, TableSkeletonRows } from "../../components/ui/skeleton";
+import { Pagination } from "../../components/ui/pagination";
+import { EmptyState } from "../../components/ui/empty-state";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { Card } from "../../components/ui/card";
@@ -65,12 +73,18 @@ export const STANDARD_UNITS = [
 
 function Products() {
   const navigate = useNavigate();
+  const toast = useToast();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const abortRef = useRef(null);
 
   // Filters
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearch = useDebounce(searchTerm, 300);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL"); // ALL, AVAILABLE, OUT_OF_STOCK
 
@@ -91,26 +105,44 @@ function Products() {
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState("");
 
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, selectedCategory, stockFilter]);
+
   const loadData = useCallback(async () => {
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
       setLoading(true);
       const [prodRes, catRes] = await Promise.all([
-        getProducts({
-          search: searchTerm || undefined,
-          categoryId: selectedCategory !== "ALL" ? selectedCategory : undefined,
-          status: stockFilter !== "ALL" ? stockFilter : undefined,
-        }),
+        getProducts(
+          {
+            search: debouncedSearch.trim() || undefined,
+            categoryId: selectedCategory !== "ALL" ? selectedCategory : undefined,
+            status: stockFilter !== "ALL" ? stockFilter : undefined,
+            page,
+            limit: 20,
+          },
+          { signal: controller.signal }
+        ),
         getCategories(),
       ]);
 
       setProducts(prodRes.products || []);
+      setPagination(prodRes.pagination || null);
       setCategories(catRes.categories || []);
     } catch (err) {
-      console.error("Failed to load products/categories:", err);
+      if (err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
+        console.error("Failed to load products/categories:", err);
+      }
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        setLoading(false);
+      }
     }
-  }, [searchTerm, selectedCategory, stockFilter]);
+  }, [debouncedSearch, selectedCategory, stockFilter, page]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -242,22 +274,57 @@ function Products() {
     }
   };
 
+  // Optimistic stock update with instant UI feedback & automatic rollback on server error
   const handleQuickStock = async (id, delta) => {
+    const previous = products;
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id === id ? { ...p, stockQuantity: Math.max(0, (p.stockQuantity || 0) + delta) } : p
+      )
+    );
     try {
-      await updateProductStock(id, { delta });
-      await loadData();
+      const res = await updateProductStock(id, { delta });
+      if (res?.product) {
+        setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...res.product } : p)));
+      }
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to adjust stock");
+      setProducts(previous);
+      toast.error(err.friendlyMessage || err.response?.data?.message || "Failed to adjust stock; reverted.");
     }
   };
 
+  // Optimistic product deletion with rollback on error
   const handleDelete = async (id, name) => {
     if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return;
+    const previous = products;
+    setProducts((prev) => prev.filter((p) => p.id !== id));
     try {
       await deleteProduct(id);
-      await loadData();
+      toast.success(`Deleted "${name}"`);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete product");
+      setProducts(previous);
+      toast.error(err.friendlyMessage || err.response?.data?.message || "Failed to delete product; restored.");
+    }
+  };
+
+  const handleImageFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingImage(true);
+      setModalError("");
+      const res = await uploadProductImage(file, "products");
+      if (res?.asset?.url) {
+        setForm((prev) => ({ ...prev, imageUrl: res.asset.url }));
+        toast.success(`Photo optimized to WebP (${res.asset.savingsPct}% saved)`);
+      }
+    } catch (err) {
+      const msg = err.friendlyMessage || err.response?.data?.message || "Image upload failed";
+      setModalError(msg);
+      toast.error(msg);
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
     }
   };
 
@@ -372,22 +439,34 @@ function Products() {
           </div>
         </Card>
 
-        {/* Products Table */}
+        {/* Live status + Products Table */}
+        <LiveLoadingStatus loading={loading} message="Loading catalog products..." />
         {loading ? (
-          <Card className="p-16 text-center text-slate-500 text-xs bg-white rounded-3xl border-slate-200">
-            <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            <p className="font-semibold">Loading products...</p>
-          </Card>
+          <TableSkeletonRows rows={6} cols={6} />
         ) : products.length === 0 ? (
-          <Card className="p-16 text-center text-slate-400 text-xs bg-white rounded-3xl border-slate-200 shadow-sm space-y-2">
-            <Package className="w-10 h-10 mx-auto text-slate-300" />
-            <p className="font-bold text-slate-800 text-sm">No products found</p>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              {searchTerm || selectedCategory !== "ALL" || stockFilter !== "ALL"
-                ? "Try clearing filters to see all products."
-                : "Click 'Add Product' above to start adding products to your shop."}
-            </p>
-          </Card>
+          <EmptyState
+            icon={Package}
+            title="No products found"
+            description={
+              debouncedSearch || selectedCategory !== "ALL" || stockFilter !== "ALL"
+                ? "Try clearing your active search or filters to see your full catalog."
+                : "Click 'Add Product' above to start building your shop catalog."
+            }
+            actionLabel={
+              debouncedSearch || selectedCategory !== "ALL" || stockFilter !== "ALL"
+                ? "Clear Filters"
+                : "Add First Product"
+            }
+            onAction={
+              debouncedSearch || selectedCategory !== "ALL" || stockFilter !== "ALL"
+                ? () => {
+                    setSearchTerm("");
+                    setSelectedCategory("ALL");
+                    setStockFilter("ALL");
+                  }
+                : handleOpenAdd
+            }
+          />
         ) : (
           <Card className="rounded-3xl border-slate-200/90 shadow-sm overflow-hidden bg-white">
             <div className="overflow-x-auto">
@@ -412,17 +491,17 @@ function Products() {
                         {/* Product Name & Image */}
                         <TableCell className="py-3.5 px-6">
                           <div className="flex items-center gap-3">
-                            {p.imageUrl ? (
-                              <img
+                            <div className="w-11 h-11 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                              <OptimizedImage
                                 src={p.imageUrl}
                                 alt={p.name}
-                                className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
+                                width={44}
+                                height={44}
+                                aspectRatio="1 / 1"
+                                className="w-full h-full object-cover"
+                                fallbackIcon={<Package className="w-5 h-5 text-slate-400" aria-hidden="true" />}
                               />
-                            ) : (
-                              <div className="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
-                                <Package className="w-5 h-5 text-slate-400" />
-                              </div>
-                            )}
+                            </div>
                             <div>
                               <p className="font-bold text-slate-900 text-xs">{p.name}</p>
                               <p className="text-[11px] text-slate-400 line-clamp-1">{p.description || "No description"}</p>
@@ -514,6 +593,9 @@ function Products() {
               </Table>
             </div>
           </Card>
+        )}
+        {!loading && products.length > 0 && (
+          <Pagination pagination={pagination} onPageChange={setPage} disabled={loading} />
         )}
       </div>
 
@@ -693,13 +775,24 @@ function Products() {
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">
-                Image URL (Optional)
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
+                <span>Product Photo (Auto-converted to WebP)</span>
+                <label className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer">
+                  <Upload className="w-3 h-3" aria-hidden="true" />
+                  <span>{uploadingImage ? "Optimizing..." : "Upload File"}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    onChange={handleImageFileUpload}
+                    disabled={uploadingImage}
+                    className="sr-only"
+                  />
+                </label>
               </label>
               <Input
-                type="url"
-                placeholder="https://images.unsplash.com/..."
+                type="text"
+                placeholder="https://images.unsplash.com/... or upload a photo above"
                 value={form.imageUrl}
                 onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                 className="text-xs"

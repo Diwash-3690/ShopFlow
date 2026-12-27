@@ -146,32 +146,79 @@ function ShopDiscovery() {
   }, [loadShops, location.key]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+    <div className="min-h-dvh bg-[var(--background)] flex flex-col font-sans text-[var(--foreground)] overflow-x-clip">
+      {/* Obsidian Top Navbar */}
+      <nav aria-label="Primary" className="bg-[var(--ink-canvas)]/95 backdrop-blur-md border-b border-[var(--ink-border)] px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center space-x-3">
           <Link
             to="/customer/dashboard"
-            className="text-slate-500 hover:text-slate-900 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
+            className="text-[var(--ink-muted)] hover:text-white transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-medium"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Dashboard</span>
           </Link>
-          <span className="text-slate-300">/</span>
-          <span className="font-bold text-slate-900 text-xs sm:text-sm">Discover Shops</span>
+          <span className="text-[var(--ink-border)]" aria-hidden="true">/</span>
+          <span className="font-semibold text-[var(--ink-text)] text-xs sm:text-sm">Nearby shops</span>
         </div>
 
         <ShopFlowRoleLogo
           role="CUSTOMER"
+          variant="dark"
           isDirty={false}
         />
       </nav>
+
+      {/* Editorial Obsidian Discovery Band */}
+      <section className="commerce-hero-surface border-b border-[var(--ink-border)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
+          <div className="space-y-2 max-w-2xl">
+            <h1 className="fluid-h2 font-bold text-white">
+              Find nearby shops within 2 km.
+            </h1>
+            <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+              Search by shop name, address, or shop ID, or share your GPS location to see registered stores nearby.
+            </p>
+          </div>
+
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-[var(--ink-surface)] border border-[var(--ink-border)] flex flex-col md:flex-row gap-2.5">
+            <div className="flex-1 relative">
+              <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <Input
+                type="text"
+                placeholder="Search by shop name, address, or shop ID…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 h-11 text-sm rounded-xl bg-[var(--card)] border-transparent text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]"
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant={userCoords ? "outline" : "default"}
+              onClick={handleDetectLocation}
+              disabled={detectingGps}
+              className={`h-11 px-6 rounded-full text-sm font-semibold gap-2 whitespace-nowrap ${
+                userCoords
+                  ? "border-[var(--commerce-glow)] bg-[var(--commerce-green-deep)] text-white hover:bg-[var(--commerce-green)]"
+                  : ""
+              }`}
+            >
+              <Navigation className={`w-4 h-4 ${detectingGps ? "animate-spin" : ""}`} aria-hidden="true" />
+              {detectingGps
+                ? "Finding location…"
+                : userCoords
+                ? "GPS active (2 km)"
+                : "Use my location"}
+            </Button>
+          </div>
+        </div>
+      </section>
 
       {/* Main Content Area */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
         {/* Customer Suspended Notice */}
         {customer?.isActive === false && (
-          <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2">
+          <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-2xl p-5 sm:p-6 shadow-xs space-y-2">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                 <AlertTriangle className="w-5 h-5" aria-hidden="true" />
@@ -180,60 +227,16 @@ function ShopDiscovery() {
                 <Badge variant="destructive" className="text-xs font-semibold mb-1">
                   Account suspended
                 </Badge>
-                <h3 className="text-base sm:text-lg font-black text-rose-950">
+                <h2 className="text-base sm:text-lg font-bold text-rose-950">
                   You are not allowed to browse shops or place orders
-                </h3>
+                </h2>
                 <p className="text-xs sm:text-sm text-rose-800 leading-relaxed mt-1">
-                  Your customer account has been suspended by administration until further action is taken. Store discovery, ordering, and cart actions are currently blocked. Please contact platform administration to review your account status.
+                  Your customer account has been suspended by administration until further action is taken. Store discovery, ordering, and cart actions are currently blocked.
                 </p>
               </div>
             </div>
           </div>
         )}
-
-        {/* Banner Section */}
-        <div className="space-y-1.5">
-          <Badge variant="success" className="text-[11px] gap-1 px-3 py-1 font-bold">
-            <Sparkles className="w-3 h-3 text-emerald-600" /> Nearby Retail Marketplace
-          </Badge>
-          <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Discover Verified Local Stores
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-            Browse products from neighborhood merchants, pay securely via direct UPI, and pick up your ready order at the counter.
-          </p>
-        </div>
-
-        {/* Search & Location Bar */}
-        <Card className="p-3 sm:p-4 rounded-3xl border-slate-200/90 shadow-xs flex flex-col md:flex-row gap-3">
-          <div className="flex-1 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-            <Input
-              type="text"
-              placeholder="Search by shop name, address, or Shop ID..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-11 text-xs sm:text-sm rounded-2xl"
-            />
-          </div>
-
-          <Button
-            type="button"
-            variant={userCoords ? "outline" : "success"}
-            onClick={handleDetectLocation}
-            disabled={detectingGps}
-            className={`h-11 px-5 rounded-2xl text-xs sm:text-sm font-bold gap-2 whitespace-nowrap shadow-xs ${
-              userCoords ? "border-emerald-300 bg-emerald-50 text-emerald-800" : ""
-            }`}
-          >
-            <Navigation className={`w-4 h-4 ${detectingGps ? "animate-spin text-emerald-600" : ""}`} />
-            {detectingGps
-              ? "Detecting Coordinates..."
-              : userCoords
-              ? "GPS Active (Nearby Filter)"
-              : "Detect Nearby Shops (GPS)"}
-          </Button>
-        </Card>
 
         {gpsError && (
           <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">

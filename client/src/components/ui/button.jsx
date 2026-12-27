@@ -8,21 +8,21 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20",
+          "bg-[var(--commerce-green)] text-white hover:bg-[var(--commerce-green-hover)]",
         destructive:
-          "bg-rose-600 text-white hover:bg-rose-700 shadow-rose-500/20",
+          "bg-[var(--destructive)] text-white hover:bg-red-800",
         outline:
-          "border border-slate-200 bg-white hover:bg-slate-50 hover:text-slate-900 text-slate-700 shadow-xs",
+          "border border-[var(--border-strong)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] shadow-xs",
         secondary:
-          "bg-slate-100 text-slate-900 hover:bg-slate-200",
+          "bg-[var(--secondary)] text-[var(--foreground)] hover:bg-[var(--accent)]",
         ghost:
-          "hover:bg-slate-100 hover:text-slate-900 text-slate-700 shadow-none",
+          "hover:bg-[var(--secondary)] text-[var(--foreground)] shadow-none",
         link:
-          "text-blue-600 underline-offset-4 hover:underline shadow-none",
+          "text-[var(--commerce-green-deep)] underline-offset-4 hover:underline shadow-none",
         success:
-          "bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-500/20",
+          "bg-[var(--commerce-green)] text-white hover:bg-[var(--commerce-green-hover)]",
         subtle:
-          "bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200",
+          "bg-[var(--commerce-green-soft)] text-[var(--commerce-green-deep)] hover:bg-[var(--commerce-green-border)]/60 border border-[var(--commerce-green-border)]",
       },
       size: {
         default: "h-10 px-4 py-2",

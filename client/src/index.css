@@ -1,5 +1,5 @@
-/* Hallmark stamp: theme=shopflow-studio-light · genre=modern-minimal · scope=app · accent=#0f172a+#ea580c · motion=transform,opacity (reduced-motion safe) · fonts=Inter,system-ui */
-/* critique: ShopFlow unifies customer storefront and vendor POS under semantic light tokens, tabular figures, crisp SVG icons, and plain humanized copy with zero AI-slop gradients or tracked-capital eyebrows. */
+/* Hallmark stamp: theme=shopflow-commerce-obsidian · genre=modern-minimal · scope=app · accent=#008060+#050708 · motion=transform,opacity (reduced-motion safe) · fonts=Plus Jakarta Sans,Inter */
+/* critique: ShopFlow pairs a high-contrast obsidian storefront shell and crisp forest-emerald commerce accent with calm stone-grey operational screens (Polaris-inspired), hairline borders, pill CTAs, tabular figures, and zero fabricated metrics. */
 /* waive: none */
 
 @import "tailwindcss";
@@ -7,46 +7,64 @@
 :root {
   color-scheme: light;
 
-  /* Core semantic palette (tinted cool-slate base, restrained accent hierarchy) */
-  --background: #f7f8fa;
-  --foreground: #0f172a;
-  --card: #fdfdfe;
-  --card-foreground: #0f172a;
-  --popover: #fdfdfe;
-  --popover-foreground: #0f172a;
-  --primary: #2563eb;
-  --primary-foreground: #f8fafc;
-  --secondary: #eef1f5;
-  --secondary-foreground: #0f172a;
-  --muted: #f2f4f7;
-  --muted-foreground: #475569;
-  --accent: #eef1f5;
-  --accent-foreground: #0f172a;
-  --brand-orange: #ea580c;
-  --brand-orange-strong: #c2410c;
-  --brand-emerald: #059669;
-  --brand-emerald-soft: #ecfdf5;
-  --brand-emerald-ink: #065f46;
-  --brand-emerald-border: #a7f3d0;
-  --brand-teal: #0d9488;
-  --brand-teal-strong: #0f766e;
-  --brand-navy: #0f172a;
-  --brand-navy-elevated: #1e293b;
-  --brand-blue-strong: #1d4ed8;
-  --destructive: #dc2626;
-  --destructive-foreground: #f8fafc;
-  --border: #dde2e8;
-  --border-strong: #cbd5e1;
-  --border-subtle: #eef1f5;
-  --input: #dde2e8;
-  --ring: #2563eb;
+  /* Editorial Commerce Palette (obsidian ink, crisp stone canvas, forest emerald) */
+  --ink-canvas: #050708;
+  --ink-surface: #0e1214;
+  --ink-elevated: #161b1e;
+  --ink-border: #252c31;
+  --ink-muted: #98a2ab;
+  --ink-text: #f3f5f6;
+
+  --background: #f5f5f4;
+  --foreground: #111315;
+  --card: #fcfcfc;
+  --card-foreground: #111315;
+  --popover: #fcfcfc;
+  --popover-foreground: #111315;
+
+  --commerce-green: #008060;
+  --commerce-green-hover: #00664d;
+  --commerce-green-deep: #004c3f;
+  --commerce-green-soft: #e6f2ed;
+  --commerce-green-border: #b3dac9;
+  --commerce-glow: #29b485;
+
+  --primary: var(--commerce-green);
+  --primary-foreground: #f4faf7;
+  --secondary: #eceeed;
+  --secondary-foreground: #111315;
+  --muted: #f0f1f0;
+  --muted-foreground: #4c5358;
+  --accent: #e8ecea;
+  --accent-foreground: #111315;
+
+  --brand-orange: #c2410c;
+  --brand-orange-strong: #9a3412;
+  --brand-emerald: var(--commerce-green);
+  --brand-emerald-soft: var(--commerce-green-soft);
+  --brand-emerald-ink: var(--commerce-green-deep);
+  --brand-emerald-border: var(--commerce-green-border);
+  --brand-teal: #0f766e;
+  --brand-teal-strong: #115e59;
+  --brand-navy: #111315;
+  --brand-navy-elevated: #1d2226;
+  --brand-blue-strong: #1e3a5f;
+
+  --destructive: #c81e1e;
+  --destructive-foreground: #fdf2f2;
+  --border: #dfe2e0;
+  --border-strong: #c4c9c6;
+  --border-subtle: #ebedec;
+  --input: #d2d6d4;
+  --ring: var(--commerce-green);
   --radius: 0.75rem;
 
-  /* Typography tokens */
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-  /* ShopFlow Design System Aliases (ui-ux-pro-max) */
+  /* Design System Aliases */
   --color-bg-canvas: var(--background);
   --color-surface-card: var(--card);
   --color-surface-subtle: var(--muted);
@@ -54,39 +72,37 @@
   --color-border-hover: var(--border-strong);
   --color-text-primary: var(--foreground);
   --color-text-secondary: var(--muted-foreground);
-  --color-text-muted: #526071;
-  --color-primary-brand: var(--primary);
-  --color-status-success: #15803d;
-  --color-status-warning: #b45309;
+  --color-text-muted: #5b6368;
+  --color-primary-brand: var(--commerce-green);
+  --color-status-success: #0f6b4f;
+  --color-status-warning: #a16207;
   --color-status-error: #b91c1c;
 
-  /* Subtle atmospheric & elevation tokens */
-  --surface-hairline: color-mix(in oklab, var(--border) 90%, transparent);
+  /* Layered surface & elevation tokens */
+  --surface-hairline: color-mix(in oklab, var(--border) 92%, transparent);
   --surface-glass: color-mix(in oklab, var(--card) 88%, transparent);
-  --surface-glass-dark: color-mix(in oklab, var(--brand-navy) 88%, transparent);
-  --line-grid-light: color-mix(in oklab, var(--border-strong) 40%, transparent);
-  --line-grid-dark: color-mix(in oklab, var(--card) 7%, transparent);
-  --line-dot-light: color-mix(in oklab, var(--border-strong) 60%, transparent);
-  --border-hover-blue: color-mix(in oklab, var(--primary) 45%, transparent);
-  --border-hover-ring: color-mix(in oklab, var(--primary) 12%, transparent);
-  --ring-emerald: color-mix(in oklab, var(--brand-emerald) 60%, transparent);
-  --ring-blue: color-mix(in oklab, var(--primary) 60%, transparent);
-  --ink-white-soft: color-mix(in oklab, var(--card) 12%, transparent);
-  --ink-white-mid: color-mix(in oklab, var(--card) 22%, transparent);
-  --shadow-xs: 0 1px 2px color-mix(in oklab, var(--brand-navy) 5%, transparent);
-  --shadow-sm: 0 2px 10px color-mix(in oklab, var(--brand-navy) 4%, transparent);
-  --shadow-md: 0 12px 24px -6px color-mix(in oklab, var(--brand-navy) 9%, transparent);
-  --shadow-lg: 0 20px 40px -15px color-mix(in oklab, var(--primary) 16%, transparent);
-  --shadow-dark: 0 12px 32px -10px color-mix(in oklab, var(--brand-navy) 35%, transparent);
-  --shadow-orange: 0 10px 24px -6px color-mix(in oklab, var(--brand-orange) 28%, transparent);
-  --shadow-teal: 0 10px 24px -6px color-mix(in oklab, var(--brand-teal) 28%, transparent);
-  --shadow-blue: 0 10px 24px -6px color-mix(in oklab, var(--primary) 28%, transparent);
-  --shadow-emerald: 0 8px 20px -6px color-mix(in oklab, var(--brand-emerald) 26%, transparent);
-  --pickup-base: #0a1220;
-  --pickup-end: #0a1f1a;
+  --surface-glass-dark: color-mix(in oklab, var(--ink-canvas) 82%, transparent);
+  --hero-aura-a: color-mix(in oklab, var(--commerce-green) 28%, transparent);
+  --hero-aura-b: color-mix(in oklab, var(--commerce-glow) 14%, transparent);
+  --line-grid-light: color-mix(in oklab, var(--border-strong) 42%, transparent);
+  --line-grid-dark: color-mix(in oklab, var(--card) 6%, transparent);
+  --line-dot-light: color-mix(in oklab, var(--border-strong) 58%, transparent);
+  --border-hover-green: color-mix(in oklab, var(--commerce-green) 42%, transparent);
+  --ring-emerald: color-mix(in oklab, var(--commerce-glow) 55%, transparent);
+  --ring-blue: color-mix(in oklab, var(--commerce-green) 45%, transparent);
+  --ink-white-soft: color-mix(in oklab, var(--ink-text) 10%, transparent);
+  --ink-white-mid: color-mix(in oklab, var(--ink-text) 20%, transparent);
+  --shadow-xs: 0 1px 2px color-mix(in oklab, var(--ink-canvas) 5%, transparent);
+  --shadow-sm: 0 2px 10px color-mix(in oklab, var(--ink-canvas) 5%, transparent);
+  --shadow-md: 0 12px 28px -8px color-mix(in oklab, var(--ink-canvas) 10%, transparent);
+  --shadow-lg: 0 24px 48px -18px color-mix(in oklab, var(--ink-canvas) 20%, transparent);
+  --shadow-dark: 0 18px 40px -14px color-mix(in oklab, var(--ink-canvas) 45%, transparent);
+  --shadow-emerald: 0 10px 26px -8px color-mix(in oklab, var(--commerce-green) 32%, transparent);
+  --pickup-base: #070d0c;
+  --pickup-end: #0a241c;
   --scrollbar-thumb: var(--border-strong);
   --scrollbar-thumb-hover: var(--muted-foreground);
-  --skeleton-base: color-mix(in oklab, var(--foreground) 8%, var(--card));
+  --skeleton-base: color-mix(in oklab, var(--foreground) 7%, var(--card));
   --skeleton-sheen: color-mix(in oklab, var(--foreground) 3%, var(--card));
   --ease-out-quart: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -104,7 +120,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Global accessible keyboard focus ring (WCAG 2.2 AA, modern-web-guidance) */
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Global accessible keyboard focus ring (WCAG 2.2 AA) */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -123,10 +143,10 @@ body {
   top: 0.75rem;
   left: 0.75rem;
   z-index: 1000;
-  padding: 0.5rem 0.875rem;
-  border-radius: 0.625rem;
-  background-color: var(--brand-navy);
-  color: var(--primary-foreground);
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background-color: var(--ink-canvas);
+  color: var(--ink-text);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
@@ -136,6 +156,21 @@ body {
 
 .skip-link:focus-visible {
   transform: translateY(0);
+}
+
+/* Restrained editorial obsidian hero atmosphere (forest emerald, no purple-blue slop) */
+.commerce-hero-surface {
+  background-color: var(--ink-canvas);
+  background-image:
+    radial-gradient(60% 55% at 78% 18%, var(--hero-aura-a), transparent 72%),
+    radial-gradient(45% 50% at 15% 88%, var(--hero-aura-b), transparent 70%);
+  color: var(--ink-text);
+}
+
+.commerce-band-forest {
+  background-color: var(--commerce-green-deep);
+  background-image: radial-gradient(65% 85% at 50% 0%, var(--hero-aura-b), transparent 70%);
+  color: var(--ink-text);
 }
 
 /* Accessibility & Touch Guidelines */
@@ -159,20 +194,26 @@ body {
 }
 
 .fluid-h1 {
-  font-size: clamp(1.75rem, 1.15rem + 2.4vw, 3.25rem);
-  line-height: 1.12;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 1.3rem + 3vw, 4.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   overflow-wrap: break-word;
+  text-wrap: balance;
   min-width: 0;
 }
 
 .fluid-h2 {
-  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.45rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   overflow-wrap: break-word;
+  text-wrap: balance;
   min-width: 0;
 }
 
-/* Metric-friendly skeleton system (modern-web-guidance: skeleton) */
+/* Metric-friendly skeleton system */
 .skeleton-surface {
   --skeleton-tone: var(--skeleton-base);
   --skeleton-highlight: var(--skeleton-sheen);
@@ -216,7 +257,7 @@ body {
   }
 }
 
-/* Smooth page transitions (progressive View Transitions + subtle CSS fallback) */
+/* Smooth page transitions */
 @keyframes pageEnter {
   from {
     opacity: 0;
@@ -263,7 +304,7 @@ body {
   border-color: var(--surface-hairline);
 }
 
-/* Tabular figures for prices, counters, distances (keeps body font per Hallmark rule 64) */
+/* Tabular figures for prices, counters, distances */
 .price-tag,
 .num-tabular {
   font-variant-numeric: tabular-nums;
@@ -306,21 +347,21 @@ body {
   box-shadow: var(--shadow-dark);
 }
 
-/* Card hover interaction (compositor-safe explicit properties) */
+/* Editorial card hover */
 .bento-card {
   position: relative;
   background: var(--card);
   border-radius: 1.25rem;
   border: 1px solid var(--surface-hairline);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.28s var(--ease-out-quart), border-color 0.28s var(--ease-out-quart), box-shadow 0.28s var(--ease-out-quart);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.24s var(--ease-out-quart), border-color 0.24s var(--ease-out-quart), box-shadow 0.24s var(--ease-out-quart);
   overflow: hidden;
 }
 
 .bento-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-hover-blue);
-  box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-hover-ring);
+  transform: translateY(-2px);
+  border-color: var(--border-hover-green);
+  box-shadow: var(--shadow-md);
 }
 
 /* Radar ripple for GPS discovery */
@@ -349,7 +390,6 @@ body {
   animation: radarWave 2.5s cubic-bezier(0, 0.2, 0.8, 1) infinite 1.25s;
 }
 
-/* Subtle entrance keyframes */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -361,138 +401,92 @@ body {
   }
 }
 
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
 .animate-fade-in {
   animation: fadeIn 0.35s var(--ease-out-quart) forwards;
 }
 
-.animate-float {
-  animation: floatSlow 4s ease-in-out infinite;
-}
-
-/* Single-hue restrained text highlight (replaces blue/purple sheen) */
-.shimmer-text {
-  color: var(--foreground);
-}
-
-.shimmer-badge {
-  background: linear-gradient(90deg, var(--ink-white-soft) 0%, var(--ink-white-mid) 50%, var(--ink-white-soft) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 3s infinite linear;
-}
-
 /* Pickup pass card */
 .pickup-card-cyber {
-  background: linear-gradient(135deg, var(--pickup-base) 0%, var(--brand-navy) 55%, var(--pickup-end) 100%);
-  border: 1px solid color-mix(in oklab, var(--brand-emerald) 40%, transparent);
+  background: linear-gradient(135deg, var(--pickup-base) 0%, var(--ink-elevated) 55%, var(--pickup-end) 100%);
+  border: 1px solid color-mix(in oklab, var(--commerce-glow) 38%, transparent);
   box-shadow: var(--shadow-emerald), inset 0 1px 0 var(--ink-white-soft);
   position: relative;
   overflow: hidden;
 }
 
-.pickup-card-cyber::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 200%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--ring-emerald), transparent);
-  animation: shimmer 3s infinite linear;
-}
-
-/* Button interaction feedback (compositor-safe) */
+/* Restrained commerce pill button interaction */
 .btn-premium {
-  transition: transform 0.2s var(--ease-out-quart), box-shadow 0.2s var(--ease-out-quart), opacity 0.2s ease;
-}
-.btn-premium:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  transition: transform 0.18s var(--ease-out-quart), background-color 0.18s ease, box-shadow 0.18s ease;
 }
 .btn-premium:active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.98);
 }
 
-/* Metric card surfaces (token-driven) */
+/* Unified Polaris-inspired KPI cards (restrained obsidian, forest emerald, crisp dark slate) */
 .retaillet-card-orange {
-  background: linear-gradient(135deg, var(--brand-orange) 0%, var(--brand-orange-strong) 100%);
-  color: var(--primary-foreground);
+  background: var(--ink-canvas);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border);
   border-radius: 1.25rem;
-  box-shadow: var(--shadow-orange);
+  box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
 }
 
 .retaillet-card-navy {
-  background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-elevated) 100%);
-  color: var(--primary-foreground);
+  background: var(--ink-elevated);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border);
   border-radius: 1.25rem;
-  box-shadow: var(--shadow-dark);
+  box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
 }
 
 .retaillet-card-teal {
-  background: linear-gradient(135deg, var(--brand-teal) 0%, var(--brand-teal-strong) 100%);
+  background: var(--commerce-green-deep);
   color: var(--primary-foreground);
+  border: 1px solid color-mix(in oklab, var(--commerce-glow) 25%, transparent);
   border-radius: 1.25rem;
-  box-shadow: var(--shadow-teal);
+  box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
 }
 
 .retaillet-card-blue {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--brand-blue-strong) 100%);
+  background: var(--commerce-green);
   color: var(--primary-foreground);
+  border: 1px solid color-mix(in oklab, var(--commerce-green-deep) 35%, transparent);
   border-radius: 1.25rem;
-  box-shadow: var(--shadow-blue);
+  box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
 }
 
 .retaillet-subcard {
   background: var(--card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
   border-radius: 1.25rem;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.22s var(--ease-out-quart), box-shadow 0.22s var(--ease-out-quart), border-color 0.22s ease;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .retaillet-subcard:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-strong);
 }
 
-/* Status pills */
+/* Status pills (high contrast AA) */
 .pixel-mint-badge {
-  background: var(--brand-emerald);
+  background: var(--commerce-green-deep);
   color: var(--primary-foreground);
-  box-shadow: var(--shadow-emerald);
+  box-shadow: var(--shadow-xs);
 }
 
 .pixel-mint-pill {
-  background: var(--brand-emerald-soft);
-  color: var(--brand-emerald-ink);
-  border: 1px solid var(--brand-emerald-border);
+  background: var(--commerce-green-soft);
+  color: var(--commerce-green-deep);
+  border: 1px solid var(--commerce-green-border);
 }
 
 /* Custom sleek scrollbar */
@@ -529,7 +523,7 @@ body {
     width: 380px !important;
     max-width: 100% !important;
     margin: 0 !important;
-    padding: 10px !important;
+    padding: 12px !important;
     border: 1px dashed var(--border-strong) !important;
     box-shadow: none !important;
     background: var(--card) !important;

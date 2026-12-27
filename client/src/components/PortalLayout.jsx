@@ -7,10 +7,8 @@ import {
   PlusCircle,
   FolderTree,
   ShoppingBag,
-  CreditCard,
   Calculator,
   User,
-  Settings,
   Bell,
   Search,
   ChevronLeft,
@@ -19,30 +17,18 @@ import {
   X,
   LogOut,
   MapPin,
-  Clock,
-  Sparkles,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-  Receipt,
-  Layers,
-  ArrowRight,
-  MonitorCheck,
-  Lock,
 } from "lucide-react";
 import { Badge } from "./ui/badge";
-import { Button } from "./ui/button";
-import ShopFlowRoleLogo from "./ShopFlowRoleLogo";
 
 /**
- * Unified PortalLayout inspired by Retaillet & Pixel Commerce:
- * - Clean organized collapsible sidebar
- * - Top header with quick action buttons (+ Add New, POS), search, notifications, profile
- * - Supports VENDOR, CUSTOMER, and ADMIN portals
+ * Polaris-inspired PortalLayout:
+ * - Obsidian left sidebar with high-contrast emerald active accent
+ * - Crisp stone main canvas and white top action bar
+ * - Preserves all routes, keyboard shortcut (Ctrl/Cmd+K), dropdowns, and callbacks
  */
 export default function PortalLayout({
   children,
-  role = "VENDOR", // "VENDOR" | "CUSTOMER" | "ADMIN"
+  role = "VENDOR",
   user = null,
   shop = null,
   activeItem = "dashboard",
@@ -62,7 +48,6 @@ export default function PortalLayout({
   const profileMenuRef = useRef(null);
   const notifMenuRef = useRef(null);
 
-  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
@@ -76,7 +61,6 @@ export default function PortalLayout({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Keyboard shortcut ⌘K / Ctrl+K focus search
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -89,7 +73,6 @@ export default function PortalLayout({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Navigation Items by Role
   const vendorNav = [
     {
       group: "Main",
@@ -166,99 +149,83 @@ export default function PortalLayout({
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--background)] flex flex-col font-sans text-slate-800 antialiased selection:bg-orange-600 selection:text-white">
+    <div className="min-h-dvh bg-[var(--background)] flex flex-col font-sans text-[var(--foreground)] antialiased selection:bg-[var(--commerce-green)] selection:text-white">
       <a href="#portal-main" className="skip-link">
         Skip to main content
       </a>
 
-      {/* Mobile Sidebar Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 lg:hidden"
+          className="fixed inset-0 bg-[var(--ink-canvas)]/60 backdrop-blur-xs z-50 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
       )}
 
       <div className="flex flex-1 w-full min-h-dvh">
-        {/* Left Sidebar */}
+        {/* Obsidian Commerce Admin Sidebar */}
         <aside
-          className={`fixed lg:sticky top-0 left-0 h-dvh z-50 bg-[var(--card)] border-r border-[var(--border)] transition-transform duration-200 flex flex-col justify-between ${
+          className={`fixed lg:sticky top-0 left-0 h-dvh z-50 bg-[var(--ink-canvas)] border-r border-[var(--ink-border)] text-[var(--ink-text)] transition-transform duration-200 flex flex-col justify-between ${
             collapsed ? "w-20" : "w-64"
           } ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
         >
-          {/* Top Brand & Store Section */}
           <div>
-            <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100">
-              <Link to="/" className="flex items-center gap-2.5 overflow-hidden">
-                <div className="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-lg shadow-xs shrink-0">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--ink-border)]">
+              <Link to="/" className="flex items-center gap-2.5 overflow-hidden text-[var(--ink-text)]">
+                <div className="w-9 h-9 rounded-lg bg-[var(--commerce-green)] text-white flex items-center justify-center font-display font-extrabold text-base shrink-0">
                   S
                 </div>
                 {!collapsed && (
                   <div className="flex flex-col">
-                    <span className="font-bold text-base text-slate-900 tracking-tight flex items-center gap-1.5">
+                    <span className="font-display font-bold text-base tracking-tight flex items-center gap-1.5">
                       ShopFlow
-                      <Badge
-                        variant="secondary"
-                        className={`text-[11px] font-medium px-1.5 py-0 ${
-                          role === "VENDOR"
-                            ? "bg-orange-50 text-orange-800 border-orange-200"
-                            : role === "ADMIN"
-                            ? "bg-slate-100 text-slate-800 border-slate-200"
-                            : "bg-emerald-50 text-emerald-800 border-emerald-200"
-                        }`}
-                      >
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--ink-elevated)] text-[var(--commerce-glow)] border border-[var(--ink-border)]">
                         {role.charAt(0) + role.slice(1).toLowerCase()}
-                      </Badge>
+                      </span>
                     </span>
-                    <span className="text-xs text-slate-500">Local store pickup</span>
                   </div>
                 )}
               </Link>
 
-              {/* Collapse button on Desktop */}
               <button
                 type="button"
                 onClick={() => setCollapsed(!collapsed)}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="hidden lg:flex w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 items-center justify-center transition-colors cursor-pointer"
+                className="hidden lg:flex w-8 h-8 rounded-lg border border-[var(--ink-border)] text-[var(--ink-muted)] hover:text-white hover:bg-[var(--ink-elevated)] items-center justify-center transition-colors cursor-pointer"
                 title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
                 {collapsed ? <ChevronRight className="w-4 h-4" aria-hidden="true" /> : <ChevronLeft className="w-4 h-4" aria-hidden="true" />}
               </button>
 
-              {/* Close button on Mobile */}
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="lg:hidden w-9 h-9 rounded-lg text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer"
+                className="lg:hidden w-9 h-9 rounded-lg text-[var(--ink-muted)] hover:text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Active Store Capsule (When in Vendor mode) */}
             {role === "VENDOR" && shop && !collapsed && (
-              <div className="mx-3 mt-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
+              <div className="mx-3 mt-3 p-2.5 rounded-xl bg-[var(--ink-surface)] border border-[var(--ink-border)] flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[var(--commerce-green-deep)] text-[var(--commerce-glow)] flex items-center justify-center shrink-0">
                   <Store className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-slate-900 truncate">{shop.shopName}</p>
-                  <p className="text-xs text-slate-500 truncate">
+                  <p className="text-xs font-semibold text-white truncate">{shop.shopName}</p>
+                  <p className="text-xs text-[var(--ink-muted)] truncate">
                     ID: <span className="font-mono">{shop.shopId}</span>
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Navigation Menus */}
             <nav aria-label="Portal" className="p-3 space-y-5 overflow-y-auto max-h-[calc(100dvh-180px)] scrollbar-none">
               {currentNav.map((grp, gIdx) => (
                 <div key={gIdx} className="space-y-1">
                   {!collapsed && (
-                    <p className="px-3 text-xs font-medium text-slate-500">
+                    <p className="px-3 text-xs font-medium text-[var(--ink-muted)]">
                       {grp.group}
                     </p>
                   )}
@@ -280,24 +247,20 @@ export default function PortalLayout({
                         target={item.external ? "_blank" : undefined}
                         aria-current={isActive ? "page" : undefined}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-[color,background-color,border-color] duration-150 group min-h-[40px] ${
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-[color,background-color] duration-150 group min-h-[40px] ${
                           isActive
-                            ? "bg-orange-50 text-orange-800 border border-orange-200/80 font-semibold"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent"
+                            ? "bg-[var(--ink-elevated)] text-white font-semibold"
+                            : "text-[var(--ink-muted)] hover:text-white hover:bg-[var(--ink-surface)]"
                         } ${collapsed ? "justify-center px-2" : ""}`}
                         title={collapsed ? item.label : undefined}
                       >
                         <IconComp
                           aria-hidden="true"
                           className={`w-4 h-4 shrink-0 ${
-                            isActive ? "text-orange-700" : "text-slate-500 group-hover:text-slate-800"
+                            isActive ? "text-[var(--commerce-glow)]" : "text-[var(--ink-muted)] group-hover:text-white"
                           }`}
                         />
-                        {!collapsed && (
-                          <span className="truncate flex-1 flex items-center justify-between">
-                            <span>{item.label}</span>
-                          </span>
-                        )}
+                        {!collapsed && <span className="truncate">{item.label}</span>}
                       </Link>
                     );
                   })}
@@ -306,29 +269,29 @@ export default function PortalLayout({
             </nav>
           </div>
 
-          {/* Bottom Profile / Quick Info Card */}
-          <div className="p-3 border-t border-slate-100 bg-white">
+          <div className="p-3 border-t border-[var(--ink-border)]">
             {!collapsed ? (
-              <div className="flex items-center justify-between p-2 rounded-2xl bg-slate-50 border border-slate-100">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--ink-surface)] border border-[var(--ink-border)]">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xs font-black shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-[var(--commerce-green)] text-white flex items-center justify-center text-xs font-bold shrink-0">
                     {user?.name ? user.name.charAt(0).toUpperCase() : role.charAt(0)}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900 truncate">
-                      {user?.name || (role === "VENDOR" ? "Shop Owner" : role === "ADMIN" ? "Super Admin" : "Shopper")}
+                    <p className="text-xs font-semibold text-white truncate">
+                      {user?.name || (role === "VENDOR" ? "Shop owner" : role === "ADMIN" ? "Admin" : "Customer")}
                     </p>
-                    <p className="text-[10px] text-slate-400 truncate">{user?.mobile || role}</p>
+                    <p className="text-[11px] text-[var(--ink-muted)] truncate">{user?.mobile || role}</p>
                   </div>
                 </div>
                 {onLogout && (
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                    title="Sign Out"
+                    aria-label="Sign out"
+                    className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-rose-400 hover:bg-[var(--ink-elevated)] transition-colors cursor-pointer"
+                    title="Sign out"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -337,129 +300,125 @@ export default function PortalLayout({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center transition cursor-pointer"
-                  title="Sign Out"
+                  aria-label="Sign out"
+                  className="w-10 h-10 rounded-xl bg-[var(--ink-surface)] hover:bg-[var(--ink-elevated)] text-[var(--ink-muted)] hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
+                  title="Sign out"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             )}
           </div>
         </aside>
 
-        {/* ================= RIGHT MAIN LAYOUT ================= */}
+        {/* Main Workspace */}
         <div className="flex-1 flex flex-col min-w-0">
-          {/* ================= TOP NAVBAR (Retaillet Header) ================= */}
-          <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-40 shadow-2xs">
-            {/* Left: Mobile Menu + Search Bar */}
+          <header className="h-16 bg-[var(--card)]/95 backdrop-blur-md border-b border-[var(--border)] px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-40">
             <div className="flex items-center gap-3 flex-1 max-w-md">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
-                className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="lg:hidden p-2 rounded-xl text-[var(--muted-foreground)] hover:bg-[var(--secondary)] cursor-pointer"
               >
                 <Menu className="w-5 h-5" aria-hidden="true" />
               </button>
 
-              {/* Global Quick Search (Retaillet ⌘K Search Bar) */}
               <form onSubmit={handleGlobalSearch} className="relative w-full">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[var(--muted-foreground)] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   id="portal-search-input"
                   type="text"
-                  placeholder="Search products, orders, categories..."
+                  placeholder="Search products, orders, categories…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/90 rounded-2xl pl-10 pr-12 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition"
+                  className="w-full bg-[var(--background)] border border-[var(--border)] rounded-full pl-10 pr-14 py-2 text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--commerce-green)] focus:bg-[var(--card)] transition-[background-color,border-color]"
                 />
-                <span className="hidden sm:inline-flex items-center gap-0.5 absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-mono font-bold text-slate-400 shadow-2xs">
-                  ⌘ K
+                <span className="hidden sm:inline-flex items-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[10px] font-mono text-[var(--muted-foreground)]">
+                  ⌘K
                 </span>
               </form>
             </div>
 
-            {/* Right: Actions, Badges, Notifications & Profile */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 ml-4">
-              {/* Optional Portal-Specific Quick Action Buttons */}
+            <div className="flex items-center gap-2 sm:gap-3 ml-4">
               {quickActionButtons}
 
-              {/* Default Vendor Action Buttons (Retaillet "+ Add New" & "POS" buttons) */}
               {role === "VENDOR" && (
                 <>
-                  <Button
+                  <button
                     type="button"
                     onClick={() => navigate("/vendor/products")}
-                    className="hidden sm:flex bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--commerce-green)] hover:bg-[var(--commerce-green-hover)] text-white font-semibold text-xs h-9 px-4 transition-colors cursor-pointer"
                   >
-                    <PlusCircle className="w-3.5 h-3.5" />
-                    <span>Add Product</span>
-                  </Button>
+                    <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add product</span>
+                  </button>
 
-                  <Button
+                  <button
                     type="button"
                     onClick={() => navigate("/vendor/pos")}
-                    className="bg-[var(--brand-navy)] hover:bg-slate-800 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition-transform"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink-canvas)] hover:bg-[var(--ink-elevated)] text-white font-semibold text-xs h-9 px-4 transition-colors cursor-pointer"
                   >
-                    <Calculator className="w-3.5 h-3.5 text-orange-400" />
+                    <Calculator className="w-3.5 h-3.5 text-[var(--commerce-glow)]" aria-hidden="true" />
                     <span>POS</span>
-                  </Button>
+                  </button>
                 </>
               )}
 
-              {/* Notification Bell Dropdown */}
               <div className="relative" ref={notifMenuRef}>
                 <button
                   type="button"
                   onClick={() => setShowNotifMenu(!showNotifMenu)}
-                  className="relative w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center justify-center transition cursor-pointer"
+                  aria-label="Notifications"
+                  className="relative w-9 h-9 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] flex items-center justify-center transition-colors cursor-pointer"
                   title="Notifications"
                 >
-                  <Bell className="w-4 h-4" />
+                  <Bell className="w-4 h-4" aria-hidden="true" />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-600 text-white font-black text-[9px] rounded-full flex items-center justify-center shadow-xs">
+                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[var(--destructive)] text-white font-bold text-[9px] rounded-full flex items-center justify-center">
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                   )}
                 </button>
 
                 {showNotifMenu && (
-                  <div className="absolute right-0 mt-2 w-80 bg-white rounded-3xl shadow-xl border border-slate-200/90 py-2 z-50 animate-fade-in">
-                    <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                      <span className="font-bold text-xs text-slate-900">Notifications</span>
+                  <div className="absolute right-0 mt-2 w-80 bg-[var(--card)] rounded-2xl shadow-lg border border-[var(--border)] py-2 z-50 animate-fade-in">
+                    <div className="px-4 py-2 border-b border-[var(--border-subtle)] flex items-center justify-between">
+                      <span className="font-semibold text-xs text-[var(--foreground)]">Notifications</span>
                       {unreadCount > 0 && (
-                        <Badge variant="secondary" className="text-[10px] bg-orange-50 text-orange-700">
+                        <Badge variant="secondary" className="text-[11px] bg-[var(--commerce-green-soft)] text-[var(--commerce-green-deep)]">
                           {unreadCount} new
                         </Badge>
                       )}
                     </div>
-                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
+                    <div className="max-h-72 overflow-y-auto divide-y divide-[var(--border-subtle)]">
                       {notifications.length === 0 ? (
-                        <div className="py-6 text-center text-xs text-slate-400">
+                        <div className="py-6 text-center text-xs text-[var(--muted-foreground)]">
                           No notifications yet
                         </div>
                       ) : (
                         notifications.map((n, i) => (
-                          <div
+                          <button
                             key={i}
+                            type="button"
                             onClick={() => {
                               if (onNotificationClick) onNotificationClick(n);
                               setShowNotifMenu(false);
                             }}
-                            className={`p-3 text-xs hover:bg-slate-50 cursor-pointer transition flex items-start gap-2.5 ${
-                              !n.isRead ? "bg-orange-50/30" : ""
+                            className={`w-full text-left p-3 text-xs hover:bg-[var(--secondary)] cursor-pointer transition-colors flex items-start gap-2.5 ${
+                              !n.isRead ? "bg-[var(--commerce-green-soft)]/50" : ""
                             }`}
                           >
-                            <span className="w-2 h-2 rounded-full bg-orange-500 mt-1.5 shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-[var(--commerce-green)] mt-1.5 shrink-0" aria-hidden="true" />
                             <div>
-                              <p className="font-semibold text-slate-800 text-[11px]">{n.title || n.message}</p>
+                              <p className="font-medium text-[var(--foreground)]">{n.title || n.message}</p>
                               {n.createdAt && (
-                                <p className="text-[10px] text-slate-400 mt-0.5">
+                                <p className="text-[11px] text-[var(--muted-foreground)] mt-0.5">
                                   {new Date(n.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                 </p>
                               )}
                             </div>
-                          </div>
+                          </button>
                         ))
                       )}
                     </div>
@@ -467,23 +426,23 @@ export default function PortalLayout({
                 )}
               </div>
 
-              {/* User Avatar Dropdown */}
               <div className="relative" ref={profileMenuRef}>
                 <button
                   type="button"
                   onClick={() => setShowProfileMenu(!showProfileMenu)}
-                  className="flex items-center gap-2 p-1 rounded-2xl hover:bg-slate-50 transition cursor-pointer"
+                  aria-label="Account menu"
+                  className="flex items-center p-0.5 rounded-full hover:bg-[var(--secondary)] transition-colors cursor-pointer"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-slate-900 to-slate-800 text-white font-black text-xs flex items-center justify-center shadow-xs">
+                  <div className="w-9 h-9 rounded-full bg-[var(--ink-canvas)] text-white font-semibold text-xs flex items-center justify-center">
                     {user?.name ? user.name.charAt(0).toUpperCase() : role.charAt(0)}
                   </div>
                 </button>
 
                 {showProfileMenu && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-50 animate-fade-in text-xs">
-                    <div className="px-3.5 py-2 border-b border-slate-100">
-                      <p className="font-bold text-slate-900 truncate">{user?.name || "Signed in"}</p>
-                      <p className="text-[11px] text-slate-400 truncate">{user?.email || user?.mobile || role}</p>
+                  <div className="absolute right-0 mt-2 w-56 bg-[var(--card)] rounded-2xl shadow-lg border border-[var(--border)] py-1.5 z-50 animate-fade-in text-xs">
+                    <div className="px-3.5 py-2 border-b border-[var(--border-subtle)]">
+                      <p className="font-semibold text-[var(--foreground)] truncate">{user?.name || "Signed in"}</p>
+                      <p className="text-[11px] text-[var(--muted-foreground)] truncate">{user?.email || user?.mobile || role}</p>
                     </div>
                     {role === "VENDOR" && (
                       <button
@@ -492,10 +451,10 @@ export default function PortalLayout({
                           setShowProfileMenu(false);
                           navigate("/vendor/dashboard");
                         }}
-                        className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium"
+                        className="w-full text-left px-3.5 py-2 hover:bg-[var(--secondary)] flex items-center gap-2 text-[var(--foreground)] font-medium cursor-pointer"
                       >
-                        <Store className="w-4 h-4 text-slate-400" />
-                        <span>Shop Profile</span>
+                        <Store className="w-4 h-4 text-[var(--muted-foreground)]" aria-hidden="true" />
+                        <span>Shop profile</span>
                       </button>
                     )}
                     {role === "CUSTOMER" && (
@@ -505,10 +464,10 @@ export default function PortalLayout({
                           setShowProfileMenu(false);
                           navigate("/customer/dashboard");
                         }}
-                        className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium"
+                        className="w-full text-left px-3.5 py-2 hover:bg-[var(--secondary)] flex items-center gap-2 text-[var(--foreground)] font-medium cursor-pointer"
                       >
-                        <User className="w-4 h-4 text-slate-400" />
-                        <span>My Account</span>
+                        <User className="w-4 h-4 text-[var(--muted-foreground)]" aria-hidden="true" />
+                        <span>My account</span>
                       </button>
                     )}
                     <button
@@ -517,23 +476,23 @@ export default function PortalLayout({
                         setShowProfileMenu(false);
                         navigate("/");
                       }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium"
+                      className="w-full text-left px-3.5 py-2 hover:bg-[var(--secondary)] flex items-center gap-2 text-[var(--foreground)] font-medium cursor-pointer"
                     >
-                      <Store className="w-4 h-4 text-slate-400" />
-                      <span>Back to Landing Page</span>
+                      <Store className="w-4 h-4 text-[var(--muted-foreground)]" aria-hidden="true" />
+                      <span>Home page</span>
                     </button>
                     {onLogout && (
-                      <div className="border-t border-slate-100 mt-1 pt-1">
+                      <div className="border-t border-[var(--border-subtle)] mt-1 pt-1">
                         <button
                           type="button"
                           onClick={() => {
                             setShowProfileMenu(false);
                             onLogout();
                           }}
-                          className="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-600 font-semibold flex items-center gap-2"
+                          className="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-700 font-semibold flex items-center gap-2 cursor-pointer"
                         >
-                          <LogOut className="w-4 h-4" />
-                          <span>Sign Out</span>
+                          <LogOut className="w-4 h-4" aria-hidden="true" />
+                          <span>Sign out</span>
                         </button>
                       </div>
                     )}
@@ -543,7 +502,6 @@ export default function PortalLayout({
             </div>
           </header>
 
-          {/* Page Content */}
           <main id="portal-main" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6 outline-none">
             {children}
           </main>

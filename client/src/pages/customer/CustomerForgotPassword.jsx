@@ -123,7 +123,6 @@ function CustomerForgotPassword() {
       title="Reset Customer Password"
       subtitle="Verify your mobile number to set a new password"
       accent="emerald"
-      brandBadge="🛍️ ShopFlow"
     >
       {errorMsg && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">

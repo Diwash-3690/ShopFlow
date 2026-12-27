@@ -472,7 +472,7 @@ function Products() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <TableRow className="border-b border-slate-100 text-[10px] font-bold text-slate-400">
                     <TableHead className="py-3 px-6">Product</TableHead>
                     <TableHead className="py-3 px-4">Category</TableHead>
                     <TableHead className="py-3 px-4">Selling Price</TableHead>
@@ -537,7 +537,7 @@ function Products() {
                           <div className="flex items-center gap-2">
                             <Badge
                               variant={isOutOfStock ? "destructive" : "success"}
-                              className="font-bold text-[10px] uppercase py-0.5 px-2"
+                              className="font-bold text-[10px] py-0.5 px-2"
                             >
                               {isOutOfStock ? "Out of Stock" : `${p.stockQuantity} ${p.unit}s`}
                             </Badge>

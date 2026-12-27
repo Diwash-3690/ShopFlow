@@ -489,12 +489,12 @@ function CustomerDashboard() {
         {customer?.isActive === false && (
           <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2 animate-fade-in">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
-                ⚠️
+              <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <AlertTriangle className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <Badge variant="destructive" className="text-[10px] uppercase tracking-wider font-bold mb-1">
-                  Suspension Notice
+                <Badge variant="destructive" className="text-xs font-semibold mb-1">
+                  Suspension notice
                 </Badge>
                 <h3 className="text-base sm:text-lg font-black text-rose-950">
                   Customer Account Suspended by Administration
@@ -511,7 +511,7 @@ function CustomerDashboard() {
         {summary && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {/* Card 1: Warm Orange (Total Spent) */}
-            <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
               <div className="flex items-center justify-between">
                 <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                   <ShoppingBag className="w-5 h-5 text-white" />
@@ -521,7 +521,7 @@ function CustomerDashboard() {
                 </span>
               </div>
               <div className="mt-4">
-                <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Total Spent</p>
+                <p className="text-xs font-bold text-white/80">Total Spent</p>
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                   ₹{parseFloat(summary.totalSpent || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </h3>
@@ -530,7 +530,7 @@ function CustomerDashboard() {
             </div>
 
             {/* Card 2: Dark Navy (Active Pickups) */}
-            <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
               <div className="flex items-center justify-between">
                 <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
                   <Clock className="w-5 h-5 text-slate-200" />
@@ -540,7 +540,7 @@ function CustomerDashboard() {
                 </span>
               </div>
               <div className="mt-4">
-                <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">Active Pickups</p>
+                <p className="text-xs font-bold text-slate-300">Active Pickups</p>
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                   {summary.activePickupsCount}
                 </h3>
@@ -551,7 +551,7 @@ function CustomerDashboard() {
             </div>
 
             {/* Card 3: Mint / Teal (Completed Purchases) */}
-            <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
               <div className="flex items-center justify-between">
                 <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                   <CheckCircle2 className="w-5 h-5 text-white" />
@@ -561,7 +561,7 @@ function CustomerDashboard() {
                 </span>
               </div>
               <div className="mt-4">
-                <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Completed Orders</p>
+                <p className="text-xs font-bold text-white/80">Completed Orders</p>
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                   {summary.completedCount}
                 </h3>
@@ -570,7 +570,7 @@ function CustomerDashboard() {
             </div>
 
             {/* Card 4: Royal Blue (Shops Visited) */}
-            <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
               <div className="flex items-center justify-between">
                 <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                   <Package className="w-5 h-5 text-white" />
@@ -580,7 +580,7 @@ function CustomerDashboard() {
                 </span>
               </div>
               <div className="mt-4">
-                <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Local Stores Visited</p>
+                <p className="text-xs font-bold text-white/80">Local Stores Visited</p>
                 <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                   {summary.shopsCount}
                 </h3>
@@ -659,11 +659,11 @@ function CustomerDashboard() {
                           <div className="relative z-10">
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                              <p className="text-[10px] uppercase tracking-wider text-emerald-400 font-mono font-bold">
+                              <p className="text-[10px] text-emerald-400 font-mono font-bold">
                                 Counter Pickup ID
                               </p>
                             </div>
-                            <p className="text-2xl sm:text-3xl font-mono font-black text-emerald-300 tracking-widest mt-1">
+                            <p className="text-2xl sm:text-3xl font-mono font-black text-emerald-300 mt-1">
                               {o.pickupId}
                             </p>
                           </div>
@@ -685,11 +685,12 @@ function CustomerDashboard() {
                         </div>
                       ) : (
                         <div className="mt-4 p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200/80 text-purple-900 text-xs space-y-1">
-                          <p className="font-bold flex items-center gap-1.5 text-purple-950">
-                            ⏳ Direct UPI Payment Awaiting Merchant Verification
+                          <p className="font-semibold flex items-center gap-1.5 text-purple-950">
+                            <Clock className="w-3.5 h-3.5 text-purple-700 shrink-0" aria-hidden="true" />
+                            <span>Waiting for vendor payment check</span>
                           </p>
-                          <p className="text-[11px] text-purple-700 leading-relaxed">
-                            The shopkeeper is matching your transaction reference in their UPI/bank account. Your unique Pickup ID will appear here once verified.
+                          <p className="text-xs text-purple-800 leading-relaxed">
+                            The shop owner is checking your payment reference in their UPI or bank app. Your pickup ID appears here once they confirm it.
                           </p>
                         </div>
                       )}
@@ -712,7 +713,7 @@ function CustomerDashboard() {
                     {/* Card Footer: Total Paid & Quick Action Buttons */}
                     <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                       <div>
-                        <p className="text-[10px] text-slate-400 uppercase font-semibold">Total Paid</p>
+                        <p className="text-[10px] text-slate-400 font-semibold">Total Paid</p>
                         <p className="text-lg font-black text-emerald-700">
                           ₹{parseFloat(o.totalAmount || 0).toFixed(2)}
                         </p>
@@ -799,7 +800,7 @@ function CustomerDashboard() {
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-b border-slate-100 text-[10px] uppercase tracking-wider text-slate-400">
+                    <TableRow className="border-b border-slate-100 text-[10px] text-slate-400">
                       <TableHead className="py-3 px-6 font-bold">Order / Pickup ID</TableHead>
                       <TableHead className="py-3 px-4 font-bold">Shop</TableHead>
                       <TableHead className="py-3 px-4 font-bold">Date Completed</TableHead>
@@ -858,7 +859,7 @@ function CustomerDashboard() {
                               <span>Bill</span>
                             </Button>
                           ) : (
-                            <span className="text-slate-300 text-xs">—</span>
+                            <span className="text-slate-400 text-xs">None</span>
                           )}
                         </TableCell>
                       </TableRow>
@@ -881,10 +882,10 @@ function CustomerDashboard() {
         <DialogContent className="max-w-md p-6 sm:p-7 rounded-3xl">
           <DialogHeader className="space-y-1">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
-                👤
+              <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                <User className="w-4 h-4" aria-hidden="true" />
               </div>
-              <DialogTitle className="text-lg font-black text-slate-900">Customer Profile</DialogTitle>
+              <DialogTitle className="text-lg font-bold text-slate-900">Customer profile</DialogTitle>
             </div>
             <DialogDescription className="text-xs text-slate-500">
               Manage your verified customer details and communication preferences.
@@ -1009,7 +1010,7 @@ function CustomerDashboard() {
                           placeholder="e.g. 123456"
                           value={phoneOtpCode}
                           onChange={(e) => setPhoneOtpCode(e.target.value)}
-                          className="text-xs bg-white border-emerald-300 h-8 font-mono tracking-widest text-center"
+                          className="text-xs bg-white border-emerald-300 h-8 font-mono text-center"
                         />
                         <Button
                           type="button"
@@ -1088,7 +1089,7 @@ function CustomerDashboard() {
                       placeholder="e.g. 123456"
                       value={emailOtpCode}
                       onChange={(e) => setEmailOtpCode(e.target.value)}
-                      className="text-xs bg-white border-emerald-200 h-8 font-mono tracking-widest text-center"
+                      className="text-xs bg-white border-emerald-200 h-8 font-mono text-center"
                     />
                     <Button
                       type="button"
@@ -1140,7 +1141,7 @@ function CustomerDashboard() {
                   )}
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase text-slate-600">Current Password</label>
+                    <label className="text-[10px] font-bold text-slate-600">Current Password</label>
                     <Input
                       type="password"
                       placeholder="••••••••"
@@ -1152,7 +1153,7 @@ function CustomerDashboard() {
 
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase text-slate-600">New Password</label>
+                      <label className="text-[10px] font-bold text-slate-600">New Password</label>
                       <Input
                         type="password"
                         placeholder="At least 6 chars"
@@ -1162,7 +1163,7 @@ function CustomerDashboard() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase text-slate-600">Confirm Password</label>
+                      <label className="text-[10px] font-bold text-slate-600">Confirm Password</label>
                       <Input
                         type="password"
                         placeholder="Re-enter password"
@@ -1209,7 +1210,7 @@ function CustomerDashboard() {
 
           {/* Danger Zone: Delete Profile */}
           <div className="pt-4 mt-2 border-t border-rose-100 space-y-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
+            <p className="text-[10px] font-bold text-rose-600">
               Danger Zone
             </p>
             <div className="p-3.5 bg-rose-50/60 border border-rose-200/80 rounded-2xl flex items-center justify-between gap-3">

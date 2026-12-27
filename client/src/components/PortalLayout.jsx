@@ -92,63 +92,63 @@ export default function PortalLayout({
   // Navigation Items by Role
   const vendorNav = [
     {
-      group: "MAIN",
+      group: "Main",
       items: [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/vendor/dashboard" },
         ...(shop?.shopId
-          ? [{ id: "storefront", label: "View Storefront", icon: Store, path: `/shops/${shop.shopId}`, external: true }]
-          : [{ id: "register-shop", label: "Register Shop", icon: Store, path: "/vendor/register-shop" }]),
+          ? [{ id: "storefront", label: "View storefront", icon: Store, path: `/shops/${shop.shopId}`, external: true }]
+          : [{ id: "register-shop", label: "Register shop", icon: Store, path: "/vendor/register-shop" }]),
       ],
     },
     {
-      group: "INVENTORY",
+      group: "Inventory",
       items: [
-        { id: "products", label: "Products Catalog", icon: Package, path: "/vendor/products" },
+        { id: "products", label: "Products", icon: Package, path: "/vendor/products" },
         { id: "categories", label: "Categories", icon: FolderTree, path: "/vendor/categories" },
       ],
     },
     {
-      group: "SALES & ORDERS",
+      group: "Orders",
       items: [
-        { id: "orders", label: "Orders & Pickups", icon: ShoppingBag, path: "/vendor/orders" },
+        { id: "orders", label: "Orders and pickups", icon: ShoppingBag, path: "/vendor/orders" },
       ],
     },
     {
-      group: "COUNTER & POS",
+      group: "Counter",
       items: [
-        { id: "pos", label: "Walk-in Cloud POS", icon: Calculator, path: "/vendor/pos" },
+        { id: "pos", label: "Walk-in POS", icon: Calculator, path: "/vendor/pos" },
       ],
     },
   ];
 
   const customerNav = [
     {
-      group: "MAIN",
+      group: "Main",
       items: [
-        { id: "dashboard", label: "My Hub & Orders", icon: LayoutDashboard, path: "/customer/dashboard" },
-        { id: "discover", label: "Discover Stores (2km)", icon: MapPin, path: "/shops" },
+        { id: "dashboard", label: "My orders", icon: LayoutDashboard, path: "/customer/dashboard" },
+        { id: "discover", label: "Nearby shops (2 km)", icon: MapPin, path: "/shops" },
       ],
     },
     {
-      group: "ORDERS & PURCHASES",
+      group: "Purchases",
       items: [
-        { id: "pickups", label: "Counter Pickups", icon: ShoppingBag, path: "/customer/dashboard" },
+        { id: "pickups", label: "Counter pickups", icon: ShoppingBag, path: "/customer/dashboard" },
       ],
     },
   ];
 
   const adminNav = [
     {
-      group: "MAIN",
+      group: "Main",
       items: [
-        { id: "dashboard", label: "Admin Console", icon: LayoutDashboard, path: "/admin/dashboard" },
+        { id: "dashboard", label: "Admin console", icon: LayoutDashboard, path: "/admin/dashboard" },
       ],
     },
     {
-      group: "PLATFORM CONTROL",
+      group: "Directory",
       items: [
-        { id: "shops", label: "Shops Directory", icon: Store, path: "/admin/dashboard" },
-        { id: "users", label: "Customer Accounts", icon: User, path: "/admin/dashboard" },
+        { id: "shops", label: "Shops", icon: Store, path: "/admin/dashboard" },
+        { id: "users", label: "Customers", icon: User, path: "/admin/dashboard" },
       ],
     },
   ];
@@ -166,19 +166,24 @@ export default function PortalLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex flex-col font-sans text-slate-800 antialiased selection:bg-orange-500 selection:text-white">
+    <div className="min-h-dvh bg-[var(--background)] flex flex-col font-sans text-slate-800 antialiased selection:bg-orange-600 selection:text-white">
+      <a href="#portal-main" className="skip-link">
+        Skip to main content
+      </a>
+
       {/* Mobile Sidebar Overlay */}
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 lg:hidden"
           onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      <div className="flex flex-1 w-full min-h-screen">
-        {/* ================= LEFT SIDEBAR (Retaillet / Pixel Commerce Style) ================= */}
+      <div className="flex flex-1 w-full min-h-dvh">
+        {/* Left Sidebar */}
         <aside
-          className={`fixed lg:sticky top-0 left-0 h-screen z-50 bg-white border-r border-slate-200/80 transition-all duration-300 flex flex-col justify-between ${
+          className={`fixed lg:sticky top-0 left-0 h-dvh z-50 bg-[var(--card)] border-r border-[var(--border)] transition-transform duration-200 flex flex-col justify-between ${
             collapsed ? "w-20" : "w-64"
           } ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
         >
@@ -186,27 +191,27 @@ export default function PortalLayout({
           <div>
             <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100">
               <Link to="/" className="flex items-center gap-2.5 overflow-hidden">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-lg shadow-sm shadow-orange-500/25 shrink-0">
-                  R
+                <div className="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-lg shadow-xs shrink-0">
+                  S
                 </div>
                 {!collapsed && (
                   <div className="flex flex-col">
-                    <span className="font-black text-base text-slate-900 tracking-tight flex items-center gap-1.5">
+                    <span className="font-bold text-base text-slate-900 tracking-tight flex items-center gap-1.5">
                       ShopFlow
                       <Badge
                         variant="secondary"
-                        className={`text-[9px] font-bold px-1.5 py-0 uppercase ${
+                        className={`text-[11px] font-medium px-1.5 py-0 ${
                           role === "VENDOR"
-                            ? "bg-orange-50 text-orange-700 border-orange-200"
+                            ? "bg-orange-50 text-orange-800 border-orange-200"
                             : role === "ADMIN"
-                            ? "bg-purple-50 text-purple-700 border-purple-200"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            ? "bg-slate-100 text-slate-800 border-slate-200"
+                            : "bg-emerald-50 text-emerald-800 border-emerald-200"
                         }`}
                       >
-                        {role}
+                        {role.charAt(0) + role.slice(1).toLowerCase()}
                       </Badge>
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium">Retail Platform</span>
+                    <span className="text-xs text-slate-500">Local store pickup</span>
                   </div>
                 )}
               </Link>
@@ -215,43 +220,45 @@ export default function PortalLayout({
               <button
                 type="button"
                 onClick={() => setCollapsed(!collapsed)}
-                className="hidden lg:flex w-7 h-7 rounded-lg border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 items-center justify-center transition cursor-pointer"
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                className="hidden lg:flex w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 items-center justify-center transition-colors cursor-pointer"
                 title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
-                {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                {collapsed ? <ChevronRight className="w-4 h-4" aria-hidden="true" /> : <ChevronLeft className="w-4 h-4" aria-hidden="true" />}
               </button>
 
               {/* Close button on Mobile */}
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="lg:hidden w-8 h-8 rounded-lg text-slate-400 hover:text-slate-800 flex items-center justify-center"
+                aria-label="Close navigation menu"
+                className="lg:hidden w-9 h-9 rounded-lg text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             {/* Active Store Capsule (When in Vendor mode) */}
             {role === "VENDOR" && shop && !collapsed && (
               <div className="mx-3 mt-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-xs shrink-0">
-                  <Store className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
+                  <Store className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-black text-slate-900 truncate">{shop.shopName}</p>
-                  <p className="text-[10px] text-slate-400 font-mono font-medium truncate">
-                    ID: {shop.shopId}
+                  <p className="text-xs font-bold text-slate-900 truncate">{shop.shopName}</p>
+                  <p className="text-xs text-slate-500 truncate">
+                    ID: <span className="font-mono">{shop.shopId}</span>
                   </p>
                 </div>
               </div>
             )}
 
             {/* Navigation Menus */}
-            <nav className="p-3 space-y-6 overflow-y-auto max-h-[calc(100vh-180px)] scrollbar-none">
+            <nav aria-label="Portal" className="p-3 space-y-5 overflow-y-auto max-h-[calc(100dvh-180px)] scrollbar-none">
               {currentNav.map((grp, gIdx) => (
-                <div key={gIdx} className="space-y-1.5">
+                <div key={gIdx} className="space-y-1">
                   {!collapsed && (
-                    <p className="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <p className="px-3 text-xs font-medium text-slate-500">
                       {grp.group}
                     </p>
                   )}
@@ -271,23 +278,24 @@ export default function PortalLayout({
                         key={item.id}
                         to={item.path}
                         target={item.external ? "_blank" : undefined}
+                        aria-current={isActive ? "page" : undefined}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all duration-200 group ${
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-[color,background-color,border-color] duration-150 group min-h-[40px] ${
                           isActive
-                            ? "bg-orange-50 text-orange-600 border border-orange-200/70 shadow-2xs font-black"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                            ? "bg-orange-50 text-orange-800 border border-orange-200/80 font-semibold"
+                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent"
                         } ${collapsed ? "justify-center px-2" : ""}`}
                         title={collapsed ? item.label : undefined}
                       >
                         <IconComp
-                          className={`w-4 h-4 shrink-0 transition-transform ${
-                            isActive ? "text-orange-600 scale-105" : "text-slate-400 group-hover:text-slate-700"
+                          aria-hidden="true"
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? "text-orange-700" : "text-slate-500 group-hover:text-slate-800"
                           }`}
                         />
                         {!collapsed && (
                           <span className="truncate flex-1 flex items-center justify-between">
                             <span>{item.label}</span>
-                            {isActive && <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />}
                           </span>
                         )}
                       </Link>
@@ -348,9 +356,10 @@ export default function PortalLayout({
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100"
+                aria-label="Open navigation menu"
+                className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
-                <Menu className="w-5 h-5" />
+                <Menu className="w-5 h-5" aria-hidden="true" />
               </button>
 
               {/* Global Quick Search (Retaillet ⌘K Search Bar) */}
@@ -390,7 +399,7 @@ export default function PortalLayout({
                   <Button
                     type="button"
                     onClick={() => navigate("/vendor/pos")}
-                    className="bg-[#0f172a] hover:bg-slate-800 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition"
+                    className="bg-[var(--brand-navy)] hover:bg-slate-800 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition-transform"
                   >
                     <Calculator className="w-3.5 h-3.5 text-orange-400" />
                     <span>POS</span>
@@ -534,8 +543,8 @@ export default function PortalLayout({
             </div>
           </header>
 
-          {/* ================= PAGE CONTENT WRAPPER ================= */}
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+          {/* Page Content */}
+          <main id="portal-main" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6 outline-none">
             {children}
           </main>
         </div>

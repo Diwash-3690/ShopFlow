@@ -162,7 +162,7 @@ function VendorLogin() {
                   placeholder="Enter 6-digit OTP"
                   value={mobileOtpCode}
                   onChange={(e) => setMobileOtpCode(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-amber-300 rounded-xl text-xs bg-white font-mono tracking-widest text-center"
+                  className="w-full px-3 py-1.5 border border-amber-300 rounded-xl text-xs bg-white font-mono text-center"
                 />
                 <Button
                   type="button"

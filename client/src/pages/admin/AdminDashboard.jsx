@@ -399,7 +399,7 @@ export default function AdminDashboard() {
         {/* ================= RETAILLET 4 HERO CARDS FOR ADMIN ================= */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {/* Card 1: Warm Orange (Total Registered Shops) */}
-          <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+          <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                 <Store className="w-5 h-5 text-white" />
@@ -409,7 +409,7 @@ export default function AdminDashboard() {
               </span>
             </div>
             <div className="mt-4">
-              <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Registered Shops</p>
+              <p className="text-xs font-bold text-white/80">Registered Shops</p>
               <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                 {stats?.shops?.total ?? shops.length}
               </h3>
@@ -420,7 +420,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Card 2: Dark Navy (Customer Accounts) */}
-          <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+          <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
                 <Users className="w-5 h-5 text-slate-200" />
@@ -430,7 +430,7 @@ export default function AdminDashboard() {
               </span>
             </div>
             <div className="mt-4">
-              <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">Shopper Accounts</p>
+              <p className="text-xs font-bold text-slate-300">Shopper Accounts</p>
               <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                 {stats?.customers?.total ?? customers.length}
               </h3>
@@ -441,7 +441,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Card 3: Mint / Teal (Platform Total Orders) */}
-          <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+          <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                 <ShoppingBag className="w-5 h-5 text-white" />
@@ -451,7 +451,7 @@ export default function AdminDashboard() {
               </span>
             </div>
             <div className="mt-4">
-              <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Platform Orders</p>
+              <p className="text-xs font-bold text-white/80">Platform Orders</p>
               <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                 {stats?.orders?.total ?? 0}
               </h3>
@@ -462,7 +462,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Card 4: Royal Blue (Incidents & Reports) */}
-          <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+          <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                 <AlertTriangle className="w-5 h-5 text-white" />
@@ -472,7 +472,7 @@ export default function AdminDashboard() {
               </span>
             </div>
             <div className="mt-4">
-              <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Platform Reports</p>
+              <p className="text-xs font-bold text-white/80">Platform Reports</p>
               <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                 {stats?.reports?.total ?? reports.length}
               </h3>
@@ -626,7 +626,7 @@ export default function AdminDashboard() {
                 {reports.map((report) => (
                   <Card
                     key={report.id}
-                    className="bg-slate-900/60 border-slate-800 hover:border-slate-700 transition-all shadow-sm"
+                    className="bg-slate-900/60 border-slate-800 hover:border-slate-700 transition-colors shadow-sm"
                   >
                     <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
                       <div className="space-y-3 flex-1">
@@ -766,7 +766,7 @@ export default function AdminDashboard() {
                     size="sm"
                     variant={shopFilter === st ? "default" : "outline"}
                     onClick={() => handleFilterShops(st)}
-                    className={`text-xs rounded-xl uppercase font-bold ${
+                    className={`text-xs rounded-xl font-bold ${
                       shopFilter === st
                         ? "bg-indigo-600 text-white border-transparent"
                         : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
@@ -1073,7 +1073,7 @@ export default function AdminDashboard() {
                   {/* Revenue */}
                   <Card className="bg-slate-900/80 border-slate-800 p-5 rounded-2xl">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-slate-400">
                         Total Volume (GMV)
                       </span>
                       <TrendingUp className="w-4 h-4 text-emerald-400" />
@@ -1089,7 +1089,7 @@ export default function AdminDashboard() {
                   {/* Registered Shops */}
                   <Card className="bg-slate-900/80 border-slate-800 p-5 rounded-2xl">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-slate-400">
                         Merchant Storefronts
                       </span>
                       <Store className="w-4 h-4 text-indigo-400" />
@@ -1112,7 +1112,7 @@ export default function AdminDashboard() {
                   {/* Customers */}
                   <Card className="bg-slate-900/80 border-slate-800 p-5 rounded-2xl">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-slate-400">
                         Verified Buyers
                       </span>
                       <Users className="w-4 h-4 text-sky-400" />
@@ -1128,7 +1128,7 @@ export default function AdminDashboard() {
                   {/* Incident Reports */}
                   <Card className="bg-slate-900/80 border-slate-800 p-5 rounded-2xl">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-slate-400">
                         Incident Reports
                       </span>
                       <AlertTriangle className="w-4 h-4 text-rose-400" />
@@ -1145,7 +1145,7 @@ export default function AdminDashboard() {
                 {/* Additional KPI breakdown cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                   <Card className="bg-slate-900/60 border-slate-800 p-6 rounded-2xl space-y-4">
-                    <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                    <h3 className="text-sm font-bold text-white">
                       Fulfillment Performance
                     </h3>
                     <div className="space-y-3">
@@ -1159,13 +1159,13 @@ export default function AdminDashboard() {
                       </div>
                       <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
                         <div
-                          className="bg-emerald-500 h-full rounded-full transition-all"
+                          className="bg-emerald-500 h-full w-full rounded-full origin-left transition-transform duration-300"
                           style={{
-                            width: `${
+                            transform: `scaleX(${
                               stats.orders.total > 0
-                                ? Math.round((stats.orders.completed / stats.orders.total) * 100)
+                                ? Math.min(1, Math.max(0, stats.orders.completed / stats.orders.total))
                                 : 0
-                            }%`,
+                            })`,
                           }}
                         />
                       </div>
@@ -1179,7 +1179,7 @@ export default function AdminDashboard() {
                   </Card>
 
                   <Card className="bg-slate-900/60 border-slate-800 p-6 rounded-2xl space-y-3">
-                    <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                    <h3 className="text-sm font-bold text-white">
                       Ticket Resolution Breakdown
                     </h3>
                     <div className="space-y-2 text-xs">
@@ -1216,7 +1216,7 @@ export default function AdminDashboard() {
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">p95 API Latency</p>
+                    <p className="text-[11px] font-bold text-slate-400">p95 API Latency</p>
                     <p className={`text-2xl font-black font-mono tabular-nums ${ops.latency?.slo?.p95Healthy ? "text-emerald-400" : "text-rose-400"}`}>
                       {ops.latency?.p95Ms ?? 0} ms
                     </p>
@@ -1226,7 +1226,7 @@ export default function AdminDashboard() {
                   </Card>
 
                   <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Error Rate (5xx)</p>
+                    <p className="text-[11px] font-bold text-slate-400">Error Rate (5xx)</p>
                     <p className={`text-2xl font-black font-mono tabular-nums ${ops.latency?.slo?.errorRateHealthy ? "text-emerald-400" : "text-rose-400"}`}>
                       {ops.latency?.errorRatePct ?? 0}%
                     </p>
@@ -1236,7 +1236,7 @@ export default function AdminDashboard() {
                   </Card>
 
                   <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cache Hit Ratio</p>
+                    <p className="text-[11px] font-bold text-slate-400">Cache Hit Ratio</p>
                     <p className="text-2xl font-black font-mono tabular-nums text-sky-400">
                       {ops.cache?.hitRatePct ?? 0}%
                     </p>
@@ -1246,7 +1246,7 @@ export default function AdminDashboard() {
                   </Card>
 
                   <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Job Queue</p>
+                    <p className="text-[11px] font-bold text-slate-400">Job Queue</p>
                     <p className="text-2xl font-black font-mono tabular-nums text-indigo-400">
                       {ops.queue?.waiting ?? 0} waiting
                     </p>
@@ -1258,14 +1258,14 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-white">Slowest Routes (by p95)</h3>
+                    <h3 className="text-xs font-bold text-white">Slowest Routes (by p95)</h3>
                     {(!ops.latency?.routes || ops.latency.routes.length === 0) ? (
                       <p className="text-xs text-slate-400">No route telemetry collected yet.</p>
                     ) : (
                       <div className="overflow-x-auto">
                         <Table>
                           <TableHeader>
-                            <TableRow className="border-slate-800 text-[10px] uppercase text-slate-400">
+                            <TableRow className="border-slate-800 text-[10px] text-slate-400">
                               <TableHead>Route</TableHead>
                               <TableHead className="text-right">Reqs</TableHead>
                               <TableHead className="text-right">p50</TableHead>
@@ -1292,18 +1292,22 @@ export default function AdminDashboard() {
                   </Card>
 
                   <Card className="bg-slate-900/60 border-slate-800 p-5 rounded-2xl space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-white">Circuit Breakers & Instance</h3>
-                    <p className="text-[11px] text-slate-400 font-mono">
-                      Instance: {ops.instanceId} · RSS: {ops.latency?.process?.memoryRssMb ?? 0} MB · Uptime: {ops.latency?.process?.uptimeSeconds ?? 0}s
-                    </p>
+                    <h3 className="text-xs font-bold text-white">Circuit breakers and instance</h3>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-400 font-mono">
+                      <span>Instance: {ops.instanceId}</span>
+                      <span>RSS: {ops.latency?.process?.memoryRssMb ?? 0} MB</span>
+                      <span>Uptime: {ops.latency?.process?.uptimeSeconds ?? 0}s</span>
+                    </div>
                     <div className="space-y-2 text-xs">
                       {(ops.circuitBreakers || []).map((cb) => (
                         <div key={cb.name} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
                           <div>
                             <p className="font-bold text-slate-200">{cb.name}</p>
-                            <p className="text-[10px] text-slate-400 font-mono tabular-nums">
-                              Calls: {cb.totalCalls} · Fails: {cb.totalFailures} · Short-circuits: {cb.totalShortCircuits}
-                            </p>
+                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-400 font-mono tabular-nums">
+                              <span>Calls: {cb.totalCalls}</span>
+                              <span>Fails: {cb.totalFailures}</span>
+                              <span>Short-circuits: {cb.totalShortCircuits}</span>
+                            </div>
                           </div>
                           <Badge
                             variant={cb.state === "CLOSED" ? "success" : cb.state === "HALF_OPEN" ? "warning" : "destructive"}
@@ -1341,14 +1345,14 @@ export default function AdminDashboard() {
           {selectedReport && (
             <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <span className="text-[10px] font-bold text-slate-400 block mb-1">
                   Subject
                 </span>
                 <p className="text-sm font-bold text-white">{selectedReport.subject}</p>
               </div>
 
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <span className="text-[10px] font-bold text-slate-400 block mb-1">
                   Description
                 </span>
                 <div className="text-xs text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800 whitespace-pre-wrap leading-relaxed">
@@ -1380,7 +1384,7 @@ export default function AdminDashboard() {
               </div>
 
               <div className="space-y-3 pt-2 border-t border-slate-800">
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-slate-300">
                   Update Status
                 </label>
                 <select
@@ -1394,7 +1398,7 @@ export default function AdminDashboard() {
                   <option value="DISMISSED">DISMISSED</option>
                 </select>
 
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mt-3">
+                <label className="block text-xs font-bold text-slate-300 mt-3">
                   Admin Resolution Notes
                 </label>
                 <Textarea
@@ -1459,7 +1463,7 @@ export default function AdminDashboard() {
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 mb-1.5">
                 Current Password
               </label>
               <Input
@@ -1473,7 +1477,7 @@ export default function AdminDashboard() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 mb-1.5">
                 New Password (min 6 characters)
               </label>
               <Input
@@ -1487,7 +1491,7 @@ export default function AdminDashboard() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 mb-1.5">
                 Confirm New Password
               </label>
               <Input

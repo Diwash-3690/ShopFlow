@@ -69,7 +69,7 @@ function BillModal({ bill, onClose }) {
             .pickup-box { border: 2px dashed #10b981; background: #f0fdf4; padding: 8px; border-radius: 8px; text-align: center; margin: 8px 0; }
             .pickup-code { font-size: 18px; font-weight: 900; letter-spacing: 2px; color: #065f46; font-family: monospace; }
             table { width: 100%; border-collapse: collapse; margin: 8px 0; }
-            th { border-bottom: 1px solid #0f172a; text-align: left; padding: 4px 2px; font-size: 9px; text-transform: uppercase; color: #64748b; }
+            th { border-bottom: 1px solid #0f172a; text-align: left; padding: 4px 2px; font-size: 9px; text-transform:; color: #64748b; }
             td { padding: 4px 2px; border-bottom: 1px dashed #e2e8f0; font-size: 11px; }
             .text-right { text-align: right; }
             .text-center { text-align: center; }
@@ -239,7 +239,7 @@ function BillModal({ bill, onClose }) {
             </div>
             <div className="text-right">
               <p className="font-semibold text-slate-700">#{bill.orderNumber}</p>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded uppercase">
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">
                 {isOnline ? "Store Pickup" : "Walk-in"}
               </span>
             </div>
@@ -248,10 +248,10 @@ function BillModal({ bill, onClose }) {
           {/* Pickup Verification Box (If online pickup) */}
           {bill.pickupId && (
             <div className="pickup-box border border-dashed border-emerald-400 bg-emerald-50/80 p-2.5 rounded-xl text-center">
-              <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+              <span className="text-[10px] font-bold text-emerald-800 block">
                 Counter Pickup Verification Code
               </span>
-              <span className="pickup-code text-lg font-black text-emerald-800 font-mono tracking-widest block mt-0.5">
+              <span className="pickup-code text-lg font-black text-emerald-800 font-mono block mt-0.5">
                 {bill.pickupId}
               </span>
             </div>
@@ -261,7 +261,7 @@ function BillModal({ bill, onClose }) {
           <div className="pt-1">
             <table className="w-full text-left text-[11px] border-collapse">
               <thead>
-                <tr className="border-b border-slate-900 text-[10px] uppercase text-slate-500 font-bold">
+                <tr className="border-b border-slate-900 text-[10px] text-slate-500 font-bold">
                   <th className="py-1 px-1">Item</th>
                   <th className="py-1 px-1 text-center w-8">Qty</th>
                   <th className="py-1 px-1 text-right w-16">Price</th>

@@ -1,19 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ShoppingBag,
   Store,
   ShieldCheck,
   ArrowRight,
   QrCode,
   MapPin,
-  Receipt,
   LayoutDashboard,
   CheckCircle2,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "../components/ui/card";
-import { Badge } from "../components/ui/badge";
+import { Card } from "../components/ui/card";
 import ShopFlowRoleLogo from "../components/ShopFlowRoleLogo";
 
 function Home() {
@@ -44,193 +41,189 @@ function Home() {
       : "/customer/dashboard";
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] flex flex-col justify-between font-sans text-slate-800 antialiased selection:bg-orange-500 selection:text-white overflow-x-clip">
-      {/* Header Navigation */}
-      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-4 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-2xs">
-        <div className="flex items-center space-x-3">
-          {authenticatedRole ? (
-            <ShopFlowRoleLogo role={authenticatedRole} />
-          ) : (
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center font-black text-base shadow-xs">
-                S
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-black text-slate-900 tracking-tight leading-tight">
-                  ShopFlow
-                </span>
-                <span className="text-[10px] text-slate-400 font-medium">Hyperlocal Commerce</span>
-              </div>
-            </Link>
-          )}
-        </div>
+    <div className="min-h-dvh bg-[var(--background)] flex flex-col justify-between font-sans text-slate-800 antialiased selection:bg-orange-600 selection:text-white overflow-x-clip">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
 
-        <div className="flex items-center space-x-3">
-          {authenticatedRole ? (
-            <Link to={dashboardPath}>
-              <Button size="sm" className="font-bold bg-[#0f172a] hover:bg-slate-800 text-white text-xs h-9 px-4 rounded-xl shadow-xs gap-1.5 cursor-pointer">
-                <LayoutDashboard className="w-3.5 h-3.5 text-orange-400" /> Go to Dashboard
-              </Button>
-            </Link>
-          ) : (
-            <>
-              <Link to="/customer/login">
-                <Button variant="ghost" size="sm" className="font-bold text-xs text-slate-700 hover:bg-slate-100 rounded-xl h-9 px-3.5 cursor-pointer">
-                  Customer Sign In
+      {/* Header Navigation */}
+      <header className="bg-[var(--card)]/95 backdrop-blur-md border-b border-[var(--border)] px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-xs">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-3">
+            {authenticatedRole ? (
+              <ShopFlowRoleLogo role={authenticatedRole} />
+            ) : (
+              <Link to="/" className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-base shadow-xs">
+                  S
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-lg font-bold text-slate-900 tracking-tight leading-tight">
+                    ShopFlow
+                  </span>
+                  <span className="text-xs text-slate-500">Local store pickup</span>
+                </div>
+              </Link>
+            )}
+          </div>
+
+          <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-3">
+            {authenticatedRole ? (
+              <Link to={dashboardPath}>
+                <Button size="sm" className="font-semibold bg-[var(--brand-navy)] hover:bg-slate-800 text-white text-xs sm:text-sm h-10 px-4 rounded-xl shadow-xs gap-1.5">
+                  <LayoutDashboard className="w-4 h-4 text-orange-400" aria-hidden="true" />
+                  <span>Go to dashboard</span>
                 </Button>
               </Link>
-              <Link to="/vendor/login">
-                <Button size="sm" className="font-bold bg-[#0f172a] hover:bg-slate-800 text-white text-xs h-9 px-4 rounded-xl shadow-xs cursor-pointer active:scale-95 transition">
-                  Merchant Portal
-                </Button>
-              </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link to="/customer/login">
+                  <Button variant="ghost" size="sm" className="font-semibold text-xs sm:text-sm text-slate-700 hover:bg-slate-100 rounded-xl h-10 px-3.5">
+                    Sign in
+                  </Button>
+                </Link>
+                <Link to="/vendor/login">
+                  <Button size="sm" className="font-semibold bg-[var(--brand-navy)] hover:bg-slate-800 text-white text-xs sm:text-sm h-10 px-4 rounded-xl shadow-xs">
+                    Vendor portal
+                  </Button>
+                </Link>
+              </>
+            )}
+          </nav>
         </div>
       </header>
 
-      {/* Main Hero Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 flex-1 flex flex-col justify-center items-center text-center space-y-10">
-        {/* Proximity Pill */}
-        <div className="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-1.5 rounded-full shadow-2xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span>Hyperlocal 2 km Radius Discovery & Zero Gateway Fees</span>
-        </div>
-
+      {/* Main Content */}
+      <main id="main-content" tabIndex={-1} className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16 flex-1 flex flex-col justify-center items-center text-center space-y-10 outline-none">
         {/* Hero Title & Subtitle */}
         <div className="space-y-4 max-w-2xl">
-          <h1 className="fluid-h1 font-black text-slate-900 tracking-tight">
-            Connect with your neighborhood retail stores.
+          <h1 className="fluid-h1 font-bold text-slate-900 tracking-tight">
+            Shop from nearby stores and pick up at the counter.
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto">
-            Order ahead from local physical shops within 2 km, pay directly to the merchant's personal UPI with zero deductions, and pick up ready items at the counter.
+          <p className="text-base text-slate-600 leading-relaxed max-w-xl mx-auto">
+            Find registered shops within 2 km, pay the shop directly by UPI or cash, and collect your order with your pickup ID.
           </p>
         </div>
 
-        {/* Primary Call to Actions (Single clean option per intent) */}
+        {/* Primary Call to Actions */}
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
           <Button
             size="lg"
             onClick={() => navigate("/shops")}
-            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm h-11 px-6 rounded-xl shadow-xs gap-2 cursor-pointer active:scale-95 transition"
+            className="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm h-11 px-6 rounded-xl shadow-xs gap-2"
           >
-            <MapPin className="w-4 h-4" />
-            <span>Discover Nearby Stores</span>
+            <MapPin className="w-4 h-4" aria-hidden="true" />
+            <span>Find nearby shops</span>
           </Button>
 
           <Button
             size="lg"
             variant="outline"
             onClick={() => navigate("/vendor/login")}
-            className="w-full sm:w-auto border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm h-11 px-6 rounded-xl cursor-pointer"
+            className="w-full sm:w-auto border-slate-300 text-slate-800 hover:bg-slate-100 font-semibold text-sm h-11 px-6 rounded-xl"
           >
-            <Store className="w-4 h-4 text-slate-500" />
-            <span>Shop Owner Portal</span>
+            <Store className="w-4 h-4 text-slate-600" aria-hidden="true" />
+            <span>Open vendor portal</span>
           </Button>
         </div>
 
-        {/* Realistic 3-Step Feature Cards (Zero fake numbers) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full text-left pt-4">
-          {/* Pillar 1 */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4">
+        {/* Three-step overview */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full text-left pt-2">
+          <div className="bg-[var(--card)] rounded-2xl p-6 border border-[var(--border)] shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">
-                <MapPin className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <MapPin className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="font-black text-slate-900 text-base">1. Real 2 km Boundary</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Customers are matched strictly with stores within 2 km based on live GPS coordinates, guaranteeing quick in-person pickup.
+              <h2 className="font-bold text-slate-900 text-base">1. Search within 2 km</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Look up local shops by name, shop number, or your current location.
               </p>
             </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-teal-700">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Hyperlocal Boundary</span>
+            <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-medium text-teal-800">
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Local pickup only</span>
             </div>
           </div>
 
-          {/* Pillar 2 */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4">
+          <div className="bg-[var(--card)] rounded-2xl p-6 border border-[var(--border)] shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold">
-                <QrCode className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center">
+                <QrCode className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="font-black text-slate-900 text-base">2. Direct Merchant UPI</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Payments transfer directly into the shop owner's personal or merchant UPI ID. Zero gateway commissions or platform deductions.
+              <h2 className="font-bold text-slate-900 text-base">2. Pay the shop directly</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Pay with cash or the vendor's UPI link or QR code. No payment gateway fee is taken out.
               </p>
             </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-orange-600">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>0% Platform Commission</span>
+            <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-medium text-orange-800">
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Cash or direct UPI</span>
             </div>
           </div>
 
-          {/* Pillar 3 */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-4">
+          <div className="bg-[var(--card)] rounded-2xl p-6 border border-[var(--border)] shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                <ShieldCheck className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="font-black text-slate-900 text-base">3. Counter Pickup Pass</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                A verified Pickup ID is unlocked once the merchant confirms payment, ensuring error-free handovers at the store counter.
+              <h2 className="font-bold text-slate-900 text-base">3. Collect with your pickup ID</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Once the shop owner verifies your payment, your order gets a pickup ID to show at the counter.
               </p>
             </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-blue-600">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Cryptographic Pickup ID</span>
+            <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-medium text-blue-800">
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Vendor-confirmed pickup</span>
             </div>
           </div>
         </div>
 
-        {/* Portal Access Sections (Single clear option per user type) */}
+        {/* Portal Access Sections */}
         <div className="grid md:grid-cols-2 gap-5 w-full text-left pt-2">
-          {/* Customer Portal Entry */}
-          <Card className="rounded-2xl border-slate-200/90 bg-white p-6 shadow-2xs flex flex-col justify-between space-y-4">
+          <Card className="rounded-2xl border-[var(--border)] bg-[var(--card)] p-6 shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Shopper Account</span>
-                <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-2 py-0.5 rounded-full">
-                  Customer
+                <span className="text-xs font-semibold text-emerald-800">Customers</span>
+                <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium px-2.5 py-0.5 rounded-full">
+                  Shopper account
                 </span>
               </div>
-              <h3 className="text-xl font-black text-slate-900 tracking-tight">Order from Nearby Stores</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Discover neighborhood stores, order ahead, pay directly via UPI, and pick up your items at the counter.
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight">Order from nearby shops</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Browse categories and stock, place an order with one shop at a time, and track pickup status.
               </p>
             </div>
             <div className="pt-3 border-t border-slate-100">
               <Button
                 onClick={() => navigate("/customer/login")}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-10 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition"
+                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm h-11 rounded-xl shadow-xs gap-1.5"
               >
-                <span>Sign In as Customer</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Customer sign in</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Button>
             </div>
           </Card>
 
-          {/* Vendor Portal Entry */}
-          <Card className="rounded-2xl border-slate-200/90 bg-white p-6 shadow-2xs flex flex-col justify-between space-y-4">
+          <Card className="rounded-2xl border-[var(--border)] bg-[var(--card)] p-6 shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-orange-600 uppercase tracking-wider">Merchant Account</span>
-                <span className="text-[10px] bg-orange-50 text-orange-800 border border-orange-200 font-bold px-2 py-0.5 rounded-full">
-                  Store Owner
+                <span className="text-xs font-semibold text-orange-800">Shop owners</span>
+                <span className="text-xs bg-orange-50 text-orange-800 border border-orange-200 font-medium px-2.5 py-0.5 rounded-full">
+                  Vendor account
                 </span>
               </div>
-              <h3 className="text-xl font-black text-slate-900 tracking-tight">Manage Your Shop & POS</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Maintain product catalog, manage stock, run walk-in counter sales with digital bills, and receive customer payments.
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight">Run your shop and counter</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Manage products, categories, and stock. Review UPI payments, handle walk-in sales, and track bills.
               </p>
             </div>
             <div className="pt-3 border-t border-slate-100">
               <Button
                 onClick={() => navigate("/vendor/login")}
-                className="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-bold text-xs h-10 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition"
+                className="w-full bg-[var(--brand-navy)] hover:bg-slate-800 text-white font-semibold text-sm h-11 rounded-xl shadow-xs gap-1.5"
               >
-                <span>Sign In as Shop Owner</span>
-                <ArrowRight className="w-4 h-4 text-orange-400" />
+                <span>Vendor sign in</span>
+                <ArrowRight className="w-4 h-4 text-orange-400" aria-hidden="true" />
               </Button>
             </div>
           </Card>
@@ -238,14 +231,14 @@ function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200/80 py-5 px-6 bg-white text-xs text-slate-500">
+      <footer className="border-t border-[var(--border)] py-5 px-6 bg-[var(--card)] text-xs text-slate-600">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>© {new Date().getFullYear()} ShopFlow. Hyperlocal retail commerce platform.</span>
+          <span>© {new Date().getFullYear()} ShopFlow</span>
           <Link
             to="/admin/login"
-            className="text-slate-400 hover:text-slate-700 font-medium transition"
+            className="text-slate-500 hover:text-slate-800 font-medium transition-colors"
           >
-            Platform Administration
+            Platform admin
           </Link>
         </div>
       </footer>

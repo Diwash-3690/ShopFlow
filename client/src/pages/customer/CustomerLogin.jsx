@@ -115,7 +115,6 @@ function CustomerLogin() {
       title="Customer Sign In"
       subtitle="Sign in to browse shops and track your orders"
       accent="emerald"
-      brandBadge="🛍️ ShopFlow"
     >
       {errorMsg && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
@@ -154,7 +153,7 @@ function CustomerLogin() {
                   placeholder="Enter 6-digit OTP"
                   value={mobileOtpCode}
                   onChange={(e) => setMobileOtpCode(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-amber-300 rounded-xl text-xs bg-white font-mono tracking-widest text-center"
+                  className="w-full px-3 py-1.5 border border-amber-300 rounded-xl text-xs bg-white font-mono text-center"
                 />
                 <Button
                   type="button"

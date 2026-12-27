@@ -174,7 +174,7 @@ function Categories() {
     >
       <div className="max-w-4xl space-y-6">
         <div>
-          <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2 bg-orange-50 text-orange-700 border-orange-200">
+          <Badge variant="secondary" className="text-[10px] font-bold py-0.5 px-2 bg-orange-50 text-orange-700 border-orange-200">
             Shop Catalog
           </Badge>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2 tracking-tight">
@@ -206,7 +206,7 @@ function Categories() {
         {/* Create Category Bar & Dropdown */}
         <Card className="rounded-3xl border-slate-200/90 shadow-2xs p-5 sm:p-6 bg-white space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center justify-between">
+            <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
               <span>Add Category from Dropdown or Type Below</span>
               <span className="text-[11px] text-slate-400 font-normal">Choose from standard options or enter custom name</span>
             </label>
@@ -256,7 +256,7 @@ function Categories() {
 
           {/* Quick Suggestions Chips */}
           <div className="pt-2 border-t border-slate-100 space-y-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-slate-500">
               Quick Suggestions (Click to Add):
             </span>
             <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
@@ -312,7 +312,7 @@ function Categories() {
                 <EmptyState
                   icon={Layers}
                   title="No categories created yet"
-                  description="Add your first category above so customers can filter your products effortlessly."
+                  description="Add a category above so customers can filter your products."
                   className="border-0 shadow-none"
                 />
               </div>

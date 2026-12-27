@@ -25,6 +25,7 @@ import {
   Clock,
   Trash2,
   User,
+  X,
   Zap,
   FileText,
   Repeat,
@@ -664,43 +665,44 @@ function VendorDashboard() {
         {(shop?.isActive === false || vendorData?.isActive === false) && (
           <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2 animate-fade-in">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
-                🚨
+              <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <AlertTriangle className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <Badge variant="destructive" className="text-[10px] uppercase tracking-wider font-bold mb-1">
-                  Administrative Action
+                <Badge variant="destructive" className="text-xs font-semibold mb-1">
+                  Account action
                 </Badge>
-                <h3 className="text-base sm:text-lg font-black text-rose-950">
-                  Shop & Vendor Account Suspended
+                <h3 className="text-base sm:text-lg font-bold text-rose-950">
+                  Shop and vendor account suspended
                 </h3>
                 <p className="text-xs sm:text-sm text-rose-800 leading-relaxed mt-1">
-                  Your shop has been suspended by platform administration until further action is taken. Your store is currently marked as suspended on customer discovery, and customer ordering is paused. Please contact platform administration to review your shop status.
+                  Platform admin suspended your shop until further notice. Ordering is paused and customers see the shop as suspended. Contact support to review your status.
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* Retaillet Dismissible Low-Stock Alert Banner */}
+        {/* Dismissible Low-Stock Alert Banner */}
         {inventory.outOfStockProducts > 0 && !dismissedWarning && (
-          <div className="p-3.5 px-4 rounded-2xl bg-orange-50/90 border border-orange-200/90 text-orange-950 flex items-center justify-between gap-3 shadow-2xs animate-fade-in">
+          <div className="p-3.5 px-4 rounded-2xl bg-orange-50/90 border border-orange-200/90 text-orange-950 flex items-center justify-between gap-3 shadow-xs animate-fade-in">
             <div className="flex items-center gap-2.5 text-xs">
-              <AlertTriangle className="w-4 h-4 text-orange-600 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-orange-600 shrink-0" aria-hidden="true" />
               <span>
-                Your shop has <strong>{inventory.outOfStockProducts} product{inventory.outOfStockProducts > 1 ? "s" : ""}</strong> running Low / Out of Stock (below threshold).{" "}
-                <Link to="/vendor/products" className="font-bold underline text-orange-700 hover:text-orange-900 ml-1">
-                  Add Stock →
+                <strong>{inventory.outOfStockProducts} product{inventory.outOfStockProducts > 1 ? "s" : ""}</strong> {inventory.outOfStockProducts > 1 ? "are" : "is"} low or out of stock.{" "}
+                <Link to="/vendor/products" className="font-semibold underline text-orange-800 hover:text-orange-950 ml-1">
+                  Update stock
                 </Link>
               </span>
             </div>
             <button
               type="button"
               onClick={() => setDismissedWarning(true)}
-              className="text-orange-400 hover:text-orange-700 p-1 text-xs cursor-pointer font-bold"
+              aria-label="Dismiss stock warning"
+              className="text-orange-600 hover:text-orange-900 p-1.5 rounded-lg cursor-pointer"
               title="Dismiss warning"
             >
-              ✕
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -708,17 +710,18 @@ function VendorDashboard() {
         {/* Shop Status Banner or Active Shop Card */}
         {!shop ? (
           <div className="space-y-6">
-            <Card className="rounded-3xl border-amber-200/90 bg-amber-50/40 p-6 sm:p-8 shadow-sm">
+            <Card className="rounded-2xl border-amber-200/90 bg-amber-50/40 p-6 sm:p-8 shadow-xs">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div>
-                  <Badge variant="warning" className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2">
-                    Action Required
+                  <Badge variant="warning" className="text-xs font-semibold py-0.5 px-2.5">
+                    Action required
                   </Badge>
-                  <h2 className="text-2xl font-black text-amber-950 mt-2 flex items-center gap-2">
-                    <Briefcase className="w-6 h-6 text-amber-700" /> Register Your Shop Profile
+                  <h2 className="text-2xl font-bold text-amber-950 mt-2 flex items-center gap-2">
+                    <Briefcase className="w-6 h-6 text-amber-700" aria-hidden="true" />
+                    <span>Register your shop</span>
                   </h2>
-                  <p className="text-xs sm:text-sm text-amber-900/80 mt-1 max-w-xl leading-relaxed">
-                    You have authenticated your vendor account. Register your physical shop name, address, GPS location, and UPI ID to unlock product management, inventory, and incoming orders.
+                  <p className="text-sm text-amber-900/85 mt-1 max-w-xl leading-relaxed">
+                    Your vendor account is ready. Add your shop name, address, GPS location, and UPI ID to start managing products, stock, and orders.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -822,7 +825,7 @@ function VendorDashboard() {
                                 placeholder="e.g. 123456"
                                 value={emailOtpCode}
                                 onChange={(e) => setEmailOtpCode(e.target.value)}
-                                className="text-xs bg-white border-blue-200 h-8 font-mono tracking-widest text-center"
+                                className="text-xs bg-white border-blue-200 h-8 font-mono text-center"
                               />
                               <Button
                                 type="button"
@@ -924,7 +927,7 @@ function VendorDashboard() {
                                     placeholder="e.g. 123456"
                                     value={phoneOtpCode}
                                     onChange={(e) => setPhoneOtpCode(e.target.value)}
-                                    className="text-xs bg-white border-blue-300 h-8 font-mono tracking-widest text-center"
+                                    className="text-xs bg-white border-blue-300 h-8 font-mono text-center"
                                   />
                                   <Button
                                     type="button"
@@ -948,7 +951,7 @@ function VendorDashboard() {
                   <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Security & Password</p>
+                        <p className="text-[10px] font-bold text-slate-500">Security & Password</p>
                         <h4 className="text-xs font-bold text-slate-800">Change Account Password</h4>
                       </div>
                       <Button
@@ -980,7 +983,7 @@ function VendorDashboard() {
                         )}
 
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold uppercase text-slate-600">Current Password</label>
+                          <label className="text-[10px] font-bold text-slate-600">Current Password</label>
                           <Input
                             type="password"
                             placeholder="••••••••"
@@ -992,7 +995,7 @@ function VendorDashboard() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div className="space-y-1">
-                            <label className="text-[10px] font-bold uppercase text-slate-600">New Password</label>
+                            <label className="text-[10px] font-bold text-slate-600">New Password</label>
                             <Input
                               type="password"
                               placeholder="At least 6 characters"
@@ -1002,7 +1005,7 @@ function VendorDashboard() {
                             />
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[10px] font-bold uppercase text-slate-600">Confirm New Password</label>
+                            <label className="text-[10px] font-bold text-slate-600">Confirm New Password</label>
                             <Input
                               type="password"
                               placeholder="Re-enter new password"
@@ -1048,7 +1051,7 @@ function VendorDashboard() {
 
                   {/* Danger Zone: Delete Account */}
                   <div className="pt-6 border-t border-rose-200 space-y-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">Danger Zone</p>
+                    <p className="text-[10px] font-bold text-rose-600">Danger Zone</p>
                     <div className="p-4 bg-rose-50/60 border border-rose-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div>
                         <p className="text-xs font-bold text-rose-950">Delete Entire Vendor Account</p>
@@ -1119,7 +1122,7 @@ function VendorDashboard() {
                   <Phone className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">Contact</p>
+                  <p className="text-[10px] text-slate-400 font-bold">Contact</p>
                   <p className="font-semibold text-xs text-slate-800 font-mono">{shop.contactNumber}</p>
                 </div>
               </div>
@@ -1129,7 +1132,7 @@ function VendorDashboard() {
                   <CreditCard className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">Direct UPI Destination</p>
+                  <p className="text-[10px] text-slate-400 font-bold">Direct UPI Destination</p>
                   <p className="font-bold font-mono text-xs text-purple-900">{shop.upiId || "Not Configured"}</p>
                 </div>
               </div>
@@ -1139,7 +1142,7 @@ function VendorDashboard() {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">GPS Coordinates</p>
+                  <p className="text-[10px] text-slate-400 font-bold">GPS Coordinates</p>
                   <p className="font-semibold text-xs text-slate-800 font-mono">
                     {shop.latitude && shop.longitude
                       ? `${parseFloat(shop.latitude).toFixed(4)}, ${parseFloat(shop.longitude).toFixed(4)}`
@@ -1163,7 +1166,7 @@ function VendorDashboard() {
 
                 {/* Section A: Vendor Personal Info */}
                 <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">1. Vendor Profile</p>
+                  <p className="text-[10px] font-bold text-slate-500">1. Vendor Profile</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
                       <label className="text-xs font-bold text-slate-700">Owner Full Name</label>
@@ -1232,7 +1235,7 @@ function VendorDashboard() {
                               placeholder="e.g. 123456"
                               value={emailOtpCode}
                               onChange={(e) => setEmailOtpCode(e.target.value)}
-                              className="text-xs bg-white border-blue-200 h-8 font-mono tracking-widest text-center"
+                              className="text-xs bg-white border-blue-200 h-8 font-mono text-center"
                             />
                             <Button
                               type="button"
@@ -1334,7 +1337,7 @@ function VendorDashboard() {
                                   placeholder="e.g. 123456"
                                   value={phoneOtpCode}
                                   onChange={(e) => setPhoneOtpCode(e.target.value)}
-                                  className="text-xs bg-white border-blue-300 h-8 font-mono tracking-widest text-center"
+                                  className="text-xs bg-white border-blue-300 h-8 font-mono text-center"
                                 />
                                 <Button
                                   type="button"
@@ -1356,7 +1359,7 @@ function VendorDashboard() {
 
                 {/* Section B: Shop Details */}
                 <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">2. Registered Shop Profile</p>
+                  <p className="text-[10px] font-bold text-slate-500">2. Registered Shop Profile</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="sm:col-span-2 space-y-1">
                       <label className="text-xs font-bold text-slate-700">Store / Shop Name</label>
@@ -1464,7 +1467,7 @@ function VendorDashboard() {
                 <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">3. Security & Password</p>
+                      <p className="text-[10px] font-bold text-slate-500">3. Security & Password</p>
                       <h4 className="text-xs font-bold text-slate-800">Change Account Password</h4>
                     </div>
                     <Button
@@ -1496,7 +1499,7 @@ function VendorDashboard() {
                       )}
 
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase text-slate-600">Current Password</label>
+                        <label className="text-[10px] font-bold text-slate-600">Current Password</label>
                         <Input
                           type="password"
                           placeholder="••••••••"
@@ -1508,7 +1511,7 @@ function VendorDashboard() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold uppercase text-slate-600">New Password</label>
+                          <label className="text-[10px] font-bold text-slate-600">New Password</label>
                           <Input
                             type="password"
                             placeholder="At least 6 characters"
@@ -1518,7 +1521,7 @@ function VendorDashboard() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold uppercase text-slate-600">Confirm New Password</label>
+                          <label className="text-[10px] font-bold text-slate-600">Confirm New Password</label>
                           <Input
                             type="password"
                             placeholder="Re-enter new password"
@@ -1564,7 +1567,7 @@ function VendorDashboard() {
 
                 {/* Section C: Danger Zone */}
                 <div className="pt-6 border-t border-rose-200 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">Danger Zone</p>
+                  <p className="text-[10px] font-bold text-rose-600">Danger Zone</p>
                   <div className="p-4 bg-rose-50/60 border border-rose-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold text-rose-950">Delete Registered Shop</p>
@@ -1614,17 +1617,17 @@ function VendorDashboard() {
             {/* Top 4 Vibrant Hero Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {/* Card 1: Warm Orange (Total Sales) */}
-              <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                     <FileText className="w-5 h-5 text-white" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
-                    <TrendingUp className="w-3 h-3" /> +22%
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                    Today
                   </span>
                 </div>
                 <div className="mt-4">
-                  <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Today's Sales</p>
+                  <p className="text-xs font-bold text-white/80">Today's Sales</p>
                   <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                     ₹{parseFloat(sales.today || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                   </h3>
@@ -1635,17 +1638,17 @@ function VendorDashboard() {
               </div>
 
               {/* Card 2: Dark Navy (Active Orders / Returns) */}
-              <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
                     <Repeat className="w-5 h-5 text-slate-200" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-500/30 text-rose-200 px-2.5 py-1 rounded-full border border-rose-400/30">
-                    <TrendingDown className="w-3 h-3" /> -22%
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-500/25 text-amber-100 px-2.5 py-1 rounded-full border border-amber-400/30">
+                    Pending
                   </span>
                 </div>
                 <div className="mt-4">
-                  <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">Active Counter Pickups</p>
+                  <p className="text-xs font-bold text-slate-300">Active Counter Pickups</p>
                   <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                     {orderStatus.awaitingPickupCount || 0}
                   </h3>
@@ -1658,17 +1661,17 @@ function VendorDashboard() {
               </div>
 
               {/* Card 3: Mint / Teal (Total Purchase / Monthly) */}
-              <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                     <Gift className="w-5 h-5 text-white" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
-                    <TrendingUp className="w-3 h-3" /> +22%
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                    30 days
                   </span>
                 </div>
                 <div className="mt-4">
-                  <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Monthly Revenue</p>
+                  <p className="text-xs font-bold text-white/80">Monthly Revenue</p>
                   <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                     ₹{parseFloat(sales.monthly || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                   </h3>
@@ -1679,17 +1682,17 @@ function VendorDashboard() {
               </div>
 
               {/* Card 4: Royal Blue (Total Settlements) */}
-              <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-all duration-300 hover:-translate-y-1">
+              <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
                     <ShieldCheck className="w-5 h-5 text-white" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
-                    <TrendingUp className="w-3 h-3" /> +22%
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                    Lifetime
                   </span>
                 </div>
                 <div className="mt-4">
-                  <p className="text-xs font-bold text-white/80 uppercase tracking-wider">Verified Settlements</p>
+                  <p className="text-xs font-bold text-white/80">Verified Settlements</p>
                   <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
                     ₹{parseFloat(sales.total || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                   </h3>
@@ -1829,132 +1832,140 @@ function VendorDashboard() {
                   </div>
                 </div>
 
-                {/* Key Indicators */}
-                <div className="flex items-center gap-6 pt-4 text-xs font-bold">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-md bg-orange-500" />
-                    <span className="text-slate-700">Gross Sales: ₹{parseFloat(sales.total || 0).toFixed(0)}</span>
+                {/* Honest real-data summary (replaces fabricated 12-month placeholder bars) */}
+                <div className="mt-6 pt-4 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-semibold">
+                    <span className="text-slate-700">Gross sales: <strong className="num-tabular text-slate-900">₹{parseFloat(sales.total || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></span>
+                    <span className="text-slate-600">Gross profit: <strong className="num-tabular text-emerald-700">₹{parseFloat(sales.totalProfit || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-md bg-orange-200" />
-                    <span className="text-slate-500">Gross Profit: ₹{parseFloat(sales.totalProfit || 0).toFixed(0)}</span>
-                  </div>
-                </div>
-
-                {/* Visual Bar representation matching Retaillet screenshot */}
-                <div className="mt-6 pt-4 h-52 flex items-end justify-between gap-2 sm:gap-4 px-2">
-                  {[
-                    { month: "Jan", val1: 40, val2: 70 },
-                    { month: "Feb", val1: 55, val2: 85 },
-                    { month: "Mar", val1: 30, val2: 50 },
-                    { month: "Apr", val1: 65, val2: 90 },
-                    { month: "May", val1: 80, val2: 95 },
-                    { month: "Jun", val1: 45, val2: 60 },
-                    { month: "Jul", val1: 60, val2: 80 },
-                    { month: "Aug", val1: 75, val2: 90 },
-                    { month: "Sep", val1: 90, val2: 100 },
-                    { month: "Oct", val1: 35, val2: 55 },
-                    { month: "Nov", val1: 85, val2: 95 },
-                    { month: "Dec", val1: 70, val2: 85 },
-                  ].map((col, idx) => (
-                    <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                      <div className="w-full max-w-[28px] bg-orange-100 rounded-t-xl relative flex flex-col justify-end overflow-hidden group-hover:opacity-90 transition" style={{ height: `${col.val2}%` }}>
-                        <div
-                          className="w-full bg-gradient-to-t from-orange-600 to-orange-400 rounded-t-xl transition-all duration-500"
-                          style={{ height: `${col.val1}%` }}
-                        />
+                  {parseFloat(sales.total || 0) > 0 ? (
+                    <div className="space-y-3" aria-label="Sales and profit comparison">
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-xs text-slate-600">
+                          <span>Gross sales</span>
+                          <span className="num-tabular font-medium">100%</span>
+                        </div>
+                        <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                          <div className="h-full w-full rounded-full bg-orange-600 origin-left transition-transform duration-300" style={{ transform: "scaleX(1)" }} />
+                        </div>
                       </div>
-                      <span className="text-[10px] font-bold text-slate-400 group-hover:text-slate-700">
-                        {col.month}
-                      </span>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-xs text-slate-600">
+                          <span>Gross profit margin</span>
+                          <span className="num-tabular font-medium">
+                            {Math.max(0, Math.min(100, Math.round((parseFloat(sales.totalProfit || 0) / parseFloat(sales.total || 1)) * 100)))}%
+                          </span>
+                        </div>
+                        <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className="h-full w-full rounded-full bg-emerald-600 origin-left transition-transform duration-300"
+                            style={{
+                              transform: `scaleX(${Math.max(0, Math.min(1, parseFloat(sales.totalProfit || 0) / parseFloat(sales.total || 1)))})`,
+                            }}
+                          />
+                        </div>
+                      </div>
                     </div>
-                  ))}
+                  ) : (
+                    <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-6 text-center text-xs text-slate-600">
+                      No verified sales in this period yet. Confirmed UPI orders and walk-in counter bills will show up here.
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Right 1 Col: Overall Information & Customer Overview (Retaillet Ring) */}
-              <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between space-y-6">
+              {/* Right 1 Col: Overall Information */}
+              <div className="bg-[var(--card)] rounded-2xl p-6 border border-[var(--border)] shadow-xs flex flex-col justify-between space-y-6">
                 <div>
-                  <h4 className="font-black text-slate-900 text-sm tracking-tight flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-orange-500" /> Overall Information
+                  <h4 className="font-bold text-slate-900 text-sm tracking-tight flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-orange-600" aria-hidden="true" /> Shop totals
                   </h4>
                   <div className="grid grid-cols-3 gap-2.5 mt-4 text-center">
                     <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Categories</p>
-                      <p className="text-base font-black text-slate-900 mt-1">{inventory.totalCategories}</p>
+                      <p className="text-xs font-medium text-slate-600">Categories</p>
+                      <p className="text-base font-bold text-slate-900 mt-1 num-tabular">{inventory.totalCategories}</p>
                     </div>
                     <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Customers</p>
-                      <p className="text-base font-black text-slate-900 mt-1">{orderStatus.totalVerifiedOrders + 1}</p>
+                      <p className="text-xs font-medium text-slate-600">Products</p>
+                      <p className="text-base font-bold text-slate-900 mt-1 num-tabular">{inventory.totalProducts}</p>
                     </div>
                     <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Orders</p>
-                      <p className="text-base font-black text-slate-900 mt-1">{orderStatus.totalVerifiedOrders}</p>
+                      <p className="text-xs font-medium text-slate-600">Orders</p>
+                      <p className="text-base font-bold text-slate-900 mt-1 num-tabular">{orderStatus.totalVerifiedOrders}</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Customers Overview Radial Donut Card */}
-                <div className="pt-4 border-t border-slate-100">
-                  <div className="flex items-center justify-between mb-3">
-                    <h5 className="font-bold text-slate-800 text-xs">Customers Overview</h5>
-                    <Badge variant="outline" className="text-[10px] font-bold">Today</Badge>
-                  </div>
+                {/* Honest Order Queue Breakdown (replaces fake 75% / 25% donut) */}
+                {(() => {
+                  const verifiedCount = Number(orderStatus.totalVerifiedOrders || 0);
+                  const pickupCount = Number(orderStatus.awaitingPickupCount || 0);
+                  const pendingUpiCount = Number(orderStatus.pendingPaymentCount || 0);
+                  const totalTracked = verifiedCount + pickupCount + pendingUpiCount;
+                  const verifiedPct = totalTracked > 0 ? Math.round((verifiedCount / totalTracked) * 100) : 0;
+                  const openPct = totalTracked > 0 ? 100 - verifiedPct : 0;
+                  return (
+                    <div className="pt-4 border-t border-slate-100">
+                      <div className="flex items-center justify-between mb-3">
+                        <h5 className="font-bold text-slate-800 text-xs">Order status split</h5>
+                        <Badge variant="outline" className="text-[11px] font-medium">Live</Badge>
+                      </div>
 
-                  <div className="flex items-center gap-4">
-                    {/* Donut SVG Ring */}
-                    <div className="relative w-20 h-20 shrink-0">
-                      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                        <path
-                          className="text-slate-100"
-                          strokeWidth="4"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        />
-                        <path
-                          className="text-orange-500"
-                          strokeDasharray="75, 100"
-                          strokeWidth="4"
-                          strokeLinecap="round"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        />
-                        <path
-                          className="text-teal-500"
-                          strokeDasharray="25, 100"
-                          strokeDashoffset="-75"
-                          strokeWidth="4"
-                          strokeLinecap="round"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        />
-                      </svg>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-[11px] font-black text-slate-800 font-mono">100%</span>
+                      <div className="flex items-center gap-4">
+                        <div className="relative w-20 h-20 shrink-0">
+                          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                            <path
+                              className="text-slate-100"
+                              strokeWidth="4"
+                              stroke="currentColor"
+                              fill="none"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <path
+                              className="text-orange-500"
+                              strokeDasharray={`${verifiedPct}, 100`}
+                              strokeWidth="4"
+                              strokeLinecap="round"
+                              stroke="currentColor"
+                              fill="none"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <path
+                              className="text-teal-500"
+                              strokeDasharray={`${openPct}, 100`}
+                              strokeDashoffset={`-${verifiedPct}`}
+                              strokeWidth="4"
+                              strokeLinecap="round"
+                              stroke="currentColor"
+                              fill="none"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-[11px] font-bold text-slate-800 num-tabular">{totalTracked}</span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2 text-xs flex-1">
+                          <div className="flex items-center justify-between">
+                            <span className="flex items-center gap-1.5 text-slate-600">
+                              <span className="w-2 h-2 rounded-full bg-orange-500" aria-hidden="true" />
+                              <span>Verified</span>
+                            </span>
+                            <span className="font-semibold text-slate-900 num-tabular">{verifiedCount}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="flex items-center gap-1.5 text-slate-600">
+                              <span className="w-2 h-2 rounded-full bg-teal-500" aria-hidden="true" />
+                              <span>Open / pending</span>
+                            </span>
+                            <span className="font-semibold text-slate-900 num-tabular">{pickupCount + pendingUpiCount}</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
-
-                    <div className="space-y-2 text-xs flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5 text-slate-500">
-                          <span className="w-2 h-2 rounded-full bg-orange-500" />
-                          <span>First Time</span>
-                        </span>
-                        <span className="font-bold text-slate-800">75%</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5 text-slate-500">
-                          <span className="w-2 h-2 rounded-full bg-teal-500" />
-                          <span>Return Shoppers</span>
-                        </span>
-                        <span className="font-bold text-slate-800">25%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -2117,7 +2128,7 @@ function VendorDashboard() {
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-b border-slate-100 text-[10px] uppercase tracking-wider text-slate-400">
+                    <TableRow className="border-b border-slate-100 text-[10px] text-slate-400">
                       <TableHead className="py-3 px-6 font-bold">Order / Pickup ID</TableHead>
                       <TableHead className="py-3 px-4 font-bold">Channel</TableHead>
                       <TableHead className="py-3 px-4 font-bold">Customer</TableHead>
@@ -2140,7 +2151,7 @@ function VendorDashboard() {
                         <TableCell className="py-3.5 px-4">
                           <Badge
                             variant={s.orderType === "ONLINE" ? "secondary" : "purple"}
-                            className="text-[10px] font-bold uppercase py-0.5 px-2"
+                            className="text-[10px] font-bold py-0.5 px-2"
                           >
                             {s.orderType === "ONLINE" ? "Online" : "Walk-in"}
                           </Badge>

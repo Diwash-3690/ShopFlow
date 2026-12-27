@@ -242,70 +242,70 @@ function VendorOrders() {
       }
     >
       <div className="space-y-6">
-        {/* Zero-Cost Direct UPI Explanation Banner */}
-        <div className="bg-gradient-to-r from-blue-900 to-indigo-950 text-white p-5 rounded-3xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1 max-w-2xl">
-            <Badge variant="secondary" className="bg-white/20 text-white hover:bg-white/30 text-[10px] font-bold uppercase tracking-wider py-0.5 px-2 border-0">
-              <Zap className="w-3 h-3 mr-1 text-amber-300" /> Zero-Cost Direct UPI Payments
+        {/* Direct UPI Explanation Banner */}
+        <div className="bg-[var(--brand-navy)] border border-slate-800 text-white p-5 rounded-2xl shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <Badge variant="secondary" className="bg-slate-800 text-slate-100 hover:bg-slate-700 text-xs font-medium py-0.5 px-2.5 border border-slate-700">
+              <Zap className="w-3 h-3 mr-1 text-amber-300" aria-hidden="true" /> Direct UPI payments
             </Badge>
-            <p className="text-xs sm:text-sm font-semibold text-white/95">
-              Customers pay directly to your personal/merchant UPI account with 0% gateway commission.
+            <p className="text-sm font-medium text-white">
+              Customers pay straight to your UPI account with no gateway fee.
             </p>
-            <p className="text-[11px] text-white/75 leading-relaxed">
-              Check your UPI/bank application notifications, match the reference/amount, and click <strong>Confirm Payment Received</strong> to release the Pickup ID.
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Check your bank or UPI app, match the amount and reference number, then select <strong>Confirm payment received</strong> to issue the pickup ID.
             </p>
           </div>
         </div>
 
         {/* Metrics Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Card className="rounded-2xl border-purple-200/80 shadow-2xs bg-white">
+          <Card className="rounded-2xl border-purple-200/80 shadow-xs bg-[var(--card)]">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-purple-600">
-                  Payment Verification Needed
+                <p className="text-xs font-semibold text-purple-700">
+                  Needs payment check
                 </p>
-                <h3 className="text-3xl font-black text-slate-900 mt-1 tracking-tight">
+                <p className="text-3xl font-bold text-slate-900 mt-1 num-tabular">
                   {pendingPaymentOrders.length}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">UPI credits to confirm</p>
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">UPI credits to confirm</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center">
-                <AlertCircle className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+                <AlertCircle className="w-5 h-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-amber-200/80 shadow-2xs bg-white">
+          <Card className="rounded-2xl border-amber-200/80 shadow-xs bg-[var(--card)]">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
-                  Ready for Counter Pickup
+                <p className="text-xs font-semibold text-amber-800">
+                  Ready for pickup
                 </p>
-                <h3 className="text-3xl font-black text-slate-900 mt-1 tracking-tight">
+                <p className="text-3xl font-bold text-slate-900 mt-1 num-tabular">
                   {awaitingPickupOrders.length}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Verified & Pickup ID issued</p>
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">Verified with pickup ID</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
-                <Clock className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <Clock className="w-5 h-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-emerald-200/80 shadow-2xs bg-white">
+          <Card className="rounded-2xl border-emerald-200/80 shadow-xs bg-[var(--card)]">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
-                  Completed & Handed Over
+                <p className="text-xs font-semibold text-emerald-800">
+                  Completed
                 </p>
-                <h3 className="text-3xl font-black text-slate-900 mt-1 tracking-tight">
+                <p className="text-3xl font-bold text-slate-900 mt-1 num-tabular">
                   {completedOrders.length}
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Online pickups + Walk-in sales</p>
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">Pickups and walk-in sales</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
@@ -393,31 +393,32 @@ function VendorOrders() {
                     {/* Left: Pickup ID & Order Meta */}
                     <div className="flex flex-wrap items-center gap-3">
                       {o.pickupId ? (
-                        <div className="bg-slate-900 text-white px-3 py-1.5 rounded-xl font-mono text-sm font-black tracking-wider flex items-center gap-1.5 shadow-2xs">
-                          <span className="text-[10px] text-emerald-400 font-sans uppercase font-bold">
+                        <div className="bg-[var(--brand-navy)] text-white px-3 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 shadow-xs">
+                          <span className="text-xs text-emerald-300 font-medium">
                             Pickup ID:
                           </span>
-                          <span className="text-emerald-300">{o.pickupId}</span>
+                          <span className="font-mono text-emerald-200 num-tabular">{o.pickupId}</span>
                         </div>
                       ) : isPaymentPending ? (
-                        <Badge variant="purple" className="font-bold text-xs py-1 px-3">
-                          ⏳ Payment Verification Needed
+                        <Badge variant="purple" className="font-semibold text-xs py-1 px-3 inline-flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Needs payment check</span>
                         </Badge>
                       ) : (
-                        <Badge variant="secondary" className="font-mono text-xs font-bold py-1 px-3">
-                          Walk-in Ticket
+                        <Badge variant="secondary" className="text-xs font-semibold py-1 px-3">
+                          Walk-in ticket
                         </Badge>
                       )}
 
-                      <span className="text-xs font-mono font-semibold text-slate-500">
+                      <span className="text-xs font-mono font-medium text-slate-600">
                         {o.orderNumber}
                       </span>
 
                       <Badge
                         variant={isWalkIn ? "purple" : "secondary"}
-                        className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2"
+                        className="text-xs font-medium py-0.5 px-2.5"
                       >
-                        {isWalkIn ? "Walk-In Counter Sale" : "Online Pre-order"}
+                        {isWalkIn ? "Walk-in sale" : "Online order"}
                       </Badge>
 
                       <Badge
@@ -428,13 +429,13 @@ function VendorOrders() {
                             ? "warning"
                             : "success"
                         }
-                        className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2"
+                        className="text-xs font-medium py-0.5 px-2.5"
                       >
                         {isPaymentPending
-                          ? "Payment Unverified"
+                          ? "Payment unverified"
                           : isAwaitingPickup
-                          ? "Ready for Pickup"
-                          : "Completed & Handed Over"}
+                          ? "Ready for pickup"
+                          : "Completed"}
                       </Badge>
                     </div>
 
@@ -497,11 +498,11 @@ function VendorOrders() {
                   <div className="py-3 overflow-x-auto">
                     <Table>
                       <TableHeader>
-                        <TableRow className="text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-100">
-                          <TableHead className="pb-2 font-bold">Ordered Product</TableHead>
-                          <TableHead className="pb-2 text-center font-bold">Qty</TableHead>
-                          <TableHead className="pb-2 text-right font-bold">Price</TableHead>
-                          <TableHead className="pb-2 text-right font-bold">Line Total</TableHead>
+                        <TableRow className="text-slate-600 text-xs border-b border-slate-100">
+                          <TableHead className="pb-2 font-semibold">Product</TableHead>
+                          <TableHead className="pb-2 text-center font-semibold">Qty</TableHead>
+                          <TableHead className="pb-2 text-right font-semibold">Price</TableHead>
+                          <TableHead className="pb-2 text-right font-semibold">Line total</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody className="divide-y divide-slate-50 text-xs">
@@ -532,10 +533,10 @@ function VendorOrders() {
                   <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div>
-                        <span className="text-[10px] text-slate-400 uppercase font-bold">
-                          Total Amount:{" "}
+                        <span className="text-xs text-slate-600 font-medium">
+                          Total amount:{" "}
                         </span>
-                        <span className="text-lg font-black text-slate-900 ml-1">
+                        <span className="text-lg font-bold text-slate-900 ml-1 num-tabular">
                           ₹{parseFloat(o.totalAmount || 0).toFixed(2)}
                         </span>
                       </div>

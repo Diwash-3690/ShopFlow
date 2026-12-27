@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Navigation,
   AlertCircle,
+  AlertTriangle,
   Sparkles,
 } from "lucide-react";
 import { searchNearbyShops } from "../../services/shopService";
@@ -172,12 +173,12 @@ function ShopDiscovery() {
         {customer?.isActive === false && (
           <div className="bg-rose-50 border-2 border-rose-300 text-rose-950 rounded-3xl p-5 sm:p-6 shadow-sm space-y-2">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
-                ⚠️
+              <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <AlertTriangle className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <Badge variant="destructive" className="text-[10px] uppercase tracking-wider font-bold mb-1">
-                  Account Suspended
+                <Badge variant="destructive" className="text-xs font-semibold mb-1">
+                  Account suspended
                 </Badge>
                 <h3 className="text-base sm:text-lg font-black text-rose-950">
                   You are not allowed to browse shops or place orders
@@ -290,14 +291,15 @@ function ShopDiscovery() {
                     <Navigation className="w-7 h-7" />
                   </div>
                 </div>
-                <Badge variant="outline" className="text-xs px-3 py-1 font-bold bg-emerald-50 text-emerald-800 border-emerald-300">
-                  📍 2.0 km Proximity Radius
+                <Badge variant="outline" className="text-xs px-3 py-1 font-semibold bg-emerald-50 text-emerald-800 border-emerald-300 inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>2.0 km radius</span>
                 </Badge>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Detect Location to Locate Nearby Shops
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  Share your location to find nearby shops
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  To prevent locating stores that are too far away for counter pickup, ShopFlow strictly displays stores within a 2 km range. Click below to detect your live GPS location.
+                  ShopFlow only shows registered shops within 2 km so you can pick up orders in person. Use GPS below, or search by shop name or shop ID.
                 </p>
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <Button
@@ -387,10 +389,10 @@ function ShopDiscovery() {
                     className="h-full"
                   >
                     <Card
-                      className={`h-full rounded-3xl transition-all duration-300 flex flex-col justify-between overflow-hidden bg-white ${
+                      className={`h-full rounded-2xl transition-[border-color,box-shadow] duration-200 flex flex-col justify-between overflow-hidden bg-[var(--card)] ${
                         isShopSuspended
                           ? "border-rose-300 bg-rose-50/20 shadow-none opacity-90"
-                          : "border-slate-200/90 hover:border-blue-300 hover:shadow-xl group"
+                          : "border-slate-200/90 hover:border-blue-300 hover:shadow-lg group"
                       }`}
                     >
                       <div className="p-6 space-y-4">
@@ -400,37 +402,38 @@ function ShopDiscovery() {
                           </span>
 
                           {isShopSuspended ? (
-                            <Badge variant="destructive" className="font-bold text-[10px] gap-1 px-2 py-0.5 bg-rose-600 text-white uppercase tracking-wider">
-                              ⚠️ Suspended
+                            <Badge variant="destructive" className="font-semibold text-xs gap-1 px-2.5 py-0.5 bg-rose-600 text-white inline-flex items-center">
+                              <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                              <span>Suspended</span>
                             </Badge>
                           ) : shop.distanceKm !== null && shop.distanceKm !== undefined ? (
-                            <span className="inline-flex items-center gap-1.5 font-bold text-xs py-1 px-2.5 bg-emerald-50 text-emerald-800 border border-emerald-300/80 rounded-full shadow-2xs">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                              <span className="font-mono tabular-nums">{shop.distanceKm} km away</span>
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-xs py-1 px-2.5 bg-emerald-50 text-emerald-800 border border-emerald-300/80 rounded-full">
+                              <span className="num-tabular">{shop.distanceKm} km away</span>
                             </span>
                           ) : (
-                            <Badge variant="secondary" className="text-[10px] font-semibold">
-                              Verified Store
+                            <Badge variant="secondary" className="text-xs font-medium">
+                              Registered shop
                             </Badge>
                           )}
                         </div>
 
                         <div>
                           <h3
-                            className={`text-xl font-black tracking-tight ${
+                            className={`text-xl font-bold tracking-tight ${
                               isShopSuspended
                                 ? "text-slate-700"
-                                : "text-slate-900 group-hover:text-blue-600 transition-colors"
+                                : "text-slate-900 group-hover:text-blue-700 transition-colors"
                             }`}
                           >
                             {shop.shopName}
                           </h3>
-                          <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                            {shop.address || "Local neighborhood store"}
+                          <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                            {shop.address || "Local shop"}
                           </p>
                           {isShopSuspended && (
-                            <p className="text-[11px] font-bold text-rose-700 mt-2 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-xl">
-                              ⚠️ Suspended until further action is taken by administration.
+                            <p className="text-xs font-semibold text-rose-800 mt-2 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>Suspended by administration until further notice.</span>
                             </p>
                           )}
                         </div>

@@ -18,7 +18,7 @@ export function Pagination({ pagination, onPageChange, disabled = false, classNa
       className={`flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 ${className}`}
     >
       <p className="text-xs text-slate-500 font-medium tabular-nums">
-        Showing <strong className="text-slate-800">{start}–{end}</strong> of{" "}
+        Showing <strong className="text-slate-800">{start} to {end}</strong> of{" "}
         <strong className="text-slate-800">{total}</strong>
       </p>
 

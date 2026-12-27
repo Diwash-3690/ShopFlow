@@ -146,7 +146,6 @@ function CustomerRegister() {
           : "Step 3 of 3: Set your password"
       }
       accent="emerald"
-      brandBadge="🛍️ ShopFlow"
     >
       {/* Progress Indicators */}
       <div className="flex items-center justify-between mb-6">

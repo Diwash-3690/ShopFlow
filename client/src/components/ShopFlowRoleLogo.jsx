@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { ShieldCheck, Store, ShoppingBag } from "lucide-react";
 import { Badge } from "./ui/badge";
 
 /**
@@ -86,16 +87,16 @@ function ShopFlowRoleLogo({
       }
     >
       {effectiveRole === "ADMIN" ? (
-        <span className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-105 transition">
-          🛡️
+        <span className="w-8 h-8 rounded-xl bg-slate-800 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+          <ShieldCheck className="w-4 h-4" aria-hidden="true" />
         </span>
       ) : effectiveRole === "VENDOR" ? (
-        <span className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-105 transition">
-          🛒
+        <span className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+          <Store className="w-4 h-4" aria-hidden="true" />
         </span>
       ) : (
-        <span className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm font-black shadow-xs group-hover:scale-105 transition">
-          🛍️
+        <span className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+          <ShoppingBag className="w-4 h-4" aria-hidden="true" />
         </span>
       )}
 
@@ -108,20 +109,20 @@ function ShopFlowRoleLogo({
       </span>
 
       {effectiveRole === "ADMIN" ? (
-        <Badge className="bg-indigo-600 text-white font-extrabold text-[10px] uppercase tracking-wider py-0.5 px-2 border-0">
+        <Badge className="bg-slate-800 text-white font-semibold text-xs py-0.5 px-2 border-0">
           Admin
         </Badge>
       ) : effectiveRole === "VENDOR" ? (
         <Badge
           variant="secondary"
-          className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2 bg-blue-50 text-blue-700 border-blue-200"
+          className="text-xs font-semibold py-0.5 px-2 bg-blue-50 text-blue-700 border-blue-200"
         >
           Vendor
         </Badge>
       ) : (
         <Badge
           variant="success"
-          className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2 bg-emerald-50 text-emerald-800 border-emerald-200"
+          className="text-xs font-semibold py-0.5 px-2 bg-emerald-50 text-emerald-800 border-emerald-200"
         >
           Customer
         </Badge>

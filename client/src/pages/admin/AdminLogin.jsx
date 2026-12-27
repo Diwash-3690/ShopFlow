@@ -41,9 +41,9 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-slate-800 font-sans">
+    <div className="min-h-dvh bg-[var(--background)] flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-slate-800 font-sans">
       <div className="sm:mx-auto sm:w-full sm:max-w-md px-4 text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-[#0f172a] flex items-center justify-center text-white shadow-sm mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[var(--brand-navy)] flex items-center justify-center text-white shadow-sm mx-auto">
           <Shield className="w-6 h-6 text-purple-400" />
         </div>
         <h2 className="text-2xl font-black tracking-tight text-slate-900">
@@ -111,7 +111,7 @@ export default function AdminLogin() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[#0f172a] hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-xs cursor-pointer active:scale-95 transition"
+                className="w-full h-10 bg-[var(--brand-navy)] hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-xs cursor-pointer active:scale-95 transition-transform"
               >
                 {loading ? "Signing in..." : "Sign In to Admin Console"}
               </Button>

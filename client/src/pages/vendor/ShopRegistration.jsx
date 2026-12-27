@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Store,
   Navigation,
+  Pencil,
 } from "lucide-react";
 import { createShop, getMyShop, reverseGeocode } from "../../services/shopService";
 import { Button } from "../../components/ui/button";
@@ -209,7 +210,7 @@ function ShopRegistration() {
         >
           <Card className="rounded-3xl border-slate-200/90 shadow-sm p-6 sm:p-10 bg-white">
           <div className="mb-6 space-y-2">
-            <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider py-0.5 px-2 bg-blue-50 text-blue-700 border-blue-200">
+            <Badge variant="secondary" className="text-[10px] font-bold py-0.5 px-2 bg-blue-50 text-blue-700 border-blue-200">
               Merchant Onboarding
             </Badge>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
@@ -304,8 +305,9 @@ function ShopRegistration() {
                 }`}
                 required
               />
-              <p className="text-[11px] text-slate-500">
-                ✏️ <strong>Editable:</strong> The physical address auto-populates when GPS is detected. You can freely edit, refine, or add shop number/floor/landmark.
+              <p className="text-xs text-slate-600 flex items-start gap-1.5">
+                <Pencil className="w-3.5 h-3.5 text-slate-500 mt-0.5 shrink-0" aria-hidden="true" />
+                <span><strong>Editable:</strong> GPS fills this address automatically. You can edit it to add your shop number, floor, or landmark.</span>
               </p>
             </div>
 
@@ -351,7 +353,7 @@ function ShopRegistration() {
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-500">
+                  <label className="text-[10px] font-bold text-slate-500">
                     Latitude
                   </label>
                   <Input
@@ -365,7 +367,7 @@ function ShopRegistration() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-500">
+                  <label className="text-[10px] font-bold text-slate-500">
                     Longitude
                   </label>
                   <Input

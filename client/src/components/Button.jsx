@@ -22,12 +22,13 @@ function Button({
       type={type}
       onClick={onClick}
       disabled={loading}
-      className={`w-full h-11 px-4 rounded-xl font-bold text-xs transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${bgClasses}`}
+      aria-busy={loading || undefined}
+      className={`w-full min-h-[44px] px-4 rounded-xl font-semibold text-sm transition-[background-color,box-shadow,transform,opacity] duration-150 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] ${bgClasses}`}
     >
       {loading ? (
         <>
-          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          <span>Please wait...</span>
+          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true" />
+          <span>Please wait…</span>
         </>
       ) : (
         children

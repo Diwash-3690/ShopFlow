@@ -346,7 +346,7 @@ function WalkInPos() {
                 variant={selectedCategory === "ALL" ? "default" : "secondary"}
                 size="sm"
                 onClick={() => setSelectedCategory("ALL")}
-                className={`rounded-xl text-xs font-bold whitespace-nowrap h-7 px-3 transition-all duration-150 active:scale-[0.98] ${
+                className={`rounded-xl text-xs font-bold whitespace-nowrap h-7 px-3 transition-[color,background-color,transform] duration-150 active:scale-[0.98] ${
                   selectedCategory === "ALL"
                     ? "bg-purple-700 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -363,7 +363,7 @@ function WalkInPos() {
                     variant={isSelected ? "default" : "secondary"}
                     size="sm"
                     onClick={() => setSelectedCategory(c.id)}
-                    className={`rounded-xl text-xs font-bold whitespace-nowrap h-7 px-3 transition-all duration-150 active:scale-[0.98] ${
+                    className={`rounded-xl text-xs font-bold whitespace-nowrap h-7 px-3 transition-[color,background-color,transform] duration-150 active:scale-[0.98] ${
                       isSelected
                         ? "bg-purple-700 text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -520,7 +520,7 @@ function WalkInPos() {
             <div className="border-t border-slate-100 pt-4 space-y-4">
               {/* Payment Method Toggle */}
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                <label className="text-[10px] font-bold text-slate-400">
                   Payment Method Received
                 </label>
                 <div className="grid grid-cols-2 gap-2">

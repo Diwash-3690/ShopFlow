@@ -10,10 +10,14 @@ import {
   CheckCircle2,
   Package,
   Calculator,
-  Clock,
-  ShoppingBag,
 } from "lucide-react";
 import ShopFlowRoleLogo from "../components/ShopFlowRoleLogo";
+import heroStorefrontLg from "../assets/hero-storefront.webp";
+import heroStorefrontSm from "../assets/hero-storefront-560w.webp";
+import customerPickupLg from "../assets/customer-pickup.webp";
+import customerPickupSm from "../assets/customer-pickup-560w.webp";
+import vendorCounterLg from "../assets/vendor-counter.webp";
+import vendorCounterSm from "../assets/vendor-counter-560w.webp";
 
 function Home() {
   const navigate = useNavigate();
@@ -48,7 +52,7 @@ function Home() {
         Skip to main content
       </a>
 
-      {/* Sticky Obsidian Commerce Header */}
+      {/* Sticky Obsidian Header (each route appears once across the entire page) */}
       <header className="sticky top-0 z-40 bg-[var(--ink-canvas)]/92 backdrop-blur-md border-b border-[var(--ink-border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-8">
@@ -69,9 +73,9 @@ function Home() {
               <a href="#how-it-works" className="hover:text-[var(--ink-text)] transition-colors">
                 How it works
               </a>
-              <Link to="/shops" className="hover:text-[var(--ink-text)] transition-colors">
-                Browse shops
-              </Link>
+              <a href="#for-shoppers" className="hover:text-[var(--ink-text)] transition-colors">
+                For shoppers
+              </a>
               <a href="#for-vendors" className="hover:text-[var(--ink-text)] transition-colors">
                 For vendors
               </a>
@@ -91,7 +95,7 @@ function Home() {
               <>
                 <Link
                   to="/customer/login"
-                  className="inline-flex items-center justify-center rounded-full text-[var(--ink-text)] hover:bg-[var(--ink-elevated)] font-medium text-xs sm:text-sm h-10 px-4 transition-colors"
+                  className="inline-flex items-center justify-center rounded-full text-[var(--ink-text)] hover:bg-[var(--ink-elevated)] font-medium text-xs sm:text-sm h-10 px-4 transition-colors whitespace-nowrap"
                 >
                   Sign in
                 </Link>
@@ -108,10 +112,10 @@ function Home() {
       </header>
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        {/* Band 1: Full-Bleed Obsidian Hero */}
+        {/* Band 1: Full-Bleed Obsidian Hero — Single primary action + Editorial Storefront Photo */}
         <section className="commerce-hero-surface border-b border-[var(--ink-border)]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            <div className="lg:col-span-6 space-y-6 text-left">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6 text-left min-w-0">
               <h1 className="fluid-h1 font-bold text-[var(--ink-text)]">
                 Your neighborhood shops, ready for counter pickup.
               </h1>
@@ -119,78 +123,32 @@ function Home() {
                 Find registered stores within 2 km, pay the owner straight by UPI or cash, and collect with a pickup ID once payment is confirmed.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate("/shops")}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-sm h-12 px-7 transition-colors cursor-pointer"
+              <div className="pt-2">
+                <Link
+                  to="/shops"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-sm h-12 px-7 transition-colors"
                 >
                   <MapPin className="w-4 h-4" aria-hidden="true" />
                   <span>Find nearby shops</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/vendor/login")}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--ink-border)] bg-[var(--ink-surface)] text-[var(--ink-text)] hover:border-[var(--commerce-glow)] font-semibold text-sm h-12 px-7 transition-colors cursor-pointer"
-                >
-                  <Store className="w-4 h-4" aria-hidden="true" />
-                  <span>Vendor portal</span>
-                </button>
+                </Link>
               </div>
             </div>
 
-            {/* Interactive-feel Product Architecture Preview (zero fabricated stats) */}
-            <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-[var(--ink-border)] bg-[var(--ink-surface)] p-5 sm:p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] pb-3 border-b border-[var(--ink-border)]">
-                  <span className="font-medium text-[var(--ink-text)]">Order flow preview</span>
-                  <span>2 km radius pickup</span>
-                </div>
-
-                {/* Step A: Discovery card */}
-                <div className="rounded-2xl border border-[var(--ink-border)] bg-[var(--ink-elevated)] p-4 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--commerce-green-deep)] text-[var(--commerce-glow)] flex items-center justify-center shrink-0">
-                      <ShoppingBag className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--ink-text)] truncate">Local storefront</p>
-                      <p className="text-xs text-[var(--ink-muted)] truncate">Search by name, shop number, or GPS</p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-medium text-[var(--commerce-glow)] whitespace-nowrap">Step 1</span>
-                </div>
-
-                {/* Step B: Manual UPI verification */}
-                <div className="rounded-2xl border border-[var(--ink-border)] bg-[var(--ink-elevated)] p-4 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--ink-surface)] border border-[var(--ink-border)] text-[var(--ink-text)] flex items-center justify-center shrink-0">
-                      <QrCode className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--ink-text)] truncate">Cash or direct UPI check</p>
-                      <p className="text-xs text-[var(--ink-muted)] truncate">Vendor verifies credit before confirming</p>
-                    </div>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-300 whitespace-nowrap">
-                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Step 2</span>
-                  </span>
-                </div>
-
-                {/* Step C: Pickup ID issued */}
-                <div className="pickup-card-cyber rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-[var(--commerce-glow)]">Pickup ID released after confirmation</p>
-                    <p className="font-mono text-lg sm:text-xl font-bold text-white num-tabular">
-                      Sample ID
-                    </p>
-                  </div>
-                  <div className="w-11 h-11 rounded-full bg-[var(--commerce-green)] text-white flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                </div>
-              </div>
+            <div className="lg:col-span-6 min-w-0">
+              <figure className="rounded-3xl overflow-hidden border border-[var(--ink-border)] bg-[var(--ink-surface)] shadow-2xl">
+                <img
+                  src={heroStorefrontLg}
+                  srcSet={`${heroStorefrontSm} 560w, ${heroStorefrontLg} 960w`}
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                  alt="Sunlit neighborhood grocery store interior with organized wooden shelves and paper pickup bags on the counter"
+                  width={960}
+                  height={720}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
+                  className="w-full h-auto aspect-[4/3] object-cover block"
+                />
+              </figure>
             </div>
           </div>
         </section>
@@ -256,175 +214,158 @@ function Home() {
           </div>
         </section>
 
-        {/* Band 3: Editorial Split — Customers & Vendors */}
-        <section id="for-vendors" className="bg-[var(--card)] border-b border-[var(--border)]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-2 gap-6">
-            {/* Customer Editorial Tile */}
-            <div className="rounded-3xl bg-[var(--background)] border border-[var(--border)] p-8 sm:p-10 flex flex-col justify-between gap-8">
-              <div className="space-y-4">
-                <div className="w-11 h-11 rounded-2xl bg-[var(--commerce-green)] text-white flex items-center justify-center">
-                  <ShoppingBag className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--foreground)] tracking-tight">
-                  Order ahead from trusted local shops.
-                </h2>
-                <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-                  Check prices and available stock before walking over, pay one shop at a time, and keep every bill and pickup ID in your order history.
-                </p>
-                <ul className="space-y-2.5 pt-2 text-sm text-[var(--foreground)]">
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[var(--commerce-green)] shrink-0" aria-hidden="true" />
-                    <span>Browse categories, live stock, and prices</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[var(--commerce-green)] shrink-0" aria-hidden="true" />
-                    <span>Simple single-shop cart and checkout</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[var(--commerce-green)] shrink-0" aria-hidden="true" />
-                    <span>Track payment check and counter pickup status</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  to="/customer/login"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--commerce-green)] hover:bg-[var(--commerce-green-hover)] text-white font-semibold text-sm h-11 px-6 transition-colors"
-                >
-                  <span>Customer sign in</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/customer/register"
-                  className="inline-flex items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--foreground)] hover:bg-[var(--secondary)] font-medium text-sm h-11 px-6 transition-colors"
-                >
-                  Create account
-                </Link>
-              </div>
+        {/* Band 3: For Shoppers — Photo + Single Signup Action */}
+        <section id="for-shoppers" className="bg-[var(--card)] border-b border-[var(--border)]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-6 min-w-0">
+              <figure className="rounded-3xl overflow-hidden border border-[var(--border)] bg-[var(--background)] shadow-sm">
+                <img
+                  src={customerPickupLg}
+                  srcSet={`${customerPickupSm} 560w, ${customerPickupLg} 960w`}
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                  alt="Shopkeeper handing a packed brown paper bag across a wooden counter to a customer"
+                  width={960}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto aspect-[4/3] object-cover block"
+                />
+              </figure>
             </div>
 
-            {/* Vendor Dark Editorial Tile */}
-            <div className="rounded-3xl bg-[var(--ink-canvas)] border border-[var(--ink-border)] p-8 sm:p-10 flex flex-col justify-between gap-8 text-[var(--ink-text)]">
-              <div className="space-y-4">
-                <div className="w-11 h-11 rounded-2xl bg-[var(--ink-elevated)] border border-[var(--ink-border)] text-[var(--commerce-glow)] flex items-center justify-center">
-                  <Store className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                  Run your catalog, orders, and counter POS.
-                </h2>
-                <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-                  Manage products, categories, and stock in one dashboard. Check incoming UPI payments yourself and bill walk-in buyers cleanly.
-                </p>
-                <ul className="space-y-2.5 pt-2 text-sm text-slate-200">
-                  <li className="flex items-center gap-2.5">
-                    <Package className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
-                    <span>Categories, product pricing, and quick stock updates</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
-                    <span>Manual UPI verification before releasing pickup IDs</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Calculator className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
-                    <span>Walk-in POS counter tickets and printable bills</span>
-                  </li>
-                </ul>
-              </div>
+            <div className="lg:col-span-6 space-y-6 min-w-0">
+              <h2 className="fluid-h2 font-bold text-[var(--foreground)]">
+                Order ahead from trusted local shops.
+              </h2>
+              <p className="text-base text-[var(--muted-foreground)] leading-relaxed max-w-xl">
+                Check prices and available stock before walking over, pay one shop at a time, and keep every bill and pickup ID in your order history.
+              </p>
+              <ul className="space-y-3 text-sm text-[var(--foreground)]">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--commerce-green)] shrink-0" aria-hidden="true" />
+                  <span>Browse categories, live stock, and prices</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--commerce-green)] shrink-0" aria-hidden="true" />
+                  <span>Simple single-shop cart and checkout</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--commerce-green)] shrink-0" aria-hidden="true" />
+                  <span>Track payment check and counter pickup status</span>
+                </li>
+              </ul>
 
-              <div className="flex flex-wrap gap-3">
+              <div className="pt-2">
                 <Link
-                  to="/vendor/login"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-sm h-11 px-6 transition-colors"
+                  to="/customer/register"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--commerce-green)] hover:bg-[var(--commerce-green-hover)] text-white font-semibold text-sm h-11 px-6 transition-colors"
                 >
-                  <span>Vendor sign in</span>
+                  <span>Create shopper account</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/vendor/register"
-                  className="inline-flex items-center justify-center rounded-full border border-[var(--ink-border)] text-[var(--ink-text)] hover:border-[var(--commerce-glow)] font-medium text-sm h-11 px-6 transition-colors"
-                >
-                  Register shop
                 </Link>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Band 4: Deep Forest Closing Callout */}
+        {/* Band 4: For Vendors — Obsidian Photo Split + Single Sign-In Action */}
+        <section id="for-vendors" className="bg-[var(--ink-canvas)] border-b border-[var(--ink-border)] text-[var(--ink-text)]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-6 space-y-6 order-2 lg:order-1 min-w-0">
+              <h2 className="fluid-h2 font-bold text-white">
+                Run your catalog, orders, and counter POS.
+              </h2>
+              <p className="text-base text-[var(--ink-muted)] leading-relaxed max-w-xl">
+                Manage products, categories, and stock in one dashboard. Check incoming UPI payments yourself and bill walk-in buyers cleanly.
+              </p>
+              <ul className="space-y-3 text-sm text-slate-200">
+                <li className="flex items-center gap-2.5">
+                  <Package className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
+                  <span>Categories, product pricing, and quick stock updates</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
+                  <span>Manual UPI verification before releasing pickup IDs</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Calculator className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
+                  <span>Walk-in POS counter tickets and printable bills</span>
+                </li>
+              </ul>
+
+              <div className="pt-2">
+                <Link
+                  to="/vendor/login"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-sm h-11 px-6 transition-colors"
+                >
+                  <Store className="w-4 h-4" aria-hidden="true" />
+                  <span>Vendor sign in</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 order-1 lg:order-2 min-w-0">
+              <figure className="rounded-3xl overflow-hidden border border-[var(--ink-border)] bg-[var(--ink-surface)] shadow-2xl">
+                <img
+                  src={vendorCounterLg}
+                  srcSet={`${vendorCounterSm} 560w, ${vendorCounterLg} 960w`}
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                  alt="Modern neighborhood shop counter with a black tablet POS stand and neatly folded paper bags"
+                  width={960}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto aspect-[4/3] object-cover block"
+                />
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        {/* Band 5: Quiet Forest Statement Band (no duplicate buttons) */}
         <section className="commerce-band-forest">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center space-y-6">
-            <h2 className="fluid-h2 font-bold text-white">
-              Direct payment. Honest pickup. Zero gateway fees.
-            </h2>
-            <p className="text-base text-emerald-100/90 max-w-xl mx-auto leading-relaxed">
-              Every order settles directly between customer and shop owner via cash or personal UPI. Nothing is marked paid until the vendor confirms it.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <Link
-                to="/shops"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white text-[var(--commerce-green-deep)] hover:bg-emerald-50 font-semibold text-sm h-12 px-7 transition-colors"
-              >
-                <span>Browse nearby shops</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/vendor/register"
-                className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-emerald-200/40 text-white hover:bg-white/10 font-semibold text-sm h-12 px-7 transition-colors"
-              >
-                Start selling as a vendor
-              </Link>
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center space-y-8">
+            <div className="space-y-3">
+              <h2 className="fluid-h2 font-bold text-white">
+                Direct payment. Honest pickup. Zero gateway fees.
+              </h2>
+              <p className="text-base text-emerald-100/90 max-w-xl mx-auto leading-relaxed">
+                Every order settles directly between customer and shop owner via cash or personal UPI. Nothing is marked paid until the vendor confirms it.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-sm font-medium text-emerald-50">
+              <div className="rounded-2xl border border-emerald-200/20 bg-white/5 px-5 py-4">
+                2 km pickup range
+              </div>
+              <div className="rounded-2xl border border-emerald-200/20 bg-white/5 px-5 py-4">
+                Cash or direct UPI
+              </div>
+              <div className="rounded-2xl border border-emerald-200/20 bg-white/5 px-5 py-4">
+                Vendor-confirmed pickup IDs
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Editorial Multi-Column Obsidian Footer */}
+      {/* Minimal Obsidian Footer (single unique link to Platform admin) */}
       <footer className="bg-[var(--ink-canvas)] text-[var(--ink-muted)] border-t border-[var(--ink-border)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
-          <div className="col-span-2 md:col-span-1 space-y-3">
-            <div className="flex items-center gap-2.5 text-[var(--ink-text)]">
-              <div className="w-7 h-7 rounded-lg bg-[var(--commerce-green)] text-white flex items-center justify-center font-display font-extrabold text-sm">
-                S
-              </div>
-              <span className="font-display font-bold text-base">ShopFlow</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-2.5 text-[var(--ink-text)]">
+            <div className="w-6 h-6 rounded-md bg-[var(--commerce-green)] text-white flex items-center justify-center font-display font-extrabold text-xs">
+              S
             </div>
-            <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-              Local storefront ordering, counter pickup IDs, and walk-in POS billing.
-            </p>
+            <span className="font-display font-bold text-sm">ShopFlow</span>
+            <span className="text-[var(--ink-muted)]">© 2026</span>
           </div>
 
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold text-[var(--ink-text)]">Customers</p>
-            <ul className="space-y-2 text-xs">
-              <li><Link to="/shops" className="hover:text-white transition-colors">Find nearby shops</Link></li>
-              <li><Link to="/customer/login" className="hover:text-white transition-colors">Customer sign in</Link></li>
-              <li><Link to="/customer/register" className="hover:text-white transition-colors">Create account</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold text-[var(--ink-text)]">Vendors</p>
-            <ul className="space-y-2 text-xs">
-              <li><Link to="/vendor/login" className="hover:text-white transition-colors">Vendor sign in</Link></li>
-              <li><Link to="/vendor/register" className="hover:text-white transition-colors">Register account</Link></li>
-              <li><Link to="/vendor/dashboard" className="hover:text-white transition-colors">Dashboard</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold text-[var(--ink-text)]">Platform</p>
-            <ul className="space-y-2 text-xs">
-              <li><Link to="/admin/login" className="hover:text-white transition-colors">Platform admin</Link></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="border-t border-[var(--ink-border)]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-            <span>© 2026 ShopFlow</span>
-            <span>Direct UPI and cash pickup</span>
-          </div>
+          <Link
+            to="/admin/login"
+            className="text-[var(--ink-muted)] hover:text-white transition-colors"
+          >
+            Platform admin
+          </Link>
         </div>
       </footer>
     </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -35,6 +35,12 @@ function ShopRegistration() {
   const [errorMsg, setErrorMsg] = useState("");
   const [locSuccess, setLocSuccess] = useState(false);
   const [addressDetected, setAddressDetected] = useState(false);
+  const [suggestedAddress, setSuggestedAddress] = useState("");
+  const addressRef = useRef("");
+
+  useEffect(() => {
+    addressRef.current = formData.address;
+  }, [formData.address]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -76,7 +82,7 @@ function ShopRegistration() {
     }));
   };
 
-  // Detect GPS coordinates via browser Geolocation API & auto-fill physical address
+  // Detect GPS coordinates via browser Geolocation API & suggest/fill physical address safely
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
       setErrorMsg("Geolocation is not supported by your browser.");
@@ -87,40 +93,45 @@ function ShopRegistration() {
     setErrorMsg("");
     setLocSuccess(false);
     setAddressDetected(false);
+    setSuggestedAddress("");
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const lat = pos.coords.latitude.toFixed(6);
         const lng = pos.coords.longitude.toFixed(6);
 
-        // Immediately update coordinates and provide immediate visual feedback in address field
+        // Immediately save detected coordinates without overwriting an existing address
         setFormData((prev) => ({
           ...prev,
           latitude: lat,
           longitude: lng,
-          address: prev.address?.trim() ? prev.address : "Resolving street address from GPS...",
         }));
 
+        let finalAddress = `Location near GPS (${lat}, ${lng})`;
         try {
-          // Reverse geocode to auto-fill physical address according to detected location
           const detectedAddress = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
-          const finalAddress = (detectedAddress && detectedAddress.trim()) || `Location near GPS (${lat}, ${lng})`;
-          
-          setFormData((prev) => ({
-            ...prev,
-            address: finalAddress,
-          }));
-          setAddressDetected(true);
-          setLocSuccess(true);
+          if (detectedAddress && detectedAddress.trim()) {
+            finalAddress = detectedAddress.trim();
+          }
         } catch (e) {
           console.warn("Reverse geocode failed:", e);
-          setFormData((prev) => ({
-            ...prev,
-            address: `Location near GPS (${lat}, ${lng})`,
-          }));
-          setAddressDetected(true);
-          setLocSuccess(true);
         } finally {
+          const currentAddress = (addressRef.current || "").trim();
+          if (!currentAddress) {
+            setFormData((prev) => ({
+              ...prev,
+              address: finalAddress,
+            }));
+            setAddressDetected(true);
+            setSuggestedAddress("");
+          } else if (currentAddress.toLowerCase() !== finalAddress.toLowerCase()) {
+            setSuggestedAddress(finalAddress);
+            setAddressDetected(false);
+          } else {
+            setAddressDetected(true);
+            setSuggestedAddress("");
+          }
+          setLocSuccess(true);
           setLocating(false);
         }
       },
@@ -130,8 +141,18 @@ function ShopRegistration() {
           "Could not detect location: " + (err.message || "Permission denied. You can enter coordinates and address manually.")
         );
       },
-      { enableHighAccuracy: true, timeout: 12000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
+  };
+
+  const handleApplySuggestedAddress = () => {
+    if (!suggestedAddress) return;
+    setFormData((prev) => ({
+      ...prev,
+      address: suggestedAddress,
+    }));
+    setAddressDetected(true);
+    setSuggestedAddress("");
   };
 
   const handleSubmit = async (e) => {
@@ -338,15 +359,53 @@ function ShopRegistration() {
 
               {locSuccess && (
                 <div className="flex items-start gap-2 text-xs text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="space-y-0.5">
-                    <p className="font-bold">GPS Coordinates & Physical Address Captured!</p>
+                    <p className="font-bold">
+                      {suggestedAddress
+                        ? "GPS coordinates updated — existing address kept."
+                        : "GPS coordinates and address captured."}
+                    </p>
                     <p className="text-[11px] text-emerald-700 font-normal">
                       Latitude: <strong className="font-mono">{formData.latitude}</strong>, Longitude: <strong className="font-mono">{formData.longitude}</strong>.
                     </p>
-                    <p className="text-[11px] text-emerald-800 font-medium">
-                      Your physical address has been automatically populated in the box above. You can freely edit or append details anytime.
+                    {!suggestedAddress && (
+                      <p className="text-[11px] text-emerald-800 font-medium">
+                        Your physical address is ready in the box above. You can edit or add landmark details anytime.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {suggestedAddress && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5 text-xs">
+                  <div className="space-y-1">
+                    <p className="font-semibold text-amber-950">
+                      Suggested address from GPS (your current address was kept):
                     </p>
+                    <p className="text-amber-900 leading-relaxed break-words">
+                      {suggestedAddress}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleApplySuggestedAddress}
+                      className="h-8 px-3 rounded-full text-xs font-semibold bg-[var(--commerce-green)] hover:bg-[var(--commerce-green-hover)] text-white"
+                    >
+                      Use suggested address
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setSuggestedAddress("")}
+                      className="h-8 px-3 rounded-full text-xs font-semibold border-amber-300 text-amber-900 hover:bg-amber-100"
+                    >
+                      Keep current
+                    </Button>
                   </div>
                 </div>
               )}

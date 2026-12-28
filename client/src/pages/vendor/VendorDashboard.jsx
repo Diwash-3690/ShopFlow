@@ -146,6 +146,12 @@ function VendorDashboard() {
   const [verifyingPhoneOtp, setVerifyingPhoneOtp] = useState(false);
   const [detectingGps, setDetectingGps] = useState(false);
   const [gpsSuccessMsg, setGpsSuccessMsg] = useState("");
+  const [suggestedShopAddress, setSuggestedShopAddress] = useState("");
+  const editAddressRef = React.useRef("");
+
+  useEffect(() => {
+    editAddressRef.current = editForm.address;
+  }, [editForm.address]);
 
   const handleDetectShopLocation = () => {
     if (!navigator.geolocation) {
@@ -155,43 +161,63 @@ function VendorDashboard() {
 
     setDetectingGps(true);
     setGpsSuccessMsg("");
+    setSuggestedShopAddress("");
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const lat = pos.coords.latitude.toFixed(6);
         const lng = pos.coords.longitude.toFixed(6);
 
+        // Save coordinates without overwriting an existing address
         setEditForm((prev) => ({
           ...prev,
           latitude: lat,
           longitude: lng,
-          address: prev.address?.trim() ? prev.address : "Resolving street address from GPS...",
         }));
 
+        let finalAddress = `Location near GPS (${lat}, ${lng})`;
         try {
           const detectedAddress = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
-          const finalAddress = (detectedAddress && detectedAddress.trim()) || `Location near GPS (${lat}, ${lng})`;
+          if (detectedAddress && detectedAddress.trim()) {
+            finalAddress = detectedAddress.trim();
+          }
+        } catch (e) {
+          console.warn("Reverse geocode failed:", e);
+        }
+
+        const currentAddress = (editAddressRef.current || "").trim();
+        if (!currentAddress) {
           setEditForm((prev) => ({
             ...prev,
             address: finalAddress,
           }));
-        } catch (e) {
-          console.warn("Reverse geocode failed:", e);
-          setEditForm((prev) => ({
-            ...prev,
-            address: `Location near GPS (${lat}, ${lng})`,
-          }));
+          setSuggestedShopAddress("");
+          setGpsSuccessMsg("GPS coordinates and address detected. Address is fully editable.");
+        } else if (currentAddress.toLowerCase() !== finalAddress.toLowerCase()) {
+          setSuggestedShopAddress(finalAddress);
+          setGpsSuccessMsg("GPS coordinates updated. Your existing address was kept.");
+        } else {
+          setSuggestedShopAddress("");
+          setGpsSuccessMsg("GPS coordinates updated. Existing address matches.");
         }
-
-        setGpsSuccessMsg("GPS coordinates and address detected! Address is fully editable.");
         setDetectingGps(false);
       },
       (err) => {
         setDetectingGps(false);
         alert("Could not detect location: " + (err.message || "Permission denied."));
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
+  };
+
+  const handleApplySuggestedShopAddress = () => {
+    if (!suggestedShopAddress) return;
+    setEditForm((prev) => ({
+      ...prev,
+      address: suggestedShopAddress,
+    }));
+    setSuggestedShopAddress("");
+    setGpsSuccessMsg("Suggested GPS address applied. You can edit it anytime.");
   };
 
   // Vendor Password Change State
@@ -1429,9 +1455,40 @@ function VendorDashboard() {
                       Physical address is auto-filled when GPS is detected, and remains fully editable.
                     </p>
                     {gpsSuccessMsg && (
-                      <p className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                      <p className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg">
                         {gpsSuccessMsg}
                       </p>
+                    )}
+                    {suggestedShopAddress && (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2 text-xs">
+                        <div className="space-y-0.5">
+                          <p className="font-semibold text-amber-950">
+                            Suggested address from GPS (current address kept):
+                          </p>
+                          <p className="text-amber-900 leading-relaxed break-words">
+                            {suggestedShopAddress}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={handleApplySuggestedShopAddress}
+                            className="h-8 px-3 rounded-full text-xs font-semibold bg-[var(--commerce-green)] hover:bg-[var(--commerce-green-hover)] text-white"
+                          >
+                            Use suggested address
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setSuggestedShopAddress("")}
+                            className="h-8 px-3 rounded-full text-xs font-semibold border-amber-300 text-amber-900 hover:bg-amber-100"
+                          >
+                            Keep current
+                          </Button>
+                        </div>
+                      </div>
                     )}
                   </div>
 

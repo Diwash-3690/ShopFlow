@@ -489,6 +489,219 @@ body {
   border: 1px solid var(--commerce-green-border);
 }
 
+/* Editorial photography hover frame (compositor-safe zoom + crisp border) */
+.editorial-frame {
+  overflow: hidden;
+  border-radius: 1.5rem;
+  transition: border-color 280ms var(--ease-out-quart), box-shadow 280ms var(--ease-out-quart);
+}
+
+.editorial-frame img {
+  will-change: transform;
+  transition: transform 520ms var(--ease-out-quart);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-frame:hover img,
+  .editorial-frame:focus-within img {
+    transform: scale(1.035);
+  }
+}
+
+.editorial-frame:hover {
+  border-color: var(--border-hover-green);
+}
+
+/* Tactile commerce pill buttons with arrow nudge */
+.commerce-pill-light,
+.commerce-pill-green,
+.commerce-pill-dark,
+.commerce-pill-outline-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--ease-out-quart),
+    color 180ms var(--ease-out-quart),
+    border-color 180ms var(--ease-out-quart),
+    box-shadow 200ms var(--ease-out-quart),
+    transform 180ms var(--ease-out-quart);
+}
+
+.commerce-pill-light {
+  background-color: var(--ink-text);
+  color: var(--ink-canvas);
+  box-shadow: var(--shadow-xs);
+}
+
+.commerce-pill-light:hover {
+  background-color: var(--card);
+  box-shadow: var(--shadow-md);
+}
+
+.commerce-pill-green {
+  background-color: var(--commerce-green);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+.commerce-pill-green:hover {
+  background-color: var(--commerce-green-hover);
+  box-shadow: var(--shadow-emerald);
+}
+
+.commerce-pill-dark {
+  background-color: var(--ink-canvas);
+  color: var(--ink-text);
+  box-shadow: var(--shadow-xs);
+}
+
+.commerce-pill-dark:hover {
+  background-color: var(--ink-elevated);
+  box-shadow: var(--shadow-md);
+}
+
+.commerce-pill-outline-dark {
+  background-color: transparent;
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border);
+}
+
+.commerce-pill-outline-dark:hover {
+  background-color: var(--ink-elevated);
+  border-color: color-mix(in oklab, var(--ink-text) 28%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .commerce-pill-light:hover,
+  .commerce-pill-green:hover,
+  .commerce-pill-dark:hover {
+    transform: translateY(-1px);
+  }
+
+  .commerce-pill-light:active,
+  .commerce-pill-green:active,
+  .commerce-pill-dark:active,
+  .commerce-pill-outline-dark:active {
+    transform: scale(0.98);
+  }
+}
+
+.commerce-arrow {
+  transition: transform 200ms var(--ease-out-quart);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .commerce-arrow,
+  .group:focus-visible .commerce-arrow,
+  a:hover > .commerce-arrow,
+  button:hover > .commerce-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Compositor-safe nav link underline reveal */
+.nav-link-underline {
+  position: relative;
+  padding-block: 0.25rem;
+}
+
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 9999px;
+  background-color: var(--commerce-glow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-out-quart);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Hero & Auth editorial entrance (static final state when motion is reduced) */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroMediaIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-fade-up {
+    animation: heroFadeUp 460ms var(--ease-out-quart) both;
+  }
+
+  .hero-fade-up-delay {
+    animation: heroFadeUp 520ms var(--ease-out-quart) 90ms both;
+  }
+
+  .hero-media-in {
+    animation: heroMediaIn 620ms var(--ease-out-quart) 110ms both;
+  }
+}
+
+/* Dashboard KPI & interactive card elevation */
+.dashboard-kpi {
+  transition:
+    transform 220ms var(--ease-out-quart),
+    border-color 220ms var(--ease-out-quart),
+    box-shadow 220ms var(--ease-out-quart);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.surface-card-interactive {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  transition:
+    transform 220ms var(--ease-out-quart),
+    border-color 220ms var(--ease-out-quart),
+    box-shadow 220ms var(--ease-out-quart);
+}
+
+.surface-card-interactive:hover {
+  border-color: var(--border-hover-green);
+  box-shadow: var(--shadow-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .surface-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
 /* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

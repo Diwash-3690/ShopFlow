@@ -620,37 +620,33 @@ function VendorDashboard() {
       }
     >
       <div className="space-y-6">
-        {/* ================= RETAILLET WELCOME & DATE HEADER ================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        {/* ================= EDITORIAL WELCOME HEADER ================= */}
+        <div className="commerce-hero-surface rounded-3xl border border-[var(--ink-border)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm hero-fade-up">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
               Welcome, {vendorData?.ownerName || (shop?.shopName ? "Merchant" : "Admin")}
             </h1>
-            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
+            <p className="text-sm text-[var(--ink-muted)] flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
-                You have{" "}
-                <strong className="text-orange-600 font-black">
+                <strong className="text-[var(--commerce-glow)] font-semibold num-tabular">
                   {sales.todayOrdersCount > 0
-                    ? `${sales.todayOrdersCount}+`
+                    ? `${sales.todayOrdersCount}`
                     : orderStatus.awaitingPickupCount > 0
                     ? `${orderStatus.awaitingPickupCount}`
-                    : "0"} Orders
-                </strong>
-                , Today
+                    : "0"} orders
+                </strong>{" "}
+                today
               </span>
               {shop?.shopName && (
-                <>
-                  <span className="text-slate-300">•</span>
-                  <span className="font-semibold text-slate-700">{shop.shopName}</span>
-                </>
+                <span className="font-medium text-slate-200">{shop.shopName}</span>
               )}
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <div className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 flex items-center gap-2 shadow-2xs">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
-              <span>
+            <div className="px-4 py-2 bg-[var(--ink-elevated)] border border-[var(--ink-border)] rounded-full text-xs font-medium text-[var(--ink-text)] flex items-center gap-2">
+              <Calendar className="w-3.5 h-3.5 text-[var(--commerce-glow)]" aria-hidden="true" />
+              <span className="num-tabular">
                 {new Date().toLocaleDateString("en-GB", {
                   day: "2-digit",
                   month: "short",
@@ -1614,45 +1610,45 @@ function VendorDashboard() {
         {/* ================= SECTION 1: RETAILLET HERO METRIC CARDS ================= */}
         {shop && (
           <div className="space-y-6">
-            {/* Top 4 Vibrant Hero Metric Cards */}
+            {/* Top 4 Editorial Hero Metric Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {/* Card 1: Warm Orange (Total Sales) */}
-              <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+              {/* Card 1: Obsidian (Today's Sales) */}
+              <div className="retaillet-card-orange dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                    <FileText className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                    <FileText className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                  <span className="inline-flex items-center text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
                     Today
                   </span>
                 </div>
-                <div className="mt-4">
-                  <p className="text-xs font-bold text-white/80">Today's Sales</p>
-                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                <div className="mt-5">
+                  <p className="text-xs font-medium text-white/80">Today's sales</p>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                     ₹{parseFloat(sales.today || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                   </h3>
-                  <p className="text-[11px] text-white/80 mt-1 font-medium">
+                  <p className="text-xs text-white/75 mt-1">
                     {sales.todayOrdersCount} verified order{sales.todayOrdersCount === 1 ? "" : "s"} today
                   </p>
                 </div>
               </div>
 
-              {/* Card 2: Dark Navy (Active Orders / Returns) */}
-              <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+              {/* Card 2: Slate (Active Counter Pickups) */}
+              <div className="retaillet-card-navy dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
-                    <Repeat className="w-5 h-5 text-slate-200" />
+                  <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-slate-100 shrink-0 border border-white/10">
+                    <Repeat className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-500/25 text-amber-100 px-2.5 py-1 rounded-full border border-amber-400/30">
+                  <span className="inline-flex items-center text-xs font-medium bg-amber-500/25 text-amber-100 px-2.5 py-0.5 rounded-full border border-amber-400/25">
                     Pending
                   </span>
                 </div>
-                <div className="mt-4">
-                  <p className="text-xs font-bold text-slate-300">Active Counter Pickups</p>
-                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                <div className="mt-5">
+                  <p className="text-xs font-medium text-slate-300">Active counter pickups</p>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                     {orderStatus.awaitingPickupCount || 0}
                   </h3>
-                  <p className="text-[11px] text-slate-300 mt-1 font-medium">
+                  <p className="text-xs text-slate-300 mt-1">
                     {orderStatus.pendingPaymentCount > 0
                       ? `${orderStatus.pendingPaymentCount} UPI verification pending`
                       : "Ready at counter for pickup"}
@@ -1660,170 +1656,170 @@ function VendorDashboard() {
                 </div>
               </div>
 
-              {/* Card 3: Mint / Teal (Total Purchase / Monthly) */}
-              <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+              {/* Card 3: Deep Forest (Monthly Revenue) */}
+              <div className="retaillet-card-teal dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                    <Gift className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                    <Gift className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                  <span className="inline-flex items-center text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
                     30 days
                   </span>
                 </div>
-                <div className="mt-4">
-                  <p className="text-xs font-bold text-white/80">Monthly Revenue</p>
-                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                <div className="mt-5">
+                  <p className="text-xs font-medium text-white/80">Monthly revenue</p>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                     ₹{parseFloat(sales.monthly || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                   </h3>
-                  <p className="text-[11px] text-white/80 mt-1 font-medium">
+                  <p className="text-xs text-white/75 mt-1">
                     Rolling 30 days verified turnover
                   </p>
                 </div>
               </div>
 
-              {/* Card 4: Royal Blue (Total Settlements) */}
-              <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+              {/* Card 4: Forest Emerald (Verified Settlements) */}
+              <div className="retaillet-card-blue dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                    <ShieldCheck className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                    <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                  <span className="inline-flex items-center text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
                     Lifetime
                   </span>
                 </div>
-                <div className="mt-4">
-                  <p className="text-xs font-bold text-white/80">Verified Settlements</p>
-                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+                <div className="mt-5">
+                  <p className="text-xs font-medium text-white/80">Verified settlements</p>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                     ₹{parseFloat(sales.total || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                   </h3>
-                  <p className="text-[11px] text-white/80 mt-1 font-medium">
+                  <p className="text-xs text-white/75 mt-1">
                     {orderStatus.totalVerifiedOrders || 0} lifetime completed sales
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* ================= SECONDARY CLEAN METRIC CARDS (Retaillet Row 2) ================= */}
+            {/* ================= SECONDARY CLEAN METRIC CARDS (honest captions) ================= */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {/* Sub-Card 1: Profit */}
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+              <div className="surface-card-interactive rounded-2xl p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                    <h4 className="font-display text-xl font-bold text-[var(--foreground)] num-tabular">
                       ₹{parseFloat(sales.todayProfit || 0).toFixed(2)}
                     </h4>
-                    <p className="text-xs font-bold text-slate-400 mt-0.5">Today Profit</p>
+                    <p className="text-xs font-medium text-[var(--muted-foreground)] mt-0.5">Today profit</p>
                   </div>
-                  <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <Layers className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-[var(--commerce-green-soft)] text-[var(--commerce-green-deep)] flex items-center justify-center">
+                    <Layers className="w-5 h-5" aria-hidden="true" />
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-emerald-600 font-bold flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5" /> +35% vs Last Month
+                <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
+                  <span className="text-[var(--muted-foreground)] font-medium">
+                    Verified today
                   </span>
-                  <Link to="/vendor/orders" className="text-slate-400 hover:text-slate-700 font-bold underline">
-                    View All
+                  <Link to="/vendor/orders" className="text-[var(--commerce-green-deep)] hover:underline font-semibold">
+                    View orders
                   </Link>
                 </div>
               </div>
 
               {/* Sub-Card 2: Pending Invoices / UPI Due */}
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+              <div className="surface-card-interactive rounded-2xl p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                    <h4 className="font-display text-xl font-bold text-[var(--foreground)] num-tabular">
                       {orderStatus.pendingPaymentCount} Pending
                     </h4>
-                    <p className="text-xs font-bold text-slate-400 mt-0.5">Awaiting UPI Verification</p>
+                    <p className="text-xs font-medium text-[var(--muted-foreground)] mt-0.5">Awaiting UPI verification</p>
                   </div>
-                  <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
-                    <Clock className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <Clock className="w-5 h-5" aria-hidden="true" />
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-rose-600 font-bold flex items-center gap-1">
-                    <TrendingDown className="w-3.5 h-3.5" /> -19% vs Last Month
+                <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
+                  <span className="text-[var(--muted-foreground)] font-medium">
+                    Manual check required
                   </span>
-                  <Link to="/vendor/orders" className="text-slate-400 hover:text-slate-700 font-bold underline">
-                    View All
+                  <Link to="/vendor/orders" className="text-[var(--commerce-green-deep)] hover:underline font-semibold">
+                    Review
                   </Link>
                 </div>
               </div>
 
               {/* Sub-Card 3: Total Expenses / Inventory Cost */}
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+              <div className="surface-card-interactive rounded-2xl p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                    <h4 className="font-display text-xl font-bold text-[var(--foreground)] num-tabular">
                       ₹{Math.max(0, parseFloat(sales.today || 0) - parseFloat(sales.todayProfit || 0)).toFixed(2)}
                     </h4>
-                    <p className="text-xs font-bold text-slate-400 mt-0.5">Estimated Goods Cost</p>
+                    <p className="text-xs font-medium text-[var(--muted-foreground)] mt-0.5">Estimated goods cost</p>
                   </div>
-                  <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <DollarSign className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-[var(--secondary)] text-[var(--foreground)] flex items-center justify-center">
+                    <DollarSign className="w-5 h-5" aria-hidden="true" />
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-emerald-600 font-bold flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5" /> +41% vs Last Month
+                <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
+                  <span className="text-[var(--muted-foreground)] font-medium">
+                    Estimated cost basis
                   </span>
-                  <Link to="/vendor/products" className="text-slate-400 hover:text-slate-700 font-bold underline">
-                    View All
+                  <Link to="/vendor/products" className="text-[var(--commerce-green-deep)] hover:underline font-semibold">
+                    Products
                   </Link>
                 </div>
               </div>
 
               {/* Sub-Card 4: Walk-in Counter Sales */}
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition">
+              <div className="surface-card-interactive rounded-2xl p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xl font-black text-slate-900 font-mono">
+                    <h4 className="font-display text-xl font-bold text-[var(--foreground)] num-tabular">
                       ₹{parseFloat(channels.walkInAmount || 0).toFixed(2)}
                     </h4>
-                    <p className="text-xs font-bold text-slate-400 mt-0.5">Walk-in Counter ({channels.walkInCount})</p>
+                    <p className="text-xs font-medium text-[var(--muted-foreground)] mt-0.5">Walk-in counter ({channels.walkInCount})</p>
                   </div>
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                    <Store className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-[var(--secondary)] text-[var(--foreground)] flex items-center justify-center">
+                    <Store className="w-5 h-5" aria-hidden="true" />
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 font-bold flex items-center gap-1">
+                <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
+                  <span className="text-[var(--muted-foreground)] font-medium num-tabular">
                     Online: ₹{parseFloat(channels.onlineAmount || 0).toFixed(2)}
                   </span>
-                  <Link to="/vendor/pos" className="text-slate-400 hover:text-slate-700 font-bold underline">
+                  <Link to="/vendor/pos" className="text-[var(--commerce-green-deep)] hover:underline font-semibold">
                     POS
                   </Link>
                 </div>
               </div>
             </div>
 
-            {/* ================= ANALYTICS & OVERVIEW (Retaillet Main Graph & Donut) ================= */}
+            {/* ================= ANALYTICS & OVERVIEW ================= */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               {/* Left 2 Cols: Sales & Purchase Chart */}
-              <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="lg:col-span-2 bg-[var(--card)] rounded-2xl p-6 border border-[var(--border)] shadow-xs flex flex-col justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold">
-                      <ShoppingBag className="w-4 h-4" />
+                    <div className="w-8 h-8 rounded-lg bg-[var(--commerce-green-soft)] text-[var(--commerce-green-deep)] flex items-center justify-center">
+                      <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
-                      <h4 className="font-black text-slate-900 text-sm tracking-tight">Sales & Turnover</h4>
-                      <p className="text-[11px] text-slate-400">Comparing store sales across cycles</p>
+                      <h4 className="font-display font-bold text-[var(--foreground)] text-sm tracking-tight">Sales & turnover</h4>
+                      <p className="text-xs text-[var(--muted-foreground)]">Comparing store sales across cycles</p>
                     </div>
                   </div>
 
                   {/* Timeframe Chips: 1D, 1W, 1M, 3M, 6M, 1Y */}
-                  <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-2xl border border-slate-200/70 text-xs font-bold">
+                  <div className="flex items-center gap-1 bg-[var(--secondary)] p-1 rounded-full border border-[var(--border)] text-xs font-semibold">
                     {["1D", "1W", "1M", "3M", "6M", "1Y"].map((tf) => (
                       <button
                         key={tf}
                         type="button"
                         onClick={() => setChartTimeframe(tf)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] transition cursor-pointer font-bold ${
+                        className={`px-2.5 py-1 rounded-full text-xs transition-colors cursor-pointer font-semibold ${
                           chartTimeframe === tf
-                            ? "bg-orange-500 text-white shadow-xs"
-                            : "text-slate-500 hover:text-slate-800"
+                            ? "bg-[var(--commerce-green)] text-white shadow-xs"
+                            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                         }`}
                       >
                         {tf}

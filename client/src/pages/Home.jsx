@@ -70,13 +70,13 @@ function Home() {
             )}
 
             <nav aria-label="Sections" className="hidden md:flex items-center gap-6 text-sm text-[var(--ink-muted)]">
-              <a href="#how-it-works" className="hover:text-[var(--ink-text)] transition-colors">
+              <a href="#how-it-works" className="nav-link-underline hover:text-[var(--ink-text)] transition-colors">
                 How it works
               </a>
-              <a href="#for-shoppers" className="hover:text-[var(--ink-text)] transition-colors">
+              <a href="#for-shoppers" className="nav-link-underline hover:text-[var(--ink-text)] transition-colors">
                 For shoppers
               </a>
-              <a href="#for-vendors" className="hover:text-[var(--ink-text)] transition-colors">
+              <a href="#for-vendors" className="nav-link-underline hover:text-[var(--ink-text)] transition-colors">
                 For vendors
               </a>
             </nav>
@@ -86,7 +86,7 @@ function Home() {
             {authenticatedRole ? (
               <Link
                 to={dashboardPath}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-xs sm:text-sm h-10 px-5 transition-colors"
+                className="commerce-pill-light group text-xs sm:text-sm h-10 px-5"
               >
                 <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
                 <span>Dashboard</span>
@@ -95,15 +95,16 @@ function Home() {
               <>
                 <Link
                   to="/customer/login"
-                  className="inline-flex items-center justify-center rounded-full text-[var(--ink-text)] hover:bg-[var(--ink-elevated)] font-medium text-xs sm:text-sm h-10 px-4 transition-colors whitespace-nowrap"
+                  className="commerce-pill-outline-dark text-xs sm:text-sm h-10 px-4"
                 >
-                  Sign in
+                  Customer sign in
                 </Link>
                 <Link
                   to="/vendor/register"
-                  className="inline-flex items-center justify-center rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-xs sm:text-sm h-10 px-5 transition-colors whitespace-nowrap"
+                  className="commerce-pill-light group text-xs sm:text-sm h-10 px-5"
                 >
-                  Open a shop
+                  <span>Open a shop</span>
+                  <ArrowRight className="w-3.5 h-3.5 commerce-arrow" aria-hidden="true" />
                 </Link>
               </>
             )}
@@ -112,30 +113,35 @@ function Home() {
       </header>
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        {/* Band 1: Full-Bleed Obsidian Hero — Single primary action + Editorial Storefront Photo */}
+        {/* Band 1: Full-Bleed Obsidian Hero — Clear positioning + Editorial Storefront Photo */}
         <section className="commerce-hero-surface border-b border-[var(--ink-border)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6 text-left min-w-0">
-              <h1 className="fluid-h1 font-bold text-[var(--ink-text)]">
+              <h1 className="fluid-h1 font-bold text-[var(--ink-text)] hero-fade-up">
                 Your neighborhood shops, ready for counter pickup.
               </h1>
-              <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-xl">
-                Find registered stores within 2 km, pay the owner straight by UPI or cash, and collect with a pickup ID once payment is confirmed.
+              <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-xl hero-fade-up-delay">
+                Sign in to browse registered stores within 2 km, pay the owner straight by UPI or cash, and collect with a pickup ID once payment is confirmed.
               </p>
 
-              <div className="pt-2">
-                <Link
-                  to="/shops"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-sm h-12 px-7 transition-colors"
-                >
-                  <MapPin className="w-4 h-4" aria-hidden="true" />
-                  <span>Find nearby shops</span>
-                </Link>
-              </div>
+              <ul className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-slate-200 hero-fade-up-delay">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
+                  <span>Registered local shops</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
+                  <span>Zero gateway fees</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--commerce-glow)] shrink-0" aria-hidden="true" />
+                  <span>Counter pickup IDs</span>
+                </li>
+              </ul>
             </div>
 
-            <div className="lg:col-span-6 min-w-0">
-              <figure className="rounded-3xl overflow-hidden border border-[var(--ink-border)] bg-[var(--ink-surface)] shadow-2xl">
+            <div className="lg:col-span-6 min-w-0 hero-media-in">
+              <figure className="editorial-frame border border-[var(--ink-border)] bg-[var(--ink-surface)] shadow-2xl">
                 <img
                   src={heroStorefrontLg}
                   srcSet={`${heroStorefrontSm} 560w, ${heroStorefrontLg} 960w`}
@@ -218,7 +224,7 @@ function Home() {
         <section id="for-shoppers" className="bg-[var(--card)] border-b border-[var(--border)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6 min-w-0">
-              <figure className="rounded-3xl overflow-hidden border border-[var(--border)] bg-[var(--background)] shadow-sm">
+              <figure className="editorial-frame border border-[var(--border)] bg-[var(--background)] shadow-sm">
                 <img
                   src={customerPickupLg}
                   srcSet={`${customerPickupSm} 560w, ${customerPickupLg} 960w`}
@@ -258,10 +264,10 @@ function Home() {
               <div className="pt-2">
                 <Link
                   to="/customer/register"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--commerce-green)] hover:bg-[var(--commerce-green-hover)] text-white font-semibold text-sm h-11 px-6 transition-colors"
+                  className="commerce-pill-green group text-sm h-11 px-6"
                 >
                   <span>Create shopper account</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 commerce-arrow" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -296,16 +302,17 @@ function Home() {
               <div className="pt-2">
                 <Link
                   to="/vendor/login"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink-text)] text-[var(--ink-canvas)] hover:bg-white font-semibold text-sm h-11 px-6 transition-colors"
+                  className="commerce-pill-light group text-sm h-11 px-6"
                 >
                   <Store className="w-4 h-4" aria-hidden="true" />
                   <span>Vendor sign in</span>
+                  <ArrowRight className="w-4 h-4 commerce-arrow" aria-hidden="true" />
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-6 order-1 lg:order-2 min-w-0">
-              <figure className="rounded-3xl overflow-hidden border border-[var(--ink-border)] bg-[var(--ink-surface)] shadow-2xl">
+              <figure className="editorial-frame border border-[var(--ink-border)] bg-[var(--ink-surface)] shadow-2xl">
                 <img
                   src={vendorCounterLg}
                   srcSet={`${vendorCounterSm} 560w, ${vendorCounterLg} 960w`}

@@ -9,13 +9,11 @@ function Button({
 }) {
   const isEmerald = variant === "emerald";
 
-  const bgClasses = loading
-    ? isEmerald
-      ? "bg-emerald-500/70 text-white cursor-not-allowed"
-      : "bg-blue-500/70 text-white cursor-not-allowed"
-    : isEmerald
-    ? "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-xs"
-    : "bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-xs";
+  const styleClass = loading
+    ? "opacity-70 cursor-not-allowed pointer-events-none"
+    : "";
+
+  const pillClass = isEmerald ? "commerce-pill-green" : "commerce-pill-dark";
 
   return (
     <button
@@ -23,7 +21,7 @@ function Button({
       onClick={onClick}
       disabled={loading}
       aria-busy={loading || undefined}
-      className={`w-full min-h-[44px] px-4 rounded-xl font-semibold text-sm transition-[background-color,box-shadow,transform,opacity] duration-150 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] ${bgClasses}`}
+      className={`w-full min-h-[44px] px-5 text-sm ${pillClass} ${styleClass}`}
     >
       {loading ? (
         <>

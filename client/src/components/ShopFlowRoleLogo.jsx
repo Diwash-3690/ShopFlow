@@ -87,15 +87,15 @@ function ShopFlowRoleLogo({
       }
     >
       {effectiveRole === "ADMIN" ? (
-        <span className="w-8 h-8 rounded-xl bg-slate-800 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+        <span className="w-8 h-8 rounded-lg bg-[var(--ink-elevated)] border border-[var(--ink-border)] text-[var(--commerce-glow)] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
           <ShieldCheck className="w-4 h-4" aria-hidden="true" />
         </span>
       ) : effectiveRole === "VENDOR" ? (
-        <span className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+        <span className="w-8 h-8 rounded-lg bg-[var(--ink-canvas)] border border-[var(--ink-border)] text-[var(--commerce-glow)] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
           <Store className="w-4 h-4" aria-hidden="true" />
         </span>
       ) : (
-        <span className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+        <span className="w-8 h-8 rounded-lg bg-[var(--commerce-green)] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
           <ShoppingBag className="w-4 h-4" aria-hidden="true" />
         </span>
       )}
@@ -109,20 +109,20 @@ function ShopFlowRoleLogo({
       </span>
 
       {effectiveRole === "ADMIN" ? (
-        <Badge className="bg-slate-800 text-white font-semibold text-xs py-0.5 px-2 border-0">
+        <Badge className="bg-[var(--ink-elevated)] text-[var(--ink-text)] font-semibold text-xs py-0.5 px-2 border border-[var(--ink-border)]">
           Admin
         </Badge>
       ) : effectiveRole === "VENDOR" ? (
         <Badge
           variant="secondary"
-          className="text-xs font-semibold py-0.5 px-2 bg-blue-50 text-blue-700 border-blue-200"
+          className="text-xs font-semibold py-0.5 px-2 bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]"
         >
           Vendor
         </Badge>
       ) : (
         <Badge
           variant="success"
-          className="text-xs font-semibold py-0.5 px-2 bg-emerald-50 text-emerald-800 border-emerald-200"
+          className="text-xs font-semibold py-0.5 px-2 bg-[var(--commerce-green-soft)] text-[var(--commerce-green-deep)] border border-[var(--commerce-green-border)]"
         >
           Customer
         </Badge>

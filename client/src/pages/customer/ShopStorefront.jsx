@@ -486,24 +486,25 @@ function ShopStorefront() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-dvh bg-[var(--background)] flex flex-col font-sans text-[var(--foreground)]">
       {/* Top Navigation */}
-      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between shadow-2xs">
+      <nav aria-label="Storefront" className="bg-[var(--ink-canvas)]/95 backdrop-blur-md border-b border-[var(--ink-border)] px-4 sm:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/shops")}
-            className="h-9 w-9 text-slate-500 hover:text-slate-900 rounded-xl"
+            aria-label="Back to shops"
+            className="h-9 w-9 text-[var(--ink-muted)] hover:text-white hover:bg-[var(--ink-elevated)] rounded-full"
             title="Back to shops"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           </Button>
           <div>
-            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight">
+            <h1 className="font-display text-base sm:text-lg font-bold text-white tracking-tight leading-tight">
               {shop.shopName}
             </h1>
-            <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">
+            <span className="text-[11px] font-mono font-semibold bg-[var(--ink-elevated)] text-[var(--ink-muted)] px-1.5 py-0.5 rounded border border-[var(--ink-border)]">
               {shop.shopId}
             </span>
           </div>
@@ -512,52 +513,54 @@ function ShopStorefront() {
         <div className="flex items-center gap-4">
           <ShopFlowRoleLogo
             role="CUSTOMER"
+            variant="dark"
             isDirty={totalCount > 0 || isCartOpen || !!upiOrderData}
             customWarningMessage="You have an active cart or pending order at this shop. Do you want to leave without completing your order? Click Cancel to stay."
             className="hidden sm:inline-flex"
           />
 
           {/* Cart Button */}
-          <Button
+          <button
+            type="button"
             onClick={() => setIsCartOpen(true)}
-            className="relative bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-9 rounded-xl font-bold text-xs shadow-xs gap-2"
+            className="commerce-pill-green px-4 h-10 text-xs sm:text-sm"
           >
-            <ShoppingBag className="w-4 h-4" />
+            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
             <span>Cart</span>
             {totalCount > 0 && (
-              <span className="bg-white text-emerald-800 rounded-full px-1.5 py-0.2 text-[10px] font-black ml-0.5">
+              <span className="bg-white text-[var(--commerce-green-deep)] rounded-full px-1.5 py-0.5 text-[11px] font-bold num-tabular">
                 {totalCount}
               </span>
             )}
-          </Button>
+          </button>
         </div>
       </nav>
 
       {/* Store Header Banner */}
-      <header className="bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-6">
+      <header className="bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-6 lg:px-8 py-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Badge variant="success" className="text-[10px] font-bold py-0.5 px-2">
-                <ShieldCheck className="w-3 h-3 mr-1" /> Verified Merchant
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="success" className="text-xs font-semibold py-0.5 px-2.5 bg-[var(--commerce-green-soft)] text-[var(--commerce-green-deep)] border-[var(--commerce-green-border)]">
+                <ShieldCheck className="w-3 h-3 mr-1" aria-hidden="true" /> Registered merchant
               </Badge>
               {shop.upiId && (
-                <Badge variant="purple" className="text-[10px] font-mono font-bold py-0.5 px-2">
+                <Badge variant="outline" className="text-xs font-mono font-semibold py-0.5 px-2.5 bg-[var(--secondary)] text-[var(--foreground)] border-[var(--border)]">
                   UPI: {shop.upiId}
                 </Badge>
               )}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--foreground)] tracking-tight">
               {shop.shopName}
             </h2>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 pt-0.5">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)] pt-0.5">
               <span className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                <MapPin className="w-3.5 h-3.5 text-[var(--commerce-green)]" aria-hidden="true" />
                 <span>{shop.address}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-slate-400" />
-                <span className="font-mono text-[11px]">{shop.contactNumber}</span>
+                <Phone className="w-3.5 h-3.5 text-[var(--muted-foreground)]" aria-hidden="true" />
+                <span className="num-tabular">{shop.contactNumber}</span>
               </span>
             </div>
           </div>
@@ -789,14 +792,14 @@ function ShopStorefront() {
                   className="h-full"
                 >
                   <Card
-                    className={`h-full rounded-2xl overflow-hidden flex flex-col transition-shadow duration-300 bg-white group ${
+                    className={`h-full rounded-2xl overflow-hidden flex flex-col surface-card-interactive group ${
                       p.isMostSelling
-                        ? "border-amber-300 shadow-md ring-2 ring-amber-400/20 hover:border-amber-400 hover:shadow-xl"
-                        : "border-slate-200/90 shadow-2xs hover:shadow-xl hover:border-slate-300"
+                        ? "border-amber-300 shadow-sm ring-1 ring-amber-400/25 hover:border-amber-400"
+                        : ""
                     }`}
                   >
                     {/* Product Image with fixed aspect ratio (CLS=0), lazy load & WebP negotiation */}
-                    <div className="aspect-[4/3] w-full bg-slate-100 flex items-center justify-center overflow-hidden relative">
+                    <div className="editorial-frame rounded-none aspect-[4/3] w-full bg-[var(--secondary)] flex items-center justify-center relative">
                       <OptimizedImage
                         src={p.imageUrl}
                         alt={p.name}
@@ -804,7 +807,7 @@ function ShopStorefront() {
                         height={300}
                         aspectRatio="4 / 3"
                         priority={Boolean(p.isMostSelling)}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                        className="w-full h-full object-cover"
                         fallbackIcon={<Package className="w-10 h-10 text-slate-300" aria-hidden="true" />}
                       />
                       {/* Most Selling Badge */}
@@ -854,7 +857,7 @@ function ShopStorefront() {
                       <p className="text-[10px] font-bold text-slate-400">
                         {p.categoryName || p.category?.name || "General"}
                       </p>
-                      <h3 className="font-bold text-slate-900 text-sm line-clamp-1 mt-0.5 group-hover:text-blue-600 transition-colors">
+                      <h3 className="font-display font-bold text-[var(--foreground)] text-sm line-clamp-1 mt-0.5 group-hover:text-[var(--commerce-green-deep)] transition-colors">
                         {p.name}
                       </h3>
                       {p.description && (
@@ -934,13 +937,14 @@ function ShopStorefront() {
                         )}
                       </div>
                     ) : (
-                      <Button
+                      <button
+                        type="button"
                         onClick={() => handleAddToCart(p)}
-                        className="w-full bg-slate-900 hover:bg-emerald-600 text-white font-bold h-9 rounded-xl text-xs gap-1.5 shadow-xs cursor-pointer active:scale-[0.98] transition"
+                        className="w-full commerce-pill-dark hover:bg-[var(--commerce-green)] h-10 text-xs sm:text-sm"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Add to Cart</span>
-                      </Button>
+                        <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Add to cart</span>
+                      </button>
                     )}
                   </CardContent>
                 </Card>

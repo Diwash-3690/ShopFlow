@@ -348,7 +348,7 @@ export default function AdminDashboard() {
             title="Refresh Live Data"
             className="h-8 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 gap-1.5 cursor-pointer text-xs font-bold"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-purple-600" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[var(--commerce-green)]" : ""}`} aria-hidden="true" />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
           <Button
@@ -367,25 +367,24 @@ export default function AdminDashboard() {
       }
     >
       <div className="space-y-6">
-        {/* ================= RETAILLET WELCOME & DATE HEADER ================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        {/* ================= EDITORIAL WELCOME HEADER ================= */}
+        <div className="commerce-hero-surface rounded-3xl border border-[var(--ink-border)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm hero-fade-up">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
               Welcome, {admin?.name || "Super Admin"}
             </h1>
-            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
-              <span>Platform Administrative & Governance Control Center</span>
-              <span className="text-slate-300">•</span>
-              <span className="font-semibold text-purple-700 flex items-center gap-1 font-mono">
-                <Shield className="w-3 h-3" /> {admin?.email}
+            <p className="text-sm text-[var(--ink-muted)] flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>Platform governance and moderation console</span>
+              <span className="font-medium text-[var(--commerce-glow)] flex items-center gap-1.5 font-mono text-xs">
+                <Shield className="w-3.5 h-3.5" aria-hidden="true" /> {admin?.email}
               </span>
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <div className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 flex items-center gap-2 shadow-2xs">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span>
+            <div className="px-4 py-2 bg-[var(--ink-elevated)] border border-[var(--ink-border)] rounded-full text-xs font-medium text-[var(--ink-text)] flex items-center gap-2">
+              <Clock className="w-3.5 h-3.5 text-[var(--commerce-glow)]" aria-hidden="true" />
+              <span className="num-tabular">
                 {new Date().toLocaleDateString("en-GB", {
                   day: "2-digit",
                   month: "short",
@@ -396,87 +395,87 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* ================= RETAILLET 4 HERO CARDS FOR ADMIN ================= */}
+        {/* ================= EDITORIAL KPI CARDS FOR ADMIN ================= */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {/* Card 1: Warm Orange (Total Registered Shops) */}
-          <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+          {/* Card 1: Obsidian (Total Registered Shops) */}
+          <div className="retaillet-card-orange dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                <Store className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                <Store className="w-5 h-5" aria-hidden="true" />
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
-                <TrendingUp className="w-3 h-3" /> Verified
+              <span className="inline-flex items-center gap-1 text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
+                <TrendingUp className="w-3 h-3" aria-hidden="true" /> Verified
               </span>
             </div>
-            <div className="mt-4">
-              <p className="text-xs font-bold text-white/80">Registered Shops</p>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+            <div className="mt-5">
+              <p className="text-xs font-medium text-white/80">Registered shops</p>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                 {stats?.shops?.total ?? shops.length}
               </h3>
-              <p className="text-[11px] text-white/80 mt-1 font-medium">
+              <p className="text-xs text-white/75 mt-1">
                 {stats?.shops?.active ?? shops.filter((s) => s.isActive).length} active local merchants
               </p>
             </div>
           </div>
 
-          {/* Card 2: Dark Navy (Customer Accounts) */}
-          <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+          {/* Card 2: Slate (Customer Accounts) */}
+          <div className="retaillet-card-navy dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
-                <Users className="w-5 h-5 text-slate-200" />
+              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-slate-100 shrink-0 border border-white/10">
+                <Users className="w-5 h-5" aria-hidden="true" />
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/20 text-slate-200 px-2.5 py-1 rounded-full border border-white/10">
+              <span className="inline-flex items-center text-xs font-medium bg-white/15 text-slate-100 px-2.5 py-0.5 rounded-full border border-white/10">
                 Accounts
               </span>
             </div>
-            <div className="mt-4">
-              <p className="text-xs font-bold text-slate-300">Shopper Accounts</p>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+            <div className="mt-5">
+              <p className="text-xs font-medium text-slate-300">Shopper accounts</p>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                 {stats?.customers?.total ?? customers.length}
               </h3>
-              <p className="text-[11px] text-slate-300 mt-1 font-medium">
+              <p className="text-xs text-slate-300 mt-1">
                 {stats?.customers?.active ?? customers.filter((c) => c.isActive).length} active buyers
               </p>
             </div>
           </div>
 
-          {/* Card 3: Mint / Teal (Platform Total Orders) */}
-          <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+          {/* Card 3: Deep Forest (Platform Total Orders) */}
+          <div className="retaillet-card-teal dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                <ShoppingBag className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                <ShoppingBag className="w-5 h-5" aria-hidden="true" />
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+              <span className="inline-flex items-center text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
                 Turnover
               </span>
             </div>
-            <div className="mt-4">
-              <p className="text-xs font-bold text-white/80">Platform Orders</p>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+            <div className="mt-5">
+              <p className="text-xs font-medium text-white/80">Platform orders</p>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                 {stats?.orders?.total ?? 0}
               </h3>
-              <p className="text-[11px] text-white/80 mt-1 font-medium">
+              <p className="text-xs text-white/75 mt-1">
                 Verified counter pickup settlements
               </p>
             </div>
           </div>
 
-          {/* Card 4: Royal Blue (Incidents & Reports) */}
-          <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+          {/* Card 4: Forest Emerald (Incidents & Reports) */}
+          <div className="retaillet-card-blue dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                <AlertTriangle className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                <AlertTriangle className="w-5 h-5" aria-hidden="true" />
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+              <span className="inline-flex items-center text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
                 Moderation
               </span>
             </div>
-            <div className="mt-4">
-              <p className="text-xs font-bold text-white/80">Platform Reports</p>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+            <div className="mt-5">
+              <p className="text-xs font-medium text-white/80">Platform reports</p>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                 {stats?.reports?.total ?? reports.length}
               </h3>
-              <p className="text-[11px] text-white/80 mt-1 font-medium">
+              <p className="text-xs text-white/75 mt-1">
                 {stats?.reports?.pending ?? 0} pending review
               </p>
             </div>
@@ -497,15 +496,16 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Main Content Area */}
+        {/* Main Content Area — Obsidian Governance Shell (fixes contrast on light canvas) */}
+        <div className="bg-[var(--ink-canvas)] border border-[var(--ink-border)] rounded-3xl p-4 sm:p-6 shadow-md text-[var(--ink-text)]">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-            <TabsList className="bg-slate-900 border border-slate-800 p-1 rounded-2xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--ink-border)] pb-4">
+            <TabsList className="bg-[var(--ink-surface)] border border-[var(--ink-border)] p-1 rounded-2xl flex-wrap h-auto">
               <TabsTrigger
                 value="reports"
-                className="gap-2 data-[state=active]:bg-rose-600 data-[state=active]:text-white text-slate-400"
+                className="gap-2 rounded-xl data-[state=active]:bg-rose-600 data-[state=active]:text-white text-[var(--ink-muted)] hover:text-white transition-colors"
               >
-                <AlertTriangle className="w-3.5 h-3.5" />
+                <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reports & Misbehaviour</span>
                 {stats?.reports?.pending > 0 && (
                   <Badge variant="destructive" className="ml-1 px-1.5 py-0 text-[10px] bg-rose-500">
@@ -516,39 +516,39 @@ export default function AdminDashboard() {
 
               <TabsTrigger
                 value="shops"
-                className="gap-2 data-[state=active]:bg-indigo-600 data-[state=active]:text-white text-slate-400"
+                className="gap-2 rounded-xl data-[state=active]:bg-[var(--commerce-green)] data-[state=active]:text-white text-[var(--ink-muted)] hover:text-white transition-colors"
               >
-                <Store className="w-3.5 h-3.5" />
+                <Store className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Shop Moderation</span>
-                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px] bg-slate-800 text-slate-300">
+                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px] bg-[var(--ink-elevated)] text-slate-200">
                   {shops.length}
                 </Badge>
               </TabsTrigger>
 
               <TabsTrigger
                 value="customers"
-                className="gap-2 data-[state=active]:bg-indigo-600 data-[state=active]:text-white text-slate-400"
+                className="gap-2 rounded-xl data-[state=active]:bg-[var(--commerce-green)] data-[state=active]:text-white text-[var(--ink-muted)] hover:text-white transition-colors"
               >
-                <Users className="w-3.5 h-3.5" />
+                <Users className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Customer Accounts</span>
-                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px] bg-slate-800 text-slate-300">
+                <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px] bg-[var(--ink-elevated)] text-slate-200">
                   {customers.length}
                 </Badge>
               </TabsTrigger>
 
               <TabsTrigger
                 value="overview"
-                className="gap-2 data-[state=active]:bg-emerald-600 data-[state=active]:text-white text-slate-400"
+                className="gap-2 rounded-xl data-[state=active]:bg-[var(--commerce-green)] data-[state=active]:text-white text-[var(--ink-muted)] hover:text-white transition-colors"
               >
-                <BarChart3 className="w-3.5 h-3.5" />
+                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Metrics & KPIs</span>
               </TabsTrigger>
 
               <TabsTrigger
                 value="ops"
-                className="gap-2 data-[state=active]:bg-sky-600 data-[state=active]:text-white text-slate-400"
+                className="gap-2 rounded-xl data-[state=active]:bg-[var(--commerce-green)] data-[state=active]:text-white text-[var(--ink-muted)] hover:text-white transition-colors"
               >
-                <Activity className="w-3.5 h-3.5" />
+                <Activity className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>System Health & p95</span>
               </TabsTrigger>
             </TabsList>
@@ -579,10 +579,10 @@ export default function AdminDashboard() {
                     size="sm"
                     variant={reportFilter === st ? "default" : "outline"}
                     onClick={() => handleFilterReports(st)}
-                    className={`text-xs rounded-xl ${
+                    className={`text-xs rounded-full ${
                       reportFilter === st
-                        ? "bg-indigo-600 text-white border-transparent"
-                        : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+                        ? "bg-[var(--commerce-green)] text-white border-transparent hover:bg-[var(--commerce-green-hover)]"
+                        : "bg-[var(--ink-surface)] border-[var(--ink-border)] text-[var(--ink-muted)] hover:text-white"
                     }`}
                   >
                     {st.replace("_", " ")}
@@ -1324,6 +1324,7 @@ export default function AdminDashboard() {
             )}
           </TabsContent>
         </Tabs>
+        </div>
 
       {/* Ticket Management Dialog */}
       <Dialog open={!!selectedReport} onOpenChange={(open) => !open && setSelectedReport(null)}>

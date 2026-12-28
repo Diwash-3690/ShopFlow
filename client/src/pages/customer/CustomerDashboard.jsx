@@ -445,30 +445,29 @@ function CustomerDashboard() {
       }
     >
       <div className="space-y-6">
-        {/* ================= RETAILLET WELCOME & DATE HEADER ================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        {/* ================= EDITORIAL WELCOME HEADER ================= */}
+        <div className="commerce-hero-surface rounded-3xl border border-[var(--ink-border)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm hero-fade-up">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
               Welcome, {customer?.name || "Shopper"}
             </h1>
-            <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
+            <p className="text-sm text-[var(--ink-muted)] flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
-                You have{" "}
-                <strong className="text-orange-600 font-black">
+                <strong className="text-white font-semibold num-tabular">
                   {activeOrders.length} active pickup{activeOrders.length === 1 ? "" : "s"}
                 </strong>{" "}
-                ready at counters
+                in progress
               </span>
-              <span className="text-slate-300">•</span>
-              <span className="font-semibold text-emerald-700 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" />
-                {customer?.emailVerified ? "Mobile & Email Verified" : "Mobile Verified"}
+              <span className="font-medium text-[var(--commerce-glow)] flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                {customer?.emailVerified ? "Mobile & email verified" : "Mobile verified"}
               </span>
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <Button
+            <button
+              type="button"
               onClick={() => {
                 if (customer?.isActive === false) {
                   alert("Your account is currently suspended by administration.");
@@ -477,11 +476,11 @@ function CustomerDashboard() {
                 navigate("/shops");
               }}
               disabled={customer?.isActive === false}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-xs gap-1.5 cursor-pointer active:scale-95 transition"
+              className="commerce-pill-light group text-sm h-11 px-6 disabled:opacity-50 disabled:pointer-events-none"
             >
-              <Search className="w-3.5 h-3.5" />
-              <span>Discover Stores (2km)</span>
-            </Button>
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span>Discover stores (2 km)</span>
+            </button>
           </div>
         </div>
 
@@ -507,84 +506,84 @@ function CustomerDashboard() {
           </div>
         )}
 
-        {/* ================= RETAILLET 4 HERO CARDS FOR CUSTOMER ================= */}
+        {/* ================= EDITORIAL KPI CARDS FOR CUSTOMER ================= */}
         {summary && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {/* Card 1: Warm Orange (Total Spent) */}
-            <div className="retaillet-card-orange rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+            {/* Card 1: Obsidian (Total Spent) */}
+            <div className="retaillet-card-orange dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                  <ShoppingBag className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                  <ShoppingBag className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
-                  <CheckCircle2 className="w-3 h-3" /> Lifetime
+                <span className="inline-flex items-center gap-1 text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
+                  <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> Lifetime
                 </span>
               </div>
-              <div className="mt-4">
-                <p className="text-xs font-bold text-white/80">Total Spent</p>
-                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+              <div className="mt-5">
+                <p className="text-xs font-medium text-white/80">Total spent</p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                   ₹{parseFloat(summary.totalSpent || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </h3>
-                <p className="text-[11px] text-white/80 mt-1 font-medium">Across neighborhood stores</p>
+                <p className="text-xs text-white/75 mt-1">Across neighborhood stores</p>
               </div>
             </div>
 
-            {/* Card 2: Dark Navy (Active Pickups) */}
-            <div className="retaillet-card-navy rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+            {/* Card 2: Slate (Active Pickups) */}
+            <div className="retaillet-card-navy dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner border border-white/10">
-                  <Clock className="w-5 h-5 text-slate-200" />
+                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-slate-100 shrink-0 border border-white/10">
+                  <Clock className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-500/30 text-amber-200 px-2.5 py-1 rounded-full border border-amber-400/30">
+                <span className="inline-flex items-center text-xs font-medium bg-amber-500/25 text-amber-100 px-2.5 py-0.5 rounded-full border border-amber-400/25">
                   Counter
                 </span>
               </div>
-              <div className="mt-4">
-                <p className="text-xs font-bold text-slate-300">Active Pickups</p>
-                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+              <div className="mt-5">
+                <p className="text-xs font-medium text-slate-300">Active pickups</p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                   {summary.activePickupsCount}
                 </h3>
-                <p className="text-[11px] text-slate-300 mt-1 font-medium">
-                  {summary.activePickupsCount > 0 ? "Ready with Pickup IDs" : "No pending store pickups"}
+                <p className="text-xs text-slate-300 mt-1">
+                  {summary.activePickupsCount > 0 ? "Ready with pickup IDs" : "No pending store pickups"}
                 </p>
               </div>
             </div>
 
-            {/* Card 3: Mint / Teal (Completed Purchases) */}
-            <div className="retaillet-card-teal rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+            {/* Card 3: Deep Forest (Completed Purchases) */}
+            <div className="retaillet-card-teal dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                  <CheckCircle2 className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                  <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                <span className="inline-flex items-center text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
                   Verified
                 </span>
               </div>
-              <div className="mt-4">
-                <p className="text-xs font-bold text-white/80">Completed Orders</p>
-                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+              <div className="mt-5">
+                <p className="text-xs font-medium text-white/80">Completed orders</p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                   {summary.completedCount}
                 </h3>
-                <p className="text-[11px] text-white/80 mt-1 font-medium">Successfully collected</p>
+                <p className="text-xs text-white/75 mt-1">Successfully collected</p>
               </div>
             </div>
 
-            {/* Card 4: Royal Blue (Shops Visited) */}
-            <div className="retaillet-card-blue rounded-3xl p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden group shadow-md transition-[transform,box-shadow] duration-200 hover:-translate-y-1">
+            {/* Card 4: Forest Emerald (Shops Visited) */}
+            <div className="retaillet-card-blue dashboard-kpi rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white shrink-0 shadow-inner">
-                  <Package className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                  <Package className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/25 px-2.5 py-1 rounded-full text-white backdrop-blur-xs border border-white/20">
+                <span className="inline-flex items-center text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full text-white">
                   Local
                 </span>
               </div>
-              <div className="mt-4">
-                <p className="text-xs font-bold text-white/80">Local Stores Visited</p>
-                <h3 className="text-2xl sm:text-3xl font-black tracking-tight mt-1 font-mono">
+              <div className="mt-5">
+                <p className="text-xs font-medium text-white/80">Local stores visited</p>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 num-tabular">
                   {summary.shopsCount}
                 </h3>
-                <p className="text-[11px] text-white/80 mt-1 font-medium">Supported vendors</p>
+                <p className="text-xs text-white/75 mt-1">Supported vendors</p>
               </div>
             </div>
           </div>
@@ -619,13 +618,14 @@ function CustomerDashboard() {
                     Browse nearby shops and order groceries or essentials online!
                   </p>
                 </div>
-                <Button
+                <button
+                  type="button"
                   onClick={() => navigate("/shops")}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold h-9 px-4 gap-1.5 cursor-pointer btn-premium"
+                  className="commerce-pill-green text-sm h-10 px-5"
                 >
-                  <Search className="w-3.5 h-3.5" />
-                  <span>Browse Shops Now</span>
-                </Button>
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span>Browse shops now</span>
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

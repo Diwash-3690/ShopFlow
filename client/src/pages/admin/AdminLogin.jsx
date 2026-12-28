@@ -41,24 +41,24 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--background)] flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-slate-800 font-sans">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md px-4 text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-[var(--brand-navy)] flex items-center justify-center text-white shadow-sm mx-auto">
-          <Shield className="w-6 h-6 text-purple-400" />
+    <div className="min-h-dvh commerce-hero-surface flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md hero-fade-up">
+        <div className="text-center space-y-3 mb-7">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--ink-elevated)] border border-[var(--ink-border)] flex items-center justify-center text-[var(--commerce-glow)] shadow-md mx-auto">
+            <Shield className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Admin governance
+          </h1>
+          <p className="text-sm text-[var(--ink-muted)]">
+            Platform administration and moderation console
+          </p>
         </div>
-        <h2 className="text-2xl font-black tracking-tight text-slate-900">
-          Admin Governance
-        </h2>
-        <p className="text-xs text-slate-500">
-          Platform administration and moderation console
-        </p>
-      </div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <Card className="bg-white border-slate-200/90 shadow-sm rounded-2xl p-6 sm:p-8">
+        <Card className="bg-[var(--card)] border-[var(--border)] shadow-2xl rounded-3xl p-6 sm:p-8 text-[var(--foreground)]">
           <form className="space-y-4" onSubmit={handleSubmit}>
             {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-semibold">
+              <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-semibold">
                 {error}
               </div>
             )}
@@ -66,12 +66,12 @@ export default function AdminLogin() {
             <div>
               <label
                 htmlFor="identifier"
-                className="block text-xs font-bold text-slate-700 mb-1"
+                className="block text-xs font-semibold text-[var(--foreground)] mb-1.5"
               >
-                Username or Admin Email
+                Username or admin email
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <User className="w-4 h-4 text-[var(--muted-foreground)] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <Input
                   id="identifier"
                   type="text"
@@ -80,7 +80,7 @@ export default function AdminLogin() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="admin@shopflow.local"
-                  className="pl-10 bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus-visible:ring-slate-900 rounded-xl text-xs h-10"
+                  className="pl-10 bg-[var(--card)] border-[var(--input)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/70 focus-visible:ring-[var(--commerce-green)] rounded-xl text-sm min-h-[44px]"
                 />
               </div>
             </div>
@@ -88,12 +88,12 @@ export default function AdminLogin() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-bold text-slate-700 mb-1"
+                className="block text-xs font-semibold text-[var(--foreground)] mb-1.5"
               >
                 Password
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <KeyRound className="w-4 h-4 text-[var(--muted-foreground)] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <Input
                   id="password"
                   type="password"
@@ -102,30 +102,31 @@ export default function AdminLogin() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="pl-10 bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus-visible:ring-slate-900 rounded-xl text-xs h-10"
+                  className="pl-10 bg-[var(--card)] border-[var(--input)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/70 focus-visible:ring-[var(--commerce-green)] rounded-xl text-sm min-h-[44px]"
                 />
               </div>
             </div>
 
-            <div className="pt-1">
+            <div className="pt-2">
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[var(--brand-navy)] hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-xs cursor-pointer active:scale-95 transition-transform"
+                className="w-full min-h-[44px] commerce-pill-dark text-sm font-semibold"
               >
-                {loading ? "Signing in..." : "Sign In to Admin Console"}
+                {loading ? "Signing in…" : "Sign in to admin console"}
               </Button>
             </div>
           </form>
         </Card>
 
-        <div className="mt-5 text-center">
+        <div className="mt-6 text-center">
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="text-xs text-slate-400 hover:text-slate-800 transition-colors inline-flex items-center gap-1.5 cursor-pointer font-medium"
+            className="group text-xs text-[var(--ink-muted)] hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer font-medium min-h-[36px]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to ShopFlow Home
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" aria-hidden="true" />
+            <span>Back to ShopFlow home</span>
           </button>
         </div>
       </div>

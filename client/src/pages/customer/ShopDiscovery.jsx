@@ -308,10 +308,10 @@ function ShopDiscovery() {
                   <Button
                     onClick={handleDetectLocation}
                     disabled={detectingGps}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-11 px-6 rounded-2xl gap-2 text-xs sm:text-sm shadow-md shadow-emerald-600/20 w-full sm:w-auto cursor-pointer btn-premium"
+                    className="commerce-pill-green h-11 px-6 text-sm w-full sm:w-auto"
                   >
-                    <Navigation className={`w-4 h-4 ${detectingGps ? "animate-spin" : ""}`} />
-                    <span>{detectingGps ? "Detecting Coordinates..." : "Detect Nearby Shops (GPS)"}</span>
+                    <Navigation className={`w-4 h-4 ${detectingGps ? "animate-spin" : ""}`} aria-hidden="true" />
+                    <span>{detectingGps ? "Detecting coordinates…" : "Detect nearby shops (GPS)"}</span>
                   </Button>
                 </div>
                 <p className="text-[11px] text-slate-400">
@@ -392,15 +392,15 @@ function ShopDiscovery() {
                     className="h-full"
                   >
                     <Card
-                      className={`h-full rounded-2xl transition-[border-color,box-shadow] duration-200 flex flex-col justify-between overflow-hidden bg-[var(--card)] ${
+                      className={`h-full rounded-2xl flex flex-col justify-between overflow-hidden ${
                         isShopSuspended
                           ? "border-rose-300 bg-rose-50/20 shadow-none opacity-90"
-                          : "border-slate-200/90 hover:border-blue-300 hover:shadow-lg group"
+                          : "surface-card-interactive group"
                       }`}
                     >
                       <div className="p-6 space-y-4">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                          <span className="font-mono text-xs font-semibold text-[var(--foreground)] bg-[var(--secondary)] px-2.5 py-1 rounded-lg border border-[var(--border)]">
                             {shop.shopId}
                           </span>
 
@@ -410,7 +410,7 @@ function ShopDiscovery() {
                               <span>Suspended</span>
                             </Badge>
                           ) : shop.distanceKm !== null && shop.distanceKm !== undefined ? (
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-xs py-1 px-2.5 bg-emerald-50 text-emerald-800 border border-emerald-300/80 rounded-full">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-xs py-1 px-2.5 bg-[var(--commerce-green-soft)] text-[var(--commerce-green-deep)] border border-[var(--commerce-green-border)] rounded-full">
                               <span className="num-tabular">{shop.distanceKm} km away</span>
                             </span>
                           ) : (
@@ -422,15 +422,15 @@ function ShopDiscovery() {
 
                         <div>
                           <h3
-                            className={`text-xl font-bold tracking-tight ${
+                            className={`font-display text-xl font-bold tracking-tight ${
                               isShopSuspended
                                 ? "text-slate-700"
-                                : "text-slate-900 group-hover:text-blue-700 transition-colors"
+                                : "text-[var(--foreground)] group-hover:text-[var(--commerce-green-deep)] transition-colors"
                             }`}
                           >
                             {shop.shopName}
                           </h3>
-                          <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-[var(--muted-foreground)] mt-1 line-clamp-2 leading-relaxed">
                             {shop.address || "Local shop"}
                           </p>
                           {isShopSuspended && (
@@ -441,38 +441,41 @@ function ShopDiscovery() {
                           )}
                         </div>
 
-                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                          <span className="flex items-center gap-1.5 text-slate-600 font-mono text-[11px]">
-                            <Phone className="w-3.5 h-3.5 text-slate-400" />
+                        <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                          <span className="flex items-center gap-1.5 text-[var(--foreground)] num-tabular">
+                            <Phone className="w-3.5 h-3.5 text-[var(--muted-foreground)]" aria-hidden="true" />
                             <span>{shop.contactNumber || "N/A"}</span>
                           </span>
-                          <span className="font-bold text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-mono tabular-nums">
+                          <span className="font-semibold text-xs bg-[var(--secondary)] text-[var(--foreground)] px-2 py-0.5 rounded-md num-tabular">
                             {shop._count?.products || 0} items
                           </span>
                         </div>
                       </div>
 
-                      <div className="p-4 bg-slate-50/50 border-t border-slate-100">
-                        <Button
+                      <div className="p-4 bg-[var(--muted)] border-t border-[var(--border)]">
+                        <button
+                          type="button"
                           onClick={() => navigate(`/shops/${shop.shopId}`)}
                           disabled={isShopSuspended || customer?.isActive === false}
-                          className={`w-full font-bold h-10 rounded-xl gap-2 shadow-sm transition active:scale-[0.98] ${
+                          className={`w-full font-semibold h-10 rounded-full gap-2 inline-flex items-center justify-center text-sm transition-[background-color,box-shadow,transform] duration-150 ${
                             isShopSuspended
-                              ? "bg-rose-100 text-rose-800 border border-rose-300 cursor-not-allowed hover:bg-rose-100"
+                              ? "bg-rose-100 text-rose-800 border border-rose-300 cursor-not-allowed"
                               : customer?.isActive === false
                               ? "bg-slate-200 text-slate-500 cursor-not-allowed"
-                              : "bg-slate-900 hover:bg-blue-600 text-white cursor-pointer"
+                              : "commerce-pill-dark hover:bg-[var(--commerce-green)]"
                           }`}
                         >
                           <span>
                             {isShopSuspended
-                              ? "Suspended (Action Pending)"
+                              ? "Suspended (action pending)"
                               : customer?.isActive === false
-                              ? "Browsing Disabled"
-                              : "Visit Storefront"}
+                              ? "Browsing disabled"
+                              : "Visit storefront"}
                           </span>
-                          {!isShopSuspended && customer?.isActive !== false && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
-                        </Button>
+                          {!isShopSuspended && customer?.isActive !== false && (
+                            <ArrowRight className="w-4 h-4 commerce-arrow" aria-hidden="true" />
+                          )}
+                        </button>
                       </div>
                     </Card>
                   </motion.div>
